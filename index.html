@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestione Affitti</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1E2A4A;--mut:#4A5878;--line:#D6E3FA;--pri:#2F55D4;--ok:#12803A;--warn:#92400E;--bad:#B42318}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.4 Outfit,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#DCE9FF 0,#EEF4FF 40%,#F8FAFF 100%) fixed}
+header{max-width:720px;margin:0 auto;padding:18px 16px 4px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.hl{display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:99px;background:linear-gradient(135deg,#7FB5FF,#3D6FE0);border:2px solid #fff;box-shadow:0 4px 10px rgba(52,92,200,.3);display:flex;align-items:center;justify-content:center;color:#fff}
+.hi{font-size:12px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.ht{font-size:18px;font-weight:700}
+.hr{display:flex;align-items:center;gap:8px}
+#st{flex-basis:100%;font-size:12px;color:var(--mut)}
+#st::before{content:"\25CF  "}
+#st.ok{color:var(--ok)}#st.warn{color:var(--warn)}#st.bad{color:var(--bad)}
+.save{padding:0 18px;border-radius:99px;border:2px solid #fff;background:linear-gradient(135deg,#C7EA4A,#8FC21E);color:#1D3305;font-weight:700;box-shadow:0 6px 12px rgba(143,194,30,.4)}
+.bell{position:relative;width:44px;padding:0;border-radius:99px;border:2px solid #fff;background:linear-gradient(135deg,#F7A6DC,#D1308F);color:#fff;box-shadow:0 4px 10px rgba(209,48,143,.35);display:flex;align-items:center;justify-content:center}
+.bell i{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:99px;background:#E11D48;border:2px solid #fff;display:none}
+.bell.on i{display:block}
+main{max-width:720px;margin:0 auto;padding:8px 16px 130px}
+@media(min-width:1000px){header,main{max-width:980px}}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(520px,calc(100% - 24px));height:72px;border-radius:24px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 22px rgba(52,92,200,.2);display:flex;align-items:center;padding:0 6px;z-index:10}
+#nav button{flex:1;border:0;background:transparent;box-shadow:none;padding:0;border-radius:0;font-size:12px;font-weight:500;color:#566383;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px}
+#nav button span{display:flex}
+#nav button.on{color:var(--ink);font-weight:700}
+#nav button.on span{width:46px;height:46px;margin-top:-14px;border-radius:16px;background:linear-gradient(135deg,#4C8BFF,#2349C7);box-shadow:0 8px 14px rgba(35,73,199,.45),inset 0 1px 0 rgba(255,255,255,.5);align-items:center;justify-content:center;color:#fff}
+h2{font-size:16px;margin:0}h3{margin:0 0 8px;font-size:16px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px}.bar h2{flex:1;font-size:22px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px}
+.lnk{border:0;background:transparent;box-shadow:none;min-height:44px;padding:0 4px;color:var(--pri);font-weight:600;font-size:13px}
+.back{border:0;background:transparent;box-shadow:none;padding:0;color:var(--pri);font-weight:600}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(52,92,200,.1)}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.item .t,.li .t{font-weight:600}.mut{color:var(--mut);font-size:13px}
+.li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid #E6EEFC}
+.li:first-child{border-top:0;padding-top:0}.li:last-child{padding-bottom:0}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts .badge{align-self:center;margin-left:0}
+.acts button{min-height:44px;padding:6px 12px;font-size:14px}
+button{font:inherit;border:1px solid #C5D6F5;background:#fff;color:var(--pri);padding:8px 14px;min-height:44px;border-radius:12px;cursor:pointer;font-weight:600}
+button.pri{background:linear-gradient(135deg,#4C8BFF,#2349C7);border-color:#2349C7;color:#fff;box-shadow:0 6px 12px rgba(35,73,199,.3)}
+button.danger{color:var(--bad)}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;font-weight:600;margin-left:6px;background:#EEF0F4;color:#3B4558}
+.badge.ok{background:#E7F5EC;color:#166534}.badge.warn{background:#FDF1DC;color:#92400E}.badge.bad{background:#FDEBE9;color:#B42318}
+.hero{border-radius:24px;padding:18px;background:linear-gradient(135deg,#0A1C66 0%,#1F46C8 62%,#2F6BFF 100%);border:2px solid #6F93FF;box-shadow:0 12px 26px rgba(31,70,200,.35),inset 0 1px 0 rgba(255,255,255,.35);color:#fff}
+.hero .lb{font-size:12px;letter-spacing:.1em;font-weight:600;color:#D7F34A;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hero .am{font-size:38px;font-weight:700;line-height:1.1;margin-top:4px}
+.hero .tg{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;font-size:13px;color:#DCE6FF}
+.pill{padding:4px 12px;border-radius:99px;background:#D7F34A;color:#243300;font-size:13px;font-weight:700}
+.mpick{width:auto;margin:0;padding:6px 10px;min-height:44px;border:1px solid #6F93FF;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;color-scheme:dark;font-size:14px}
+.alert{background:#FDEBE9;border:1px solid #F3C9C4;border-radius:18px;padding:12px 14px;color:#8A1C12;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.g0{background:linear-gradient(135deg,#D1308F,#9B2FCB)}
+.g1{background:linear-gradient(135deg,#2A6CD6,#3D4FD6)}
+.g2{background:linear-gradient(135deg,#7A3FE0,#5A2BC4)}
+.g3{background:linear-gradient(135deg,#0B7A76,#1B5FB0)}
+.g5{background:linear-gradient(135deg,#5B6B8F,#3A4768)}
+.grp{margin-bottom:4px}.grh{display:flex;align-items:center;gap:8px;margin:6px 2px 6px;font-size:15px}.grh .mut{margin-left:auto;font-size:13px}
+.gdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:middle;flex:0 0 12px}.grh .gdot{margin-right:0}
+.gdot.g0{background:#C02A9E}.gdot.g1{background:#2F55D4}.gdot.g2{background:#7A3FE0}.gdot.g3{background:#0B7A76}
+.car{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}
+.pc{flex:0 0 188px;scroll-snap-align:start;border:0;border-radius:20px;padding:14px;color:#fff;min-height:108px;display:flex;flex-direction:column;gap:10px;text-align:left;font-weight:500;box-shadow:0 8px 18px rgba(52,70,160,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+.pc .tp,.imm .tp{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.pc .nm,.imm .nm{font-size:17px;font-weight:700}
+.pc .ft{display:flex;justify-content:space-between;align-items:flex-end;font-size:13px;margin-top:auto}.pc .ft b{font-size:16px}
+.qa{display:flex;justify-content:space-between;gap:6px}
+.qa button{flex:1;background:transparent;border:0;box-shadow:none;padding:0;min-height:0;color:var(--ink);font-size:12px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:6px}
+.qa .ic{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 6px 12px rgba(52,92,200,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+.i1{background:linear-gradient(135deg,#C7EA4A,#8FC21E);color:#1D3305!important}.i2{background:linear-gradient(135deg,#6BB8FF,#3D84F0)}.i3{background:linear-gradient(135deg,#E24BB0,#A93BD0)}.i4{background:linear-gradient(135deg,#F4B740,#E08A10);color:#3F2400!important}
+.tiles{display:flex;gap:10px;margin-bottom:12px}
+.tile{flex:1;min-width:0;border-radius:18px;padding:12px;color:#fff;border:2px solid rgba(255,255,255,.45);box-shadow:0 8px 16px rgba(52,70,160,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+.tile .k{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}.tile .v{font-size:21px;font-weight:700;margin-top:2px}.tile .s{font-size:12px;margin-top:2px}
+.t1{background:linear-gradient(135deg,#C02A9E,#8A2BD0)}.t2{background:linear-gradient(135deg,#C7EA4A,#96C720);color:#1D3305}.t3{background:linear-gradient(135deg,#2A6CD6,#3D4FD6)}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:112px;padding:0 4px;background:linear-gradient(#E8EFFC 1px,transparent 1px) 0 0/100% 28px}
+.bars div{flex:1;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#E24BB0,#B13BD9)}.bars div.cur{background:linear-gradient(180deg,#5BA0FF,#2F55D4)}
+.bl{display:flex;gap:8px;padding:6px 4px 0;color:var(--mut);font-size:12px;text-align:center}.bl span{flex:1}
+.donutw{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.donut{width:116px;height:116px;border-radius:99px;flex:0 0 116px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(52,92,200,.25)}
+.donut div{width:70px;height:70px;border-radius:99px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--mut)}.donut b{font-size:15px;color:var(--ink)}
+.leg{flex:1;min-width:150px;display:flex;flex-direction:column;gap:10px;font-size:13px}.leg div{display:flex;align-items:center;gap:8px}.leg i{width:10px;height:10px;border-radius:99px;flex:0 0 10px}.leg span{flex:1;min-width:0}
+.pass{display:flex;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:10px;box-shadow:0 4px 12px rgba(52,92,200,.1)}
+.pass .tab{flex:0 0 52px;display:flex;align-items:center;justify-content:center;color:#fff}.pass .bd{flex:1;min-width:0;padding:10px 12px}
+.ta{background:linear-gradient(180deg,#F4B740,#E08A10);color:#3F2400!important}.tb{background:linear-gradient(180deg,#E24BB0,#B13BD9)}.tc{background:linear-gradient(180deg,#4C8BFF,#2349C7)}
+.imm{border-radius:22px;padding:16px;color:#fff;margin-bottom:12px;box-shadow:0 10px 22px rgba(52,70,160,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+.imm .sb{font-size:13px;margin-top:2px}.imm .nt{font-size:13px;margin-top:8px;opacity:.95}.imm .acts{margin-top:12px}
+.imm button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.55);color:#fff}
+.tiles2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tl{border:0;border-radius:20px;padding:16px;color:#fff;text-align:left;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:0 8px 18px rgba(52,70,160,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+.tl small{font-size:12px;font-weight:500}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--ink)}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #C5D6F5;border-radius:12px;background:#F6F9FF;color:var(--ink);margin-top:4px}
+input[type=checkbox]{width:auto;margin:0}
+textarea{min-height:70px}
+dialog{border:1px solid var(--line);border-radius:22px;background:#fff;color:var(--ink);width:min(560px,94vw);max-height:90vh;padding:18px;box-shadow:0 20px 50px rgba(30,42,74,.3)}
+dialog::backdrop{background:rgba(20,30,70,.45)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}.end{justify-content:flex-end}.end>*{flex:0 0 auto}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid #E6EEFC;text-align:left}
+td.r,th.r{text-align:right}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;display:none;z-index:50;max-width:90vw}
+#preview{background:#fff;color:#111;padding:22px;border-radius:14px;font:14px/1.55 Georgia,serif;min-height:200px;border:1px solid var(--line)}
+.tile .v{white-space:nowrap;font-size:clamp(13px,4.2vw,21px)}@media(max-width:420px){.tiles{gap:6px}.tile{padding:10px 8px}.tile .k{font-size:11px}}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calg .wd{font-size:11px;font-weight:600;color:var(--mut);text-align:center;padding:2px 0}
+.calg button{min-height:48px;padding:4px 2px;border-radius:12px;font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;color:var(--ink);background:#F6F9FF;border:1px solid #DCE6FA;overflow:hidden}
+.calg button small{font-size:10px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calg button.bk{background:linear-gradient(135deg,#E24BB0,#A93BD0);color:#fff;border-color:transparent}
+.calg button.in{box-shadow:inset 4px 0 0 #D7F34A}.calg button.td{outline:3px solid #2F55D4;outline-offset:-3px}
+.calg .pad{visibility:hidden}
+.tw{overflow-x:auto}
+tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.note{background:#F2F6FF;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--mut);margin:8px 0}
+.g2x{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:860px){.g2x{grid-template-columns:340px 1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="hl"><div class="av"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div><div><div class="hi" id="hi">Buongiorno</div><div class="ht">Gestione Affitti</div></div></div>
+<div class="hr"><button class="save" onclick="saveRemote()">Salva</button><button class="bell" id="bell" onclick="A.go('scadenze')" aria-label="Scadenze e avvisi"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><i></i></button></div>
+<div id="st">…</div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+
+<script>
+/* ===== Utilità ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(+n||0);
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const today=()=>iso(new Date());
+const D=s=>new Date(s+'T00:00:00');
+const fd=s=>s?D(s).toLocaleDateString('it-IT'):'';
+const addDays=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const addMonths=(s,n)=>{const d=D(s);d.setMonth(d.getMonth()+n);return iso(d)};
+const diffDays=(a,b)=>Math.round((D(b)-D(a))/864e5);
+const uid=()=>Math.random().toString(36).slice(2,10);
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.style.display='block';t.style.background=bad?'var(--bad)':'var(--ink)';t.style.color='#fff';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',bad?6000:2500)}
+const b64utf8=s=>{const b=new TextEncoder().encode(s);let r='';b.forEach(x=>r+=String.fromCharCode(x));return btoa(r)};
+const unb64utf8=s=>{const r=atob(s.replace(/\n/g,''));const b=Uint8Array.from(r,c=>c.charCodeAt(0));return new TextDecoder().decode(b)};
+
+/* ===== Stato ===== */
+const LS_CFG='affitti_cfg',LS_DATA='affitti_data',LS_DIRTY='affitti_dirty';
+let cfg=JSON.parse(localStorage.getItem(LS_CFG)||'{}');
+let db=null,sha=null,saving=false,pending=false,view='dashboard',mese=today().slice(0,7),filtroPag='',pagAll=false,G=null,timer=null;
+const dataPath=()=>cfg.path||'dati/affitti.json';
+
+function seed(){
+ const m=(nome,tipo,note,gruppo,occupante)=>({id:uid(),nome,tipo,indirizzo:'',note,...(gruppo?{gruppo}:{}),...(occupante?{occupante}:{})});
+ return{v:1,locatore:{},immobili:[
+  m('Via Carloforte grande','studenti','4 stanze. Ogni studente paga il suo affitto + rimborso spese mensile (condominio, acqua, internet, TARI). Luce: bolletta intestata a me, ripartita tra gli studenti.'),
+  m('Via Carloforte piccola','famiglia','Affittata a Marta, paga tutto lei.','famiglia','Marta'),
+  m('Via Besta','famiglia','Affittata a Luca.','famiglia','Luca'),
+  m('Via Lamarmora','famiglia','Affittata a Matteo.','famiglia','Matteo'),
+  m('Corso 86','lungo','Medio/lungo termine. Utenze intestate a me ma pagate dagli inquilini. Condominio a mio carico.'),
+  m('Corso 20','lungo','Come Corso 86.'),
+  m('Santa Margherita','turistico','Affitto a settimane per turisti.'),
+  m('Torre delle Stelle','agenzia','Turistico, gestito da un\'agenzia.'),
+  m('Corso 86 grande','incasso','In comproprietà, non gestito da me: arrivano solo i soldi in tesoreria.'),
+  m('Locale corso','incasso','In comproprietà, non gestito da me.'),
+  m('Casa Roma','incasso','In comproprietà, non gestita da me.')
+ ],contratti:[],pagamenti:[],bollette:[],scadenze:[],documenti:[],prenotazioni:[],rendiconti:[]};
+}
+function normalize(x){x=x||{};['immobili','contratti','pagamenti','bollette','scadenze','documenti','prenotazioni','rendiconti'].forEach(k=>x[k]=x[k]||[]);x.locatore=x.locatore||{};return x}
+db=normalize(JSON.parse(localStorage.getItem(LS_DATA)||'null')||seed());
+const imm=id=>db.immobili.find(x=>x.id===id);
+const con=id=>db.contratti.find(x=>x.id===id);
+
+function setStatus(t,c){const e=$('#st');e.textContent=t;e.className=c||''}
+function refreshStatus(){
+ if(!gh.ok())return setStatus('Solo locale (GitHub non configurato)','warn');
+ if(saving)return setStatus('Salvataggio…','warn');
+ if(localStorage.getItem(LS_DIRTY)==='1')return setStatus('Modifiche non salvate su GitHub','warn');
+ setStatus('Sincronizzato con GitHub ✓','ok');
+}
+function commit(){
+ localStorage.setItem(LS_DATA,JSON.stringify(db));localStorage.setItem(LS_DIRTY,'1');refreshStatus();
+ if(cfg.auto&&gh.ok()){clearTimeout(timer);timer=setTimeout(()=>saveRemote(),2500)}
+ render();
+}
+
+/* ===== GitHub ===== */
+const gh={
+ ok:()=>!!(cfg.owner&&cfg.repo&&cfg.token),
+ url:p=>`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${p.split('/').map(encodeURIComponent).join('/')}`,
+ h:raw=>({'Authorization':'Bearer '+cfg.token,'Accept':raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}),
+ q:()=>cfg.branch?'?ref='+encodeURIComponent(cfg.branch):'',
+ async err(r){let m='';try{m=(await r.json()).message}catch(e){};const e=new Error(`GitHub ${r.status}: ${m||'errore'}`);e.status=r.status;return e},
+ async get(p){const r=await fetch(this.url(p)+this.q(),{headers:this.h(false),cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw await this.err(r);return r.json()},
+ async raw(p){const r=await fetch(this.url(p)+this.q(),{headers:this.h(true),cache:'no-store'});if(!r.ok)throw await this.err(r);return r},
+ async put(p,b64,msg,sh){const body={message:msg,content:b64};if(sh)body.sha=sh;if(cfg.branch)body.branch=cfg.branch;
+  const r=await fetch(this.url(p),{method:'PUT',headers:{...this.h(false),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw await this.err(r);return r.json()},
+ async del(p,sh,msg){const body={message:msg,sha:sh};if(cfg.branch)body.branch=cfg.branch;
+  const r=await fetch(this.url(p),{method:'DELETE',headers:{...this.h(false),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw await this.err(r)}
+};
+async function loadRemote(){
+ const m=await gh.get(dataPath());
+ if(!m){sha=null;setStatus('Nessun file su GitHub: verrà creato al primo salvataggio','warn');return}
+ sha=m.sha;
+ const txt=m.content?unb64utf8(m.content):await (await gh.raw(dataPath())).text();
+ db=normalize(JSON.parse(txt));localStorage.setItem(LS_DATA,JSON.stringify(db));localStorage.setItem(LS_DIRTY,'0');refreshStatus();render();
+}
+async function saveRemote(force){
+ if(!gh.ok()){toast('Configura GitHub in Impostazioni',true);return A.go('impostazioni')}
+ if(saving){pending=true;return}
+ saving=true;refreshStatus();
+ try{
+  if(force){const m=await gh.get(dataPath());sha=m?m.sha:null}
+  else if(sha===null){const m=await gh.get(dataPath());if(m){const e=new Error('Su GitHub esistono già dei dati: usa "Carica da GitHub" (o "Forza salvataggio" se vuoi sovrascriverli).');e.conflict=true;throw e}}
+  const res=await gh.put(dataPath(),b64utf8(JSON.stringify(db,null,1)),'Aggiornamento dati '+new Date().toLocaleString('it-IT'),sha);
+  sha=res.content.sha;localStorage.setItem(LS_DIRTY,'0');toast('Salvato su GitHub ✓');
+ }catch(e){
+  if(e.status===409||e.status===422)e.conflict=true;
+  setStatus(e.conflict?'Conflitto con i dati su GitHub':'Errore di salvataggio','bad');
+  toast(e.conflict?(e.message.startsWith('Su GitHub')?e.message:'I dati su GitHub sono cambiati: usa "Carica da GitHub" oppure "Forza salvataggio" in Impostazioni.'):e.message,true);
+ }finally{saving=false;refreshStatus();if(pending){pending=false;saveRemote()}}
+}
+async function uploadFile(file){
+ if(!gh.ok())throw new Error('Configura prima GitHub nelle Impostazioni');
+ if(file.size>20*1024*1024)throw new Error('File troppo grande (max 20 MB)');
+ const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(file)});
+ const safe=file.name.replace(/[^\w.\-]+/g,'_');const path=`documenti/${uid()}-${safe}`;
+ await gh.put(path,b64,'Documento '+safe);
+ return{path,filename:file.name,size:file.size};
+}
+const MIME={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',html:'text/html',txt:'text/plain'};
+
+/* ===== Definizione entità ===== */
+const GRUPPI={esterni:['Affitti esterni','g0'],vacanze:['Affitti vacanze','g3'],famiglia:['Affitti famiglia','g1'],lco:['Affitti LCO','g2']};
+const GRUPPO_NOMI={'via carloforte grande':'esterni','corso 86':'esterni','corso 20':'esterni','santa margherita':'vacanze','torre delle stelle':'vacanze','via carloforte piccola':'famiglia','via besta':'famiglia','via lamarmora':'famiglia','corso 86 grande':'lco','casa roma':'lco','locale corso':'lco'};
+const GRUPPO_TIPO={studenti:'esterni',lungo:'esterni',turistico:'vacanze',agenzia:'vacanze',famiglia:'famiglia',incasso:'lco'};
+const gruppoDi=i=>GRUPPI[i.gruppo]?i.gruppo:(GRUPPO_NOMI[String(i.nome||'').trim().toLowerCase()]||GRUPPO_TIPO[i.tipo]||'esterni');
+const perGruppo=l=>Object.keys(GRUPPI).map(g=>[g,l.filter(i=>gruppoDi(i)===g)]).filter(x=>x[1].length);
+const TIPI={studenti:'Stanze a studenti',famiglia:'Famiglia',lungo:'Medio/lungo termine',turistico:'Turistico (gestito da me)',agenzia:'Turistico (agenzia)',incasso:'Solo incassi (comproprietà)'};
+const TIPI_C={studenti:'Transitorio studenti',a4a4:'4+4 abitativo',transitorio:'Transitorio',commerciale:'Commerciale',turistico:'Turistico / breve',altro:'Altro'};
+const optImm=()=>({'':'—',...Object.fromEntries(db.immobili.map(i=>[i.id,i.nome]))});
+const optCon=()=>({'':'—',...Object.fromEntries(db.contratti.map(c=>[c.id,`${imm(c.immobile)?.nome||'?'} · ${c.inquilino}`]))});
+const ENT={
+ immobili:{label:'Immobili',single:'immobile',fields:[['nome','Nome','text'],['tipo','Tipo','select',TIPI],['gruppo','Categoria','select',{'':'Automatica',esterni:'Affitti esterni',vacanze:'Affitti vacanze',famiglia:'Affitti famiglia',lco:'Affitti LCO'}],['occupante','Occupante (per affitti famiglia)','text'],['indirizzo','Indirizzo completo (per i contratti)','text'],['regime','Regime fiscale (per incassi senza contratto)','select',{'':'—',cedolare:'Cedolare secca',ordinaria:'Tassazione ordinaria'}],['speseIncluse','Spese comprese nel canone (vuoto = testo proposto)','textarea'],['speseInquilino','Spese e utenze a carico degli inquilini (vuoto = testo proposto)','textarea'],['note','Note','textarea']],defaults:{tipo:'lungo'}},
+ contratti:{label:'Contratti',single:'contratto',fields:[['immobile','Immobile','select',optImm],['stanza','Stanza / unità (per studenti)','text'],['inquilino','Inquilino (nome e cognome)','text'],['cf','Codice fiscale','text'],['email','Email','email'],['telefono','Telefono','tel'],['tipo','Tipo contratto','select',TIPI_C],['inizio','Inizio','date'],['fine','Fine','date'],['canone','Canone mensile (€)','number'],['rimborso','Rimborso spese mensile (€)','number'],['cauzione','Deposito cauzionale (€)','number'],['giorno','Giorno del mese entro cui pagare','number'],['preavvisoMesi','Preavviso disdetta (mesi)','number'],['cedolare','Cedolare secca','checkbox'],['registrazione','Estremi registrazione (Agenzia Entrate)','text'],['locatore','Locatore (vuoto = proprietario dallo storico immobile)','text'],['cauzioneIncassata','Cauzione già incassata','checkbox'],['chiuso','Contratto chiuso / archiviato','checkbox'],['note','Note','textarea']],defaults:{giorno:5,preavvisoMesi:6,tipo:'studenti'},
+  validate:o=>{if(!o.immobile)throw new Error('Scegli l\'immobile');if(!o.inquilino)throw new Error('Inserisci l\'inquilino');if(!o.inizio)throw new Error('Inserisci la data di inizio')}},
+ pagamenti:{label:'Pagamenti',single:'pagamento',fields:[['data','Data incasso','date'],['immobile','Immobile','select',optImm],['contratto','Contratto','select',optCon],['tipo','Tipo','select',{canone:'Canone',rimborso:'Rimborso spese',bolletta:'Rimborso bolletta',cauzione:'Cauzione',turistico:'Incasso turistico',tesoreria:'Incasso da tesoreria',altro:'Altro'}],['mese','Mese di competenza','month'],['importo','Importo (€)','number'],['note','Note','textarea']],defaults:{tipo:'canone'},
+  validate:o=>{if(!(+o.importo))throw new Error('Inserisci l\'importo');if(o.contratto&&!o.immobile)o.immobile=con(o.contratto)?.immobile||'';if(!o.immobile)throw new Error('Scegli immobile o contratto');if(!o.data)throw new Error('Inserisci la data')}},
+ bollette:{label:'Bollette',single:'bolletta',fields:[['immobile','Immobile','select',optImm],['tipo','Tipo','select',{luce:'Luce',acqua:'Acqua',gas:'Gas',internet:'Internet',tari:'TARI',condominio:'Condominio',altro:'Altro'}],['da','Periodo dal','date'],['a','Periodo al','date'],['importo','Importo (€)','number'],['scadenza','Scadenza pagamento','date'],['pagata','Pagata al fornitore','checkbox'],['ripartire','Da addebitare/ripartire agli inquilini','checkbox'],['rimborsata','Rimborsata dagli inquilini','checkbox'],['note','Note','textarea']],defaults:{tipo:'luce',ripartire:true},
+  validate:o=>{if(!o.immobile)throw new Error('Scegli l\'immobile');if(!(+o.importo))throw new Error('Inserisci l\'importo');if(o.ripartire&&(!o.da||!o.a))throw new Error('Per ripartire servono le date del periodo')}},
+ scadenze:{label:'Scadenze',single:'scadenza',fields:[['titolo','Titolo','text'],['data','Data','date'],['immobile','Immobile','select',optImm],['ricorrenza','Ricorrenza','select',{none:'Nessuna',mensile:'Mensile',annuale:'Annuale'}],['preavviso','Avvisami (giorni prima)','number'],['fatta','Fatta','checkbox'],['note','Note','textarea']],defaults:{ricorrenza:'none',preavviso:15},
+  validate:o=>{if(!o.titolo||!o.data)throw new Error('Titolo e data sono obbligatori')}},
+ documenti:{label:'Documenti',single:'documento',fields:[['nome','Nome documento','text'],['categoria','Categoria','select',{contratto:'Contratto',identita:'Documento d\'identità',registrazione:'Registrazione',bolletta:'Bolletta',ricevuta:'Ricevuta di pagamento',verbale:'Verbale riconsegna / letture',rendiconto:'Rendiconto agenzia',prenotazione:'Prenotazione',assicurazione:'Assicurazione / certificati',altro:'Altro'}],['immobile','Immobile','select',optImm],['contratto','Contratto','select',optCon],['note','Note','textarea']],defaults:{categoria:'contratto'},
+  validate:o=>{if(!o.nome)throw new Error('Inserisci un nome')}}
+};
+
+/* ===== Form generico ===== */
+function fieldHtml([k,label,type,opt],v){
+ if(type==='select'){const o=typeof opt==='function'?opt():opt;return`<label>${label}<select name="${k}">${Object.entries(o).map(([a,b])=>`<option value="${esc(a)}"${a===(v??'')?' selected':''}>${esc(b)}</option>`).join('')}</select></label>`}
+ if(type==='textarea')return`<label>${label}<textarea name="${k}">${esc(v)}</textarea></label>`;
+ if(type==='checkbox')return`<label class="chk"><input type="checkbox" name="${k}"${v?' checked':''}> ${label}</label>`;
+ return`<label>${label}<input name="${k}" type="${type}" value="${esc(v)}"${type==='number'?' step="any" inputmode="decimal"':''}></label>`;
+}
+function openForm(title,html,onSubmit){
+ const d=$('#dlg');d.innerHTML=`<form id="frm"><h3>${title}</h3>${html}<div class="row end"><button type="button" onclick="$('#dlg').close()">Annulla</button><button class="pri">Salva</button></div></form>`;d.showModal();
+ $('#frm').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await onSubmit(new FormData(e.target));d.close()}catch(err){toast(err.message,true)}finally{b.disabled=false}}
+}
+function showDialog(html){const d=$('#dlg');d.innerHTML=html+`<div class="row end" style="margin-top:12px"><button onclick="$('#dlg').close()">Chiudi</button></div>`;d.showModal()}
+
+/* ===== Azioni ===== */
+const A={
+ go(v){view=v;render();window.scrollTo(0,0)},
+ edit(ent,id,preset){
+  const E=ENT[ent];const it=id?db[ent].find(x=>x.id===id):null;const v=it||{...E.defaults,...(preset||{})};
+  let h=E.fields.map(f=>fieldHtml(f,v[f[0]])).join('');
+  if(ATT.includes(ent))h+=`<label>Allega file (ricevuta, contratto, bolletta, foto…)<input type="file" name="allegati" multiple accept=".pdf,image/*,.doc,.docx"></label>`;
+  if(ent==='documenti')h+=`<label>File${it&&it.path?' (vuoto = mantieni “'+esc(it.filename)+'”)':''}<input type="file" name="file"></label>`;
+  openForm((it?'Modifica ':'Nuovo ')+E.single,h,async fd=>{
+   const o={};E.fields.forEach(([k,,t])=>{const x=fd.get(k);o[k]=t==='checkbox'?x==='on':t==='number'?(x===''?'':+x):x});
+   if(ent==='documenti'){const f=fd.get('file');if(f&&f.size)Object.assign(o,await uploadFile(f));else if(!it)throw new Error('Scegli un file')}
+   if(E.validate)E.validate(o,it);
+   const nid=it?it.id:uid();
+   if(ATT.includes(ent)){for(const f of fd.getAll('allegati').filter(f=>f&&f.size)){const up=await uploadFile(f);db.documenti.push({id:uid(),nome:f.name.replace(/\.[^.]+$/,''),categoria:CAT_ATT[ent],immobile:o.immobile||it?.immobile||'',contratto:ent==='contratti'?nid:(o.contratto||''),rif:ent+':'+nid,note:'',...up})}}
+   if(it)Object.assign(it,o);else db[ent].push({id:nid,...o});
+   commit();
+  });
+ },
+ async del(ent,id){
+  const it=db[ent].find(x=>x.id===id);if(!it)return;
+  if(ent==='immobili'&&['contratti','pagamenti','bollette','prenotazioni','rendiconti'].some(k=>db[k].some(x=>x.immobile===id)))return toast('Ci sono dati collegati a questo immobile: eliminali o spostali prima',true);
+  if(ent==='contratti'&&db.pagamenti.some(p=>p.contratto===id))return toast('Ci sono pagamenti collegati: segna il contratto come chiuso invece di eliminarlo',true);
+  if(!confirm('Eliminare definitivamente?'))return;
+  if(ent==='documenti'&&it.path&&gh.ok()){try{const m=await gh.get(it.path);if(m)await gh.del(it.path,m.sha,'Elimino documento')}catch(e){toast('File su GitHub non eliminato: '+e.message,true)}}
+  db[ent]=db[ent].filter(x=>x.id!==id);commit();
+ },
+ pay(cid,m,amt){const c=con(cid);A.edit('pagamenti',null,{contratto:cid,immobile:c.immobile,tipo:'canone',mese:m,data:today(),importo:amt})},
+ fatta(id){const s=db.scadenze.find(x=>x.id===id);if(!s)return;
+  if(s.ricorrenza==='mensile')s.data=addMonths(s.data,1);else if(s.ricorrenza==='annuale')s.data=addMonths(s.data,12);else s.fatta=!s.fatta;commit()},
+ stdScad(){
+  const nx=(m,g)=>{const y=new Date().getFullYear();let d=`${y}-${String(m).padStart(2,'0')}-${String(g).padStart(2,'0')}`;if(d<today())d=`${y+1}-${String(m).padStart(2,'0')}-${String(g).padStart(2,'0')}`;return d};
+  [['IMU – acconto',nx(6,16)],['IMU – saldo',nx(12,16)]].forEach(([t,d])=>{if(!db.scadenze.some(s=>s.titolo===t))db.scadenze.push({id:uid(),titolo:t,data:d,immobile:'',ricorrenza:'annuale',preavviso:20,fatta:false,note:'Verifica importi e date sul sito del Comune.'})});
+  commit();toast('Aggiunte IMU acconto e saldo');
+ },
+ rip(id){
+  const b=db.bollette.find(x=>x.id===id);const r=ripartizione(b);
+  const righe=r.rows.map(x=>`<tr><td>${esc(x.c.inquilino)}${x.c.stanza?' ('+esc(x.c.stanza)+')':''}</td><td class="r">${x.g}/${r.tot}</td><td class="r"><b>${eur(x.quota)}</b></td></tr>`).join('');
+  const txt=`${b.tipo.toUpperCase()} ${imm(b.immobile)?.nome} dal ${fd(b.da)} al ${fd(b.a)} – totale ${eur(b.importo)}\n`+r.rows.map(x=>`- ${x.c.inquilino}: ${eur(x.quota)}`).join('\n');
+  window._rt=txt;
+  showDialog(`<h3>Ripartizione ${esc(b.tipo)} · ${esc(imm(b.immobile)?.nome)}</h3><p class="mut">Periodo ${fd(b.da)} – ${fd(b.a)} · ${eur(b.importo)}. Divisa in proporzione ai giorni di presenza di ciascun inquilino.</p>${r.rows.length?`<table><tr><th>Inquilino</th><th class="r">Giorni</th><th class="r">Quota</th></tr>${righe}</table>`:'<p>Nessun contratto attivo in quel periodo per questo immobile.</p>'}<div class="row" style="margin-top:10px"><button onclick="navigator.clipboard.writeText(window._rt).then(()=>toast('Copiato'))">Copia riepilogo (per messaggio)</button></div>`);
+ },
+ async open(id){
+  const d=db.documenti.find(x=>x.id===id);try{
+   const r=await gh.raw(d.path);const ext=(d.filename.split('.').pop()||'').toLowerCase();
+   const blob=new Blob([await r.blob()],{type:MIME[ext]||'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+   if(MIME[ext])a.target='_blank';else a.download=d.filename;a.click();
+  }catch(e){toast(e.message,true)}
+ },
+ gen(cid){
+  const c=con(cid);G=newG();if(c){const i=imm(c.immobile)||{};Object.assign(G,{contratto:cid,immobile:c.immobile,stanza:c.stanza||'',nome:c.inquilino||'',cf:c.cf||'',inizio:c.inizio||'',fine:c.fine||'',canone:c.canone??'',rimborso:c.rimborso??'',cauzione:c.cauzione??'',giorno:c.giorno||5,preavviso:c.preavvisoMesi||3,cedolare:!!c.cedolare,modello:['studenti','a4a4','transitorio'].includes(c.tipo)?c.tipo:'a4a4'});G.spese=speseDefault(G)}
+  A.go('genera');
+ },
+ genRead(){document.querySelectorAll('[data-g]').forEach(e=>G[e.dataset.g]=e.type==='checkbox'?e.checked:e.value)},
+ genChange(k){A.genRead();
+  if(k==='contratto'){const c=con(G.contratto);if(c)return A.gen(c.id)}
+  if(k==='modello'){G.spese=speseDefault(G);G.preavviso=G.modello==='a4a4'?6:3;render();return}
+  if(k==='immobile'&&!G.contratto){}
+ },
+ genBuild(){A.genRead();$('#preview').innerHTML=testoContratto(G)},
+ genPrint(){const w=window.open('','_blank');if(!w)return toast('Consenti i popup per stampare',true);w.document.write(`<html><head><meta charset="utf-8"><title>Contratto</title><style>body{font:14px/1.55 Georgia,serif;max-width:720px;margin:30px auto;padding:0 16px}</style></head><body>${$('#preview').innerHTML}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)},
+ genWord(){const h=`<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>${$('#preview').innerHTML}</body></html>`;dl(new Blob(['\ufeff',h],{type:'application/msword'}),'Contratto-'+(G.nome||'bozza').replace(/\W+/g,'_')+'.doc')},
+ async genArchive(){try{
+   const f=new File([`<html><head><meta charset="utf-8"></head><body>${$('#preview').innerHTML}</body></html>`],'Contratto-'+(G.nome||'bozza').replace(/\W+/g,'_')+'.html',{type:'text/html'});
+   const up=await uploadFile(f);db.documenti.push({id:uid(),nome:'Contratto '+(G.nome||'bozza'),categoria:'contratto',immobile:G.immobile||'',contratto:G.contratto||'',note:'Generato dall\'app',...up});commit();toast('Archiviato nei documenti');
+  }catch(e){toast(e.message,true)}},
+ genSave(){A.genRead();
+  if(!G.immobile||!G.nome||!G.inizio)return toast('Servono immobile, nome inquilino e data di inizio',true);
+  const o={immobile:G.immobile,stanza:G.stanza,inquilino:G.nome,cf:G.cf,inizio:G.inizio,fine:G.fine,canone:G.canone===''?'':+G.canone,rimborso:G.rimborso===''?'':+G.rimborso,cauzione:G.cauzione===''?'':+G.cauzione,giorno:+G.giorno||5,tipo:G.modello,cedolare:!!G.cedolare,locatore:locatoreFor(G).nome||''};
+  const c=con(G.contratto);if(c)Object.assign(c,o);else{const n={id:uid(),preavvisoMesi:6,chiuso:false,email:'',telefono:'',note:'',...o};db.contratti.push(n);G.contratto=n.id}
+  commit();toast('Scheda contratto salvata');
+ },
+ saveCfg(){['owner','repo','branch','path','token'].forEach(k=>cfg[k]=$('#c_'+k).value.trim());cfg.auto=$('#c_auto').checked;localStorage.setItem(LS_CFG,JSON.stringify(cfg));toast('Impostazioni salvate');refreshStatus()},
+ async test(){A.saveCfg();try{await loadRemote();toast('Connessione riuscita')}catch(e){toast(e.message,true)}},
+ saveLoc(){['nome','cf','indirizzo','iban'].forEach(k=>db.locatore[k]=$('#l_'+k).value.trim());commit();toast('Dati locatore salvati')},
+ exportJson(){dl(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}),'backup-affitti-'+today()+'.json')},
+ importJson(inp){const f=inp.files[0];if(!f)return;if(!confirm('Il backup SOSTITUISCE tutti i dati di questo dispositivo. Continuare?')){inp.value='';return}f.text().then(t=>{try{db=normalize(JSON.parse(t));commit();toast('Backup importato')}catch(e){toast('File non valido',true)}})},
+ ics(){
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gestione Affitti//IT','CALSCALE:GREGORIAN'];const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  allScad().filter(s=>!s.fatta).forEach(s=>L.push('BEGIN:VEVENT','UID:'+s.id+'@affitti','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+s.data.replace(/-/g,''),'DTEND;VALUE=DATE:'+addDays(s.data,1).replace(/-/g,''),'SUMMARY:'+s.titolo.replace(/[,;\\]/g,' '),'BEGIN:VALARM','TRIGGER:-P7D','ACTION:DISPLAY','DESCRIPTION:Promemoria','END:VALARM','END:VEVENT'));
+  L.push('END:VCALENDAR');dl(new Blob([L.join('\r\n')],{type:'text/calendar'}),'scadenze-affitti.ics');
+ },
+ setMese(v){mese=v||today().slice(0,7);render()},
+ setFiltro(v){filtroPag=v;render()}
+};
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+
+/* ===== Logica ===== */
+function ripartizione(b){
+ const cs=db.contratti.filter(c=>c.immobile===b.immobile&&c.inizio&&c.inizio<=b.a&&(!c.fine||c.fine>=b.da));
+ const tot=diffDays(b.da,b.a)+1;
+ const rows=cs.map(c=>{const s=c.inizio>b.da?c.inizio:b.da;const e=(c.fine&&c.fine<b.a)?c.fine:b.a;return{c,g:Math.max(0,diffDays(s,e)+1)}});
+ const somma=rows.reduce((t,r)=>t+r.g,0);rows.forEach(r=>r.quota=somma?(+b.importo)*r.g/somma:0);
+ return{tot,rows,somma};
+}
+function statoContratto(c){const t=today();if(c.chiuso)return['Chiuso',''];if(c.inizio>t)return['Futuro','warn'];if(c.fine&&c.fine<t)return['Scaduto','bad'];return['Attivo','ok']}
+function nextAnniv(s){const d=D(s),n=new Date();let a=new Date(n.getFullYear(),d.getMonth(),d.getDate());if(iso(a)<today())a=new Date(n.getFullYear()+1,d.getMonth(),d.getDate());return iso(a)}
+function allScad(){
+ const out=db.scadenze.map(s=>({...s,src:'manual',pre:+s.preavviso||15}));
+ db.contratti.filter(c=>!c.chiuso&&c.tipo!=='turistico').forEach(c=>{
+  if(c.fine){out.push({id:'f'+c.id,titolo:`Fine contratto – ${c.inquilino}`,data:c.fine,immobile:c.immobile,src:'auto',pre:60});
+   out.push({id:'d'+c.id,titolo:`Ultimo giorno per disdetta/rinnovo – ${c.inquilino}`,data:addMonths(c.fine,-(+c.preavvisoMesi||6)),immobile:c.immobile,src:'auto',pre:30})}
+  if(c.inizio){const a=nextAnniv(c.inizio);if(a>c.inizio&&(!c.fine||a<c.fine))out.push({id:'a'+c.id,titolo:c.cedolare?`Anniversario contratto (cedolare: niente ISTAT né imposta annuale) – ${c.inquilino}`:`Anniversario contratto (ISTAT / annualità registro) – ${c.inquilino}`,data:a,immobile:c.immobile,src:'auto',pre:30})}
+ });
+ db.bollette.filter(b=>!b.pagata&&b.scadenza).forEach(b=>out.push({id:'b'+b.id,titolo:`Pagare bolletta ${b.tipo} ${imm(b.immobile)?.nome||''} (${eur(b.importo)})`,data:b.scadenza,immobile:b.immobile,src:'auto',pre:7}));
+ extraScad(out);
+ return out.sort((a,b)=>a.data.localeCompare(b.data));
+}
+function badgeData(s){const n=diffDays(today(),s.data);if(n<0)return`<span class="badge bad">scaduta da ${-n} gg</span>`;if(n===0)return'<span class="badge bad">oggi</span>';return`<span class="badge ${n<=7?'warn':''}">tra ${n} gg</span>`}
+
+/* ===== Viste ===== */
+const IC={
+ home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ imm:'<path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h4a1 1 0 0 1 1 1v11M3 21h18M9 7h2M9 11h2M9 15h2"/>',
+ inc:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+ cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
+ more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+ doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
+ file:'<path d="M6 3h9l4 4v14H6zM14 3v5h5"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+ euro:'<path d="M17 5.5A7 7 0 1 0 17 18.5M4 10h9M4 14h9"/>',
+ bed:'<path d="M3 19V6M3 13h18v6M21 13a3 3 0 0 0-3-3h-7v3M7 11.5h.01"/>',
+ clip:'<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
+};
+const svg=(k,s=22,w=2)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const SUB=['contratti','bollette','documenti','genera','impostazioni','cauzioni','fiscale','prenotazioni','rendiconti'];
+const TABS=[['dashboard','Home','home'],['immobili','Immobili','imm'],['pagamenti','Incassi','inc'],['scadenze','Scadenze','cal'],['altro','Altro','more']];
+A.togglePag=()=>{pagAll=!pagAll;render()};
+function meseData(m){
+ const[y,mm]=m.split('-').map(Number);const first=m+'-01',last=iso(new Date(y,mm,0)),dim=new Date(y,mm,0).getDate();
+ const rows=db.contratti.filter(c=>!c.chiuso&&c.inizio&&c.inizio<=last&&(!c.fine||c.fine>=first)&&((+c.canone)||(+c.rimborso))).map(c=>{
+  const att=(+c.canone||0)+(+c.rimborso||0);
+  const paid=db.pagamenti.filter(p=>p.contratto===c.id&&p.mese===m&&['canone','rimborso'].includes(p.tipo)).reduce((t,p)=>t+(+p.importo||0),0);
+  const due=`${m}-${String(Math.min(+c.giorno||5,dim)).padStart(2,'0')}`;
+  return{c,att,paid,due,st:paid>=att-.005?'ok':(today()>due?'bad':'warn')};
+ });
+ return{rows,atteso:rows.reduce((t,r)=>t+r.att,0),inc:db.pagamenti.filter(p=>p.mese===m).reduce((t,p)=>t+(+p.importo||0),0),ritardo:rows.filter(r=>r.st==='bad'),daRec:db.bollette.filter(b=>b.ripartire&&!b.rimborsata).reduce((t,b)=>t+(+b.importo||0),0)};
+}
+const mlabel=m=>{const t=new Date(m+'-01T00:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
+const PAL=['#C02A9E','#96C720','#2F55D4','#7A3FE0','#0B7A76','#E08A10','#D1308F'];
+const row=(ent,r,html,extra='')=>`<div class="card item"><div>${html}</div><div class="acts">${extra}${ATT.includes(ent)?attBtn(ent,r.id):''}<button onclick="A.edit('${ent}','${r.id}')">Modifica</button><button class="danger" onclick="A.del('${ent}','${r.id}')">Elimina</button></div></div>`;
+const head=(ent,extra='')=>`<div class="bar"><h2>${ENT[ent].label}</h2>${extra}<button class="pri" onclick="A.edit('${ent}')">+ Nuovo</button></div>`;
+const empty='<p class="mut">Ancora nulla qui.</p>';
+
+const R={
+dashboard(){
+ const M=meseData(mese),pct=M.atteso?Math.round(M.inc/M.atteso*100):0;
+ const card1=(i,k=0)=>{
+  const rr=M.rows.filter(r=>r.c.immobile===i.id),rit=rr.filter(r=>r.st==='bad').length;
+  const inc=db.pagamenti.filter(p=>p.immobile===i.id&&p.mese===mese).reduce((t,p)=>t+(+p.importo||0),0);
+  const stato=rit?`${rit} in ritardo`:(rr.length?(rr.every(r=>r.st==='ok')?'Tutto pagato':'Da incassare'):'Nessun canone');
+  return`<button class="pc ${GRUPPI[gruppoDi(i)][1]}" onclick="A.scheda('${i.id}','dashboard')" aria-label="Apri scheda ${esc(i.nome)}"><div class="tp">${esc(TIPI[i.tipo]||'')}</div><div class="nm">${esc(i.nome)}</div><div class="ft"><span>${i.occupante?esc(i.occupante)+' · ':''}${stato}</span><b>${eur(inc)}</b></div></button>`;
+ };
+ const car=perGruppo(db.immobili).map(([g,l])=>{const t=db.pagamenti.filter(p=>l.some(i=>i.id===p.immobile)&&p.mese===mese).reduce((s,p)=>s+(+p.importo||0),0);
+  return`<div class="grp"><div class="grh"><span class="gdot ${GRUPPI[g][1]}"></span><b>${GRUPPI[g][0]}</b><span class="mut">${l.length} · ${eur(t)}</span></div><div class="car">${l.map(i=>card1(i)).join('')}</div></div>`}).join('');
+ const righe=M.rows.length?M.rows.map(r=>`<div class="li"><div><div class="t">${esc(r.c.inquilino)}</div><div class="mut">${esc(imm(r.c.immobile)?.nome||'')}${r.c.stanza?' · '+esc(r.c.stanza):''} · ${eur(r.paid)} / ${eur(r.att)} · entro ${fd(r.due)}</div></div><div>${r.st==='ok'?'<span class="badge ok">pagato</span>':`<span class="badge ${r.st}">${r.st==='bad'?'in ritardo':'da pagare'}</span> <button onclick="A.pay('${r.c.id}','${mese}',${(r.att-r.paid).toFixed(2)})">Registra</button>`}</div></div>`).join(''):'<p class="mut" style="margin:0">Nessun contratto con canone attivo in questo mese. Aggiungili da Altro → Contratti.</p>';
+ const sc=allScad().filter(s=>!s.fatta&&diffDays(today(),s.data)<=Math.max(s.pre,30)).slice(0,8);
+ const scr=sc.length?sc.map(s=>`<div class="li"><div><div class="t">${esc(s.titolo)}</div><div class="mut">${fd(s.data)}${s.immobile?' · '+esc(imm(s.immobile)?.nome||''):''}</div></div>${badgeData(s)}</div>`).join(''):'<p class="mut" style="margin:0">Niente in scadenza nei prossimi giorni.</p>';
+ const avv=[];if(M.ritardo.length)avv.push(`${M.ritardo.length} ${M.ritardo.length===1?'pagamento':'pagamenti'} in ritardo`);if(M.daRec>0)avv.push(`${eur(M.daRec)} di bollette da recuperare`);
+ const qa=(oc,cls,ic,l)=>`<button onclick="${oc}"><span class="ic ${cls}">${svg(ic,26)}</span>${l}</button>`;
+ return`<section class="hero"><div class="lb"><span>INCASSATO NEL MESE</span><input class="mpick" type="month" value="${mese}" onchange="A.setMese(this.value)" aria-label="Mese"></div><div class="am">${eur(M.inc)}</div><div class="tg"><span class="pill">${pct}% dell'atteso</span><span>${mlabel(mese)} · atteso ${eur(M.atteso)}</span></div></section>
+ ${avv.length?`<div class="alert"><div><b>Da guardare:</b> ${avv.join(' · ')}</div><button onclick="A.go('pagamenti')">Dettagli</button></div>`:''}
+ <div class="sec"><h2>I tuoi immobili</h2><button class="lnk" onclick="A.go('immobili')">Vedi tutti</button></div>${car}
+ <div class="sec"><h2>Azioni rapide</h2></div><div class="qa">${qa("A.edit('pagamenti',null,{data:today(),mese:mese})",'i1','plus','Incasso')}${qa("A.edit('bollette')",'i2','bolt','Bolletta')}${qa("A.edit('contratti')",'i3','doc','Contratto')}${qa("A.edit('scadenze')",'i4','cal','Scadenza')}</div>
+ <div class="sec"><h2>Pagamenti del mese</h2></div><div class="card">${righe}</div>
+ <div class="sec"><h2>Prossime scadenze</h2><button class="lnk" onclick="A.go('scadenze')">Vedi tutte</button></div><div class="card">${scr}</div>`;
+},
+immobili(){
+ const mancano=['Via Besta','Via Lamarmora'].filter(n=>!db.immobili.some(i=>i.nome.toLowerCase()===n.toLowerCase()));
+ const one=(i,k)=>{const n=db.contratti.filter(c=>c.immobile===i.id&&statoContratto(c)[0]==='Attivo').length;
+  return`<article class="imm ${GRUPPI[gruppoDi(i)][1]}" style="cursor:pointer" onclick="A.scheda('${i.id}','immobili')"><div class="tp">${esc(TIPI[i.tipo]||'')}</div><div class="nm">${esc(i.nome)}</div>${i.occupante?`<div class="sb">Occupante: <b>${esc(i.occupante)}</b></div>`:''}<div class="sb">${esc(i.indirizzo||'indirizzo non inserito')} · ${n} contratti attivi</div>${i.note?`<div class="nt">${esc(i.note)}</div>`:''}<div class="sb">Proprietario: ${esc(ownerAt(i.id,today()).nome||'non indicato')}</div><div class="acts" onclick="event.stopPropagation()"><button onclick="A.scheda('${i.id}','immobili')">Apri scheda</button>${i.tipo==='turistico'?`<button onclick="A.cal('${i.id}')">Calendario</button>`:''}${i.tipo==='agenzia'?`<button onclick="A.go('rendiconti')">Rendiconti</button>`:''}<button onclick="A.owners('${i.id}')">Proprietari</button><button onclick="A.edit('immobili','${i.id}')">Modifica</button><button onclick="A.del('immobili','${i.id}')">Elimina</button></div></article>`};
+ return head('immobili')+(mancano.length?`<div class="note">Mancano ${mancano.join(' e ')} (affitti famiglia). <button class="lnk" onclick="A.addFam()">Aggiungili</button></div>`:'')+
+  (perGruppo(db.immobili).map(([g,l])=>`<div class="sec"><h2><span class="gdot ${GRUPPI[g][1]}"></span>${GRUPPI[g][0]} <span class="mut" style="font-size:14px;font-weight:500">(${l.length})</span></h2></div>${l.map(i=>one(i)).join('')}`).join('')||empty);
+},
+contratti(){
+ const l=[...db.contratti].sort((a,b)=>(imm(a.immobile)?.nome||'').localeCompare(imm(b.immobile)?.nome||''));
+ return head('contratti')+(l.map(c=>{const[s,k]=statoContratto(c);
+  return row('contratti',c,`<div class="t">${esc(c.inquilino)}<span class="badge ${k}">${s}</span></div><div class="mut">${esc(imm(c.immobile)?.nome||'?')}${c.stanza?' · '+esc(c.stanza):''} · ${TIPI_C[c.tipo]||''}${c.cedolare?' · cedolare':''} · locatore ${esc(ownerOfC(c))}</div><div class="mut">${fd(c.inizio)} → ${c.fine?fd(c.fine):'senza fine'} · canone ${eur(c.canone)} + spese ${eur(c.rimborso)}</div>`,`<button onclick="A.chiusura('${c.id}')">Fine contratto</button><button onclick="A.gen('${c.id}')">Genera contratto</button>`)}).join('')||empty);
+},
+pagamenti(){
+ const M=meseData(mese);
+ const MN=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+ const ms=[];for(let k=5;k>=0;k--)ms.push(iso(new Date(+mese.slice(0,4),+mese.slice(5,7)-1-k,1)).slice(0,7));
+ const tot=ms.map(m=>db.pagamenti.filter(p=>p.mese===m).reduce((t,p)=>t+(+p.importo||0),0)),mx=Math.max(...tot,1);
+ const bars=tot.map((v,k)=>`<div class="${k===5?'cur':''}" style="height:${Math.max(4,Math.round(v/mx*104))}px" title="${eur(v)}"></div>`).join('');
+ const lab=ms.map((m,k)=>`<span${k===5?' style="color:var(--pri);font-weight:700"':''}>${MN[+m.slice(5)-1]}</span>`).join('');
+ const per={};db.pagamenti.filter(p=>p.mese===mese).forEach(p=>per[p.immobile]=(per[p.immobile]||0)+(+p.importo||0));
+ const ent=Object.entries(per).sort((a,b)=>b[1]-a[1]),tt=ent.reduce((t,[,v])=>t+v,0);
+ let acc=0;const stops=ent.map(([k,v],i)=>{const a=acc/tt*100;acc+=v;return`${PAL[i%PAL.length]} ${a}% ${acc/tt*100}%`}).join(',');
+ const donut=tt?`<div class="donutw"><div class="donut" style="background:conic-gradient(${stops})"><div>Totale<b>${eur(tt)}</b></div></div><div class="leg">${ent.map(([k,v],i)=>`<div><i style="background:${PAL[i%PAL.length]}"></i><span>${esc(imm(k)?.nome||'?')}</span><b>${Math.round(v/tt*100)}%</b></div>`).join('')}</div></div>`:'<p class="mut" style="margin:0">Nessun incasso registrato in questo mese.</p>';
+ const pct=M.atteso?Math.round(M.inc/M.atteso*100):0;
+ const l=db.pagamenti.filter(p=>pagAll||p.mese===mese).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,200);
+ return`<div class="bar"><h2>Incassi</h2><input type="month" value="${mese}" style="width:auto;margin:0" onchange="A.setMese(this.value)" aria-label="Mese"><button class="pri" onclick="A.edit('pagamenti',null,{data:today(),mese:mese})">+ Nuovo</button></div>
+ <div class="tiles"><div class="tile t1"><div class="k">Incassato</div><div class="v">${eur(M.inc)}</div><div class="s">${pct}% dell'atteso</div></div><div class="tile t2"><div class="k">Atteso</div><div class="v">${eur(M.atteso)}</div><div class="s">${M.ritardo.length} in ritardo</div></div><div class="tile t3"><div class="k">Recuperare</div><div class="v">${eur(M.daRec)}</div><div class="s">bollette</div></div></div>
+ <div class="card"><h3>Ultimi 6 mesi</h3><div class="bars">${bars}</div><div class="bl">${lab}</div></div>
+ <div class="card"><h3>Per immobile · ${mlabel(mese)}</h3>${donut}</div>
+ <div class="sec"><h2>${pagAll?'Tutti i pagamenti':'Pagamenti di '+mlabel(mese)}</h2><button class="lnk" onclick="A.togglePag()">${pagAll?'Solo questo mese':'Tutti i mesi'}</button></div>`+(l.map(p=>row('pagamenti',p,`<div class="t">${eur(p.importo)} <span class="badge">${p.tipo}</span></div><div class="mut">${fd(p.data)} · ${esc(imm(p.immobile)?.nome||'?')}${p.contratto?' · '+esc(con(p.contratto)?.inquilino||''):''} · mese ${esc(p.mese||'—')}</div>`)).join('')||empty);
+},
+bollette(){
+ return head('bollette')+([...db.bollette].sort((a,b)=>(b.a||'').localeCompare(a.a||'')).map(b=>row('bollette',b,`<div class="t">${esc(b.tipo)} · ${esc(imm(b.immobile)?.nome||'?')} · ${eur(b.importo)}${b.pagata?'<span class="badge ok">pagata</span>':'<span class="badge warn">da pagare</span>'}${b.ripartire?(b.rimborsata?'<span class="badge ok">rimborsata</span>':'<span class="badge bad">da recuperare</span>'):''}</div><div class="mut">${fd(b.da)} – ${fd(b.a)}${b.scadenza?' · scade '+fd(b.scadenza):''}</div>`,b.ripartire&&b.da&&b.a?`<button onclick="A.rip('${b.id}')">Ripartizione</button>`:'')).join('')||empty);
+},
+scadenze(){
+ const l=allScad();
+ const kind=s=>s.src==='auto'?(s.id[0]==='b'?['ta','bolt']:s.id[0]==='p'?['tc','bed']:['tb','doc']):['tc','cal'];
+ return head('scadenze',`<button onclick="A.stdScad()">+ IMU</button><button onclick="A.ics()">Calendario .ics</button>`)+`<p class="mut">Le scadenze automatiche derivano da contratti e bollette. Esporta il file .ics e aprilo col calendario del telefono per avere gli avvisi anche ad app chiusa.</p>`+(l.map(s=>{const[k,ic]=kind(s);
+  const az=s.src==='manual'?`<button onclick="A.fatta('${s.id}')">${s.ricorrenza!=='none'?'Fatta → prossima':s.fatta?'Riapri':'Fatta'}</button><button onclick="A.edit('scadenze','${s.id}')">Modifica</button><button class="danger" onclick="A.del('scadenze','${s.id}')">Elimina</button>`:`<button onclick="A.go('${GO[s.id[0]]||'contratti'}')">Apri ${GO[s.id[0]]||'contratti'}</button>`;
+  return`<div class="pass" style="${s.fatta?'opacity:.5':''}"><div class="tab ${k}">${svg(ic)}</div><div class="bd"><div class="item"><div style="min-width:0"><div class="t">${esc(s.titolo)}</div><div class="mut">${fd(s.data)}${s.immobile?' · '+esc(imm(s.immobile)?.nome||''):''}${s.src==='auto'?' · automatica':s.ricorrenza&&s.ricorrenza!=='none'?' · '+s.ricorrenza:''}</div></div>${s.fatta?'':badgeData(s)}</div><div class="acts" style="margin-top:8px">${az}</div></div></div>`}).join('')||empty);
+},
+altro(){
+ const t=(v,g,ic,l,sub)=>`<button class="tl ${g}" onclick="A.go('${v}')">${svg(ic,26)}<span><b>${l}</b><br><small>${sub}</small></span></button>`;
+ return`<div class="bar"><h2>Altro</h2></div><div class="tiles2">${t('contratti','g0','doc','Contratti',db.contratti.filter(c=>statoContratto(c)[0]==='Attivo').length+' attivi')}${t('bollette','g1','bolt','Bollette',db.bollette.filter(b=>b.ripartire&&!b.rimborsata).length+' da recuperare')}${t('documenti','g2','file','Documenti',db.documenti.length+' file')}${t('genera','g3','doc','Genera contratto','Da modello')}${t('cauzioni','g1','key','Cauzioni e uscite',cauzStat().inMano+' in deposito')}${t('fiscale','g0','euro','Riepilogo fiscale','Cedolare / ordinaria')}${t('prenotazioni','g2','bed','Prenotazioni',db.prenotazioni.filter(p=>p.partenza>=today()).length+' in arrivo')}${t('rendiconti','g3','inc','Rendiconti agenzia',db.rendiconti.length+' registrati')}${t('impostazioni','g5','gear','Impostazioni','GitHub e backup')}</div>`;
+},
+documenti(){
+ return head('documenti')+`<p class="mut">I file vengono salvati nella cartella “documenti” del repository GitHub (tienilo privato).</p>`+([...db.documenti].map(d=>row('documenti',d,`<div class="t">${esc(d.nome)}<span class="badge">${d.categoria}</span></div><div class="mut">${esc(imm(d.immobile)?.nome||'')}${d.contratto?' · '+esc(con(d.contratto)?.inquilino||''):''}${d.rif&&!d.contratto?' · '+esc(rifLabel(d.rif)):''} · ${esc(d.filename||'')} ${d.size?'('+(d.size/1024).toFixed(0)+' KB)':''}</div>`,`<button onclick="A.open('${d.id}')">Apri</button>`)).join('')||empty);
+},
+genera(){
+ if(!G)G=newG();
+ const sel=(k,o)=>`<select data-g="${k}" onchange="A.genChange('${k}')">${Object.entries(o).map(([a,b])=>`<option value="${esc(a)}"${a===(G[k]??'')?' selected':''}>${esc(b)}</option>`).join('')}</select>`;
+ const inp=(k,l,t='text')=>`<label>${l}<input data-g="${k}" type="${t}" value="${esc(G[k])}"${t==='number'?' step="any"':''}></label>`;
+ return`<div class="bar"><h2>Genera contratto</h2></div><div class="g2x"><div class="card">
+ <label>Modello${sel('modello',{studenti:'Transitorio studenti',a4a4:'4+4 abitativo',transitorio:'Transitorio'})}</label>
+ <label>Parte da un contratto esistente${sel('contratto',optCon())}</label>
+ <label>Immobile${sel('immobile',optImm())}</label>
+ ${inp('stanza','Stanza / unità')}${inp('nome','Conduttore (nome e cognome)')}${inp('cf','Codice fiscale')}${inp('nascita','Nato/a a (luogo e data)')}${inp('residenza','Residente in')}${inp('doc','Documento (tipo e numero)')}
+ <div class="row">${inp('inizio','Inizio','date')}${inp('fine','Fine','date')}</div>
+ <div class="row">${inp('canone','Canone mensile €','number')}${inp('rimborso','Rimborso spese €','number')}</div>
+ <div class="row">${inp('cauzione','Cauzione €','number')}${inp('giorno','Pagare entro il giorno','number')}</div>
+ ${inp('preavviso','Preavviso recesso (mesi)','number')}
+ <label class="chk"><input type="checkbox" data-g="cedolare"${G.cedolare?' checked':''}> Cedolare secca (niente ISTAT)</label>
+ <label>Clausola spese e utenze<textarea data-g="spese" style="min-height:110px">${esc(G.spese)}</textarea></label>
+ <div class="row"><button class="pri" onclick="A.genBuild()">Genera / aggiorna testo</button><button onclick="A.genSave()">Salva scheda contratto</button></div>
+ <p class="mut">Locatore: <b>${esc(locatoreFor(G).nome||'non indicato')}</b> — preso dallo storico proprietari dell'immobile alla data di inizio (pulsante “Proprietari” nella scheda immobile); se manca, da Impostazioni.</p></div>
+ <div><div class="card"><p class="mut">⚠️ Bozza generica: fai verificare il testo da un professionista prima della firma e della registrazione. Puoi modificare il testo direttamente qui sotto.</p><div id="preview" contenteditable="true">${G.built||'<p style="color:#888">Compila i campi e premi “Genera”.</p>'}</div>
+ <div class="row" style="margin-top:10px"><button onclick="A.genPrint()">Stampa / PDF</button><button onclick="A.genWord()">Scarica Word</button><button onclick="A.genArchive()">Archivia nei documenti</button></div></div></div></div>`;
+},
+impostazioni(){
+ const L=db.locatore;
+ return`<div class="bar"><h2>Impostazioni</h2></div>
+ <div class="card"><h3>Salvataggio su GitHub</h3>
+ <p class="mut">1) Crea un repository <b>privato</b> (es. “affitti-dati”). 2) GitHub → Settings → Developer settings → Fine-grained tokens: accesso solo a quel repo, permesso “Contents: Read and write”. 3) Incolla qui sotto. Il token resta solo nel tuo browser.</p>
+ <label>Utente / organizzazione GitHub<input id="c_owner" value="${esc(cfg.owner)}"></label><label>Repository<input id="c_repo" value="${esc(cfg.repo)}"></label>
+ <div class="row"><label>Branch (vuoto = predefinito)<input id="c_branch" value="${esc(cfg.branch)}"></label><label>File dati<input id="c_path" value="${esc(cfg.path||'dati/affitti.json')}"></label></div>
+ <label>Token<input id="c_token" type="password" value="${esc(cfg.token)}" autocomplete="off"></label>
+ <label class="chk"><input type="checkbox" id="c_auto"${cfg.auto?' checked':''}> Salva automaticamente dopo ogni modifica</label>
+ <div class="row"><button class="pri" onclick="A.saveCfg()">Salva impostazioni</button><button onclick="A.test()">Carica da GitHub</button><button class="danger" onclick="if(confirm('Sovrascrivere i dati su GitHub con quelli di questo dispositivo?'))saveRemote(true)">Forza salvataggio</button></div></div>
+ <div class="card"><h3>Locatore predefinito (se l'immobile non ha uno storico proprietari)</h3>
+ <label>Nome e cognome<input id="l_nome" value="${esc(L.nome)}"></label><label>Codice fiscale<input id="l_cf" value="${esc(L.cf)}"></label><label>Residenza<input id="l_indirizzo" value="${esc(L.indirizzo)}"></label><label>IBAN per i pagamenti<input id="l_iban" value="${esc(L.iban)}"></label>
+ <button class="pri" onclick="A.saveLoc()">Salva</button></div>
+ <div class="card"><h3>Backup</h3><div class="row"><button onclick="A.exportJson()">Esporta backup JSON</button><label style="margin:0">Importa backup (sostituisce tutto)<input type="file" accept=".json" onchange="A.importJson(this)"></label></div>
+ <label style="margin:10px 0 0">Unisci dati da file (aggiunge senza cancellare, salta i doppioni)<input type="file" accept=".json" onchange="A.mergeJson(this)"></label></div>`;
+}
+};
+
+/* ===== Generatore contratto ===== */
+function newG(){return{modello:'a4a4',contratto:'',immobile:'',stanza:'',nome:'',cf:'',nascita:'',residenza:'',doc:'',inizio:'',fine:'',canone:'',rimborso:'',cauzione:'',giorno:5,preavviso:6,cedolare:false,spese:speseDefault({modello:'a4a4'}),built:''}}
+function speseDefault(g){
+ if(g.modello==='studenti')return'Il Conduttore versa un rimborso spese mensile forfettario comprensivo di quota condominiale, acqua, connessione internet e TARI. Le spese per energia elettrica sono a carico dei conduttori dell\'immobile, in base alle bollette, e vengono ripartite tra loro.';
+ return'Le utenze (energia elettrica, gas, acqua, internet, TARI) sono a carico del Conduttore, che le rimborsa al Locatore se intestate a quest\'ultimo, entro 15 giorni dalla richiesta. Le spese condominiali ordinarie sono a carico del Locatore.';
+}
+function testoContratto(g){
+ const I=imm(g.immobile)||{},L=locatoreFor(g);const nl=s=>esc(s).replace(/\n/g,'<br>');
+ const M={studenti:['CONTRATTO DI LOCAZIONE TRANSITORIO PER STUDENTI UNIVERSITARI','art. 5, comma 2, L. 431/1998'],a4a4:['CONTRATTO DI LOCAZIONE AD USO ABITATIVO','art. 2, comma 1, L. 431/1998'],transitorio:['CONTRATTO DI LOCAZIONE ABITATIVA TRANSITORIA','art. 5, comma 1, L. 431/1998']}[g.modello];
+ const f=(v,p)=>v?esc(v):`<span style="background:#ffe9a8">[${p}]</span>`;
+ const dur=g.modello==='a4a4'?`La locazione ha durata di quattro anni, dal ${fd(g.inizio)||'[inizio]'} al ${fd(g.fine)||'[fine]'}, rinnovabile alla scadenza per ulteriori quattro anni, salvo disdetta del Locatore nei casi e nei termini di legge da comunicare con raccomandata o PEC almeno sei mesi prima della scadenza.`:`La locazione ha durata dal ${fd(g.inizio)||'[inizio]'} al ${fd(g.fine)||'[fine]'}${g.modello==='studenti'?', per le esigenze abitative del Conduttore in quanto studente universitario fuori sede iscritto a corso di studi universitario; il contratto è rinnovabile alla scadenza su accordo delle parti':', per le esigenze transitorie del Conduttore documentate e confermate con apposita dichiarazione allegata'}. Alla scadenza il contratto cessa senza necessità di disdetta, salvo rinnovo espresso.`;
+ const og=g.stanza&&g.modello==='studenti'?`la camera “${esc(g.stanza)}” con diritto all'uso delle parti comuni dell'appartamento sito in ${f(I.indirizzo,'indirizzo immobile')}`:`l'immobile sito in ${f(I.indirizzo,'indirizzo immobile')}${g.stanza?', unità '+esc(g.stanza):''}`;
+ return`<h2 style="text-align:center">${M[0]}</h2><p style="text-align:center">(${M[1]})</p>
+<p>Tra <b>${f(L.nome,'locatore')}</b>, C.F. ${f(L.cf,'C.F.')}, residente in ${f(L.indirizzo,'residenza')} (di seguito “Locatore”)</p>
+<p>e <b>${f(g.nome,'conduttore')}</b>, C.F. ${f(g.cf,'C.F.')}, nato/a a ${f(g.nascita,'luogo e data di nascita')}, residente in ${f(g.residenza,'residenza')}, documento ${f(g.doc,'documento')} (di seguito “Conduttore”)</p>
+<p>si conviene e si stipula quanto segue.</p>
+<p><b>Art. 1 – Oggetto.</b> Il Locatore concede in locazione al Conduttore, che accetta, ${og}, nello stato di fatto in cui si trova, che il Conduttore dichiara di aver visitato e trovato idoneo all'uso abitativo.</p>
+<p><b>Art. 2 – Durata.</b> ${dur}</p>
+<p><b>Art. 3 – Canone.</b> Il canone di locazione è pattuito in € ${g.canone!==''?(+g.canone).toFixed(2):'[canone]'} mensili, da versare anticipatamente entro il giorno ${esc(g.giorno||5)} di ogni mese mediante bonifico bancario sull'IBAN ${f(L.iban,'IBAN')} intestato al Locatore. Il ritardato pagamento di oltre venti giorni costituisce motivo di risoluzione del contratto.</p>
+<p><b>Art. 4 – Spese e utenze.</b>${g.rimborso!==''&&+g.rimborso?` Rimborso spese mensile: € ${(+g.rimborso).toFixed(2)}, da versare insieme al canone.`:''} ${nl(g.spese)}</p>
+<p><b>Art. 5 – Deposito cauzionale.</b> Il Conduttore versa un deposito cauzionale di € ${g.cauzione!==''?(+g.cauzione).toFixed(2):'[cauzione]'}, non imputabile in conto canoni, che sarà restituito al termine della locazione, previa verifica dello stato dell'immobile e dei pagamenti.</p>
+<p><b>Art. 6 – Uso.</b> L'immobile è destinato esclusivamente ad uso abitativo del Conduttore. È vietata la sublocazione, anche parziale, e la cessione del contratto senza consenso scritto del Locatore.</p>
+<p><b>Art. 7 – Recesso.</b> Il Conduttore può recedere in qualsiasi momento con preavviso scritto di ${esc(g.preavviso||6)} mesi, da inviare con raccomandata A/R o PEC.</p>
+<p><b>Art. 8 – Manutenzione e riconsegna.</b> Le piccole riparazioni e la manutenzione ordinaria sono a carico del Conduttore. Alla scadenza l'immobile sarà riconsegnato nello stato in cui è stato ricevuto, salvo il normale deperimento d'uso.</p>
+<p><b>Art. 9 – Registrazione.</b> Le spese di registrazione sono ripartite a metà tra le parti.${g.cedolare?' Il Locatore dichiara di optare per il regime della cedolare secca e rinuncia pertanto agli aggiornamenti ISTAT del canone e alla relativa quota di imposta di registro.':' Il canone è aggiornato annualmente nella misura del 75% della variazione ISTAT, su richiesta del Locatore.'}</p>
+<p><b>Art. 10 – Attestato di prestazione energetica e privacy.</b> Il Conduttore dichiara di aver ricevuto le informazioni e la documentazione sulla prestazione energetica dell'edificio e autorizza il trattamento dei propri dati personali ai fini del presente contratto.</p>
+<p><b>Art. 11 – Rinvio.</b> Per quanto non previsto si applicano la L. 431/1998 e le norme del Codice civile. Foro competente: quello del luogo in cui si trova l'immobile.</p>
+<p>Luogo e data ____________________</p>
+<table style="margin-top:30px;border:0"><tr><td style="border:0;width:50%">Il Locatore<br><br>______________________</td><td style="border:0">Il Conduttore<br><br>______________________</td></tr></table>
+<p style="font-size:12px;margin-top:20px">Ai sensi degli artt. 1341 e 1342 c.c. le parti approvano specificamente gli artt. 3, 6, 7 e 9.<br><br>______________________ &nbsp; ______________________</p>`;
+}
+A.genBuild=function(){A.genRead();G.built=testoContratto(G);$('#preview').innerHTML=G.built};
+
+/* ===== Estensioni: proprietari, allegati, cauzioni, fiscale, prenotazioni, rendiconti ===== */
+const ATT=['pagamenti','bollette','contratti','prenotazioni','rendiconti'];
+const CAT_ATT={pagamenti:'ricevuta',bollette:'bolletta',contratti:'contratto',prenotazioni:'prenotazione',rendiconti:'rendiconto'};
+const GO={b:'bollette',f:'contratti',d:'contratti',a:'contratti',r:'cauzioni',p:'prenotazioni'};
+const num=v=>+v||0;
+const optImmT=t=>()=>({'':'—',...Object.fromEntries(db.immobili.filter(i=>t.includes(i.tipo)).map(i=>[i.id,i.nome]))});
+let calM=today().slice(0,7),calI='',anno=String(new Date().getFullYear()-1);
+
+/* --- Storico proprietari per immobile: immobile.proprietari=[{dal,nome,cf,residenza,iban}] --- */
+function ownerAt(iid,data){
+ const l=[...(imm(iid)?.proprietari||[])].sort((a,b)=>(a.dal||'').localeCompare(b.dal||''));
+ if(!l.length)return{...(db.locatore.nome?{nome:db.locatore.nome,cf:db.locatore.cf,residenza:db.locatore.indirizzo,iban:db.locatore.iban}:{})};
+ const d=data||today();let o=l[0];l.forEach(x=>{if(!x.dal||x.dal<=d)o=x});return o;
+}
+function locatoreFor(g){const o=ownerAt(g.immobile,g.inizio||today());return{nome:o.nome,cf:o.cf,indirizzo:o.residenza,iban:o.iban}}
+const ownerOfC=c=>c.locatore||ownerAt(c.immobile,c.inizio).nome||'non indicato';
+
+/* --- Allegati collegati a pagamenti, bollette, contratti, prenotazioni, rendiconti --- */
+const docsFor=(ent,id)=>db.documenti.filter(d=>d.rif===ent+':'+id||(ent==='contratti'&&d.contratto===id));
+const attBtn=(ent,id)=>{const n=docsFor(ent,id).length;return n?`<button onclick="A.att('${ent}','${id}')" aria-label="Allegati">${svg('clip',18)} ${n}</button>`:''};
+function rifLabel(r){const[e,id]=String(r).split(':');const x=(db[e]||[]).find(y=>y.id===id);if(!x)return'';
+ return e==='pagamenti'?`pagamento ${fd(x.data)} ${eur(x.importo)}`:e==='bollette'?`bolletta ${x.tipo} ${fd(x.a)}`:e==='prenotazioni'?`prenotazione ${x.ospite}`:e==='rendiconti'?`rendiconto ${fd(x.a)}`:''}
+
+/* --- Cauzioni --- */
+function cauz(c){
+ const pag=db.pagamenti.filter(p=>p.contratto===c.id&&p.tipo==='cauzione').reduce((t,p)=>t+num(p.importo),0);
+ const ric=pag||(c.cauzioneIncassata?num(c.cauzione):0),ch=c.chiusura||{};
+ const rest=ch.restituitaIl?num(ch.restituita):0,tratt=num(ch.trattenute);
+ let st,k;if(!num(c.cauzione)&&!ric){st='nessuna';k=''}else if(!ric){st='da incassare';k='warn'}else if(ch.restituitaIl){st='chiusa';k='ok'}else if(c.fine&&c.fine<today()||c.chiuso){st='da restituire';k='bad'}else{st='in deposito';k=''}
+ return{ric,rest,tratt,st,k,saldo:ch.restituitaIl?0:ric};
+}
+function cauzStat(){const l=db.contratti.map(c=>({c,...cauz(c)}));return{l,inMano:eur(l.reduce((t,x)=>t+x.saldo,0)),daRest:l.filter(x=>x.st==='da restituire')}}
+function quoteAperte(c){let t=0;db.bollette.filter(b=>b.ripartire&&!b.rimborsata&&b.da&&b.a&&b.immobile===c.immobile).forEach(b=>{const r=ripartizione(b).rows.find(x=>x.c.id===c.id);if(r)t+=r.quota});return t}
+
+/* --- Scadenze automatiche aggiuntive --- */
+function extraScad(out){
+ db.contratti.forEach(c=>{const z=cauz(c);
+  if(c.fine&&!c.chiuso&&diffDays(today(),c.fine)<=60&&!(c.chiusura||{}).data)out.push({id:'r'+c.id+'x',titolo:`Riconsegna: letture contatori, chiavi e verbale – ${c.inquilino}`,data:addDays(c.fine,-5),immobile:c.immobile,src:'auto',pre:20});
+  if(z.ric&&!(c.chiusura||{}).restituitaIl&&c.fine)out.push({id:'r'+c.id,titolo:`Restituire cauzione ${eur(z.ric)} – ${c.inquilino}`,data:addDays((c.chiusura||{}).data||c.fine,30),immobile:c.immobile,src:'auto',pre:30});
+ });
+ db.prenotazioni.filter(p=>p.arrivo&&(p.arrivo>=today()||!p.alloggiati)).forEach(p=>out.push({id:'p'+p.id,titolo:`Arrivo ${p.ospite}${p.alloggiati?'':' – comunicare ospiti su Alloggiati Web entro 24 h'}`,data:p.arrivo,immobile:p.immobile,src:'auto',pre:7}));
+}
+
+/* --- Nuove entità --- */
+const CANALI={diretto:'Diretto',airbnb:'Airbnb',booking:'Booking.com',vrbo:'Vrbo',altro:'Altro'};
+const nottiP=p=>p.arrivo&&p.partenza?Math.max(0,diffDays(p.arrivo,p.partenza)):0;
+const pagatoP=p=>db.pagamenti.filter(x=>x.prenotazione===p.id).reduce((t,x)=>t+num(x.importo),0);
+ENT.prenotazioni={label:'Prenotazioni',single:'prenotazione',fields:[['immobile','Immobile','select',optImmT(['turistico'])],['ospite','Ospite (nome e cognome)','text'],['telefono','Telefono','tel'],['email','Email','email'],['arrivo','Arrivo (check-in)','date'],['partenza','Partenza (check-out)','date'],['persone','Persone','number'],['canale','Canale','select',CANALI],['totale','Totale soggiorno pagato dall\'ospite (€)','number'],['commissione','Commissione portale (€)','number'],['pulizie','Costo pulizie a mio carico (€)','number'],['tassa','Imposta di soggiorno riscossa (€)','number'],['alloggiati','Ospiti comunicati su Alloggiati Web','checkbox'],['note','Note','textarea']],defaults:{canale:'diretto',persone:2},
+ validate:(o,it)=>{if(!o.immobile)throw new Error('Scegli l\'immobile');if(!o.ospite)throw new Error('Inserisci l\'ospite');if(!o.arrivo||!o.partenza||o.partenza<=o.arrivo)throw new Error('Controlla le date: la partenza deve essere dopo l\'arrivo');
+  const x=db.prenotazioni.find(p=>p.immobile===o.immobile&&p.id!==it?.id&&p.arrivo<o.partenza&&o.arrivo<p.partenza);if(x)throw new Error(`Date sovrapposte con ${x.ospite} (${fd(x.arrivo)}–${fd(x.partenza)})`)}};
+ENT.rendiconti={label:'Rendiconti agenzia',single:'rendiconto',fields:[['immobile','Immobile','select',optImmT(['agenzia','turistico'])],['agenzia','Agenzia','text'],['da','Periodo dal','date'],['a','Periodo al','date'],['soggiorni','Numero soggiorni','number'],['notti','Notti vendute','number'],['lordo','Incasso lordo dagli ospiti (€)','number'],['commissione','Commissione agenzia (€)','number'],['spese','Pulizie, manutenzioni e altre spese (€)','number'],['ritenuta','Ritenuta 21% trattenuta dall\'agenzia (€)','number'],['tassa','Imposta di soggiorno riscossa (€)','number'],['bonifico','Data bonifico ricevuto','date'],['note','Note','textarea']],
+ validate:o=>{if(!o.immobile)throw new Error('Scegli l\'immobile');if(!o.da||!o.a||o.a<o.da)throw new Error('Controlla il periodo');if(!num(o.lordo))throw new Error('Inserisci l\'incasso lordo')}};
+const nettoR=r=>num(r.lordo)-num(r.commissione)-num(r.spese)-num(r.ritenuta);
+
+/* --- Riepilogo fiscale --- */
+function fiscale(y){
+ const rows=[],add=(prop,reg,iid,voce,lordo,rit,nota)=>rows.push({prop:prop||'Proprietario non indicato',reg,iid,voce,lordo,rit:rit||0,nota:nota||''});
+ const regI=i=>(imm(i)?.regime==='cedolare')?'Cedolare secca':'Ordinaria';
+ // contratti: canoni per competenza (mese) nell'anno
+ db.contratti.forEach(c=>{
+  const inc=db.pagamenti.filter(p=>p.contratto===c.id&&p.tipo==='canone'&&(p.mese||p.data||'').startsWith(y)).reduce((t,p)=>t+num(p.importo),0);
+  let mat=0;if(c.inizio&&num(c.canone))for(let m=1;m<=12;m++){const mm=`${y}-${String(m).padStart(2,'0')}`;if(c.inizio.slice(0,7)<=mm&&(!c.fine||c.fine.slice(0,7)>=mm))mat+=num(c.canone)}
+  if(inc||mat)add(ownerOfC(c),c.cedolare?'Cedolare secca':'Ordinaria',c.immobile,`${c.inquilino}${c.registrazione?' · reg. '+c.registrazione:''}`,inc,0,mat!==inc?`maturati ${eur(mat)}`:'');
+ });
+ db.pagamenti.filter(p=>!p.contratto&&['canone','tesoreria','altro'].includes(p.tipo)&&(p.mese||p.data||'').startsWith(y)).forEach(p=>add(ownerAt(p.immobile,p.data).nome,regI(p.immobile),p.immobile,p.tipo==='tesoreria'?'Incassi da tesoreria (comproprietà)':'Incassi senza contratto',num(p.importo),0,p.tipo==='tesoreria'?'quota da verificare con la tesoreria':''));
+ const gruppi={};
+ db.prenotazioni.filter(p=>(p.partenza||'').startsWith(y)).forEach(p=>{const k=p.immobile;(gruppi[k]=gruppi[k]||{l:0,n:0}).l+=num(p.totale)-num(p.tassa);gruppi[k].n++});
+ Object.entries(gruppi).forEach(([k,g])=>add(ownerAt(k,y+'-12-31').nome,'Cedolare secca',k,`Locazioni brevi (${g.n} soggiorni)`,g.l,0,'lordo al netto dell\'imposta di soggiorno'));
+ const ag={};db.rendiconti.filter(r=>(r.a||'').startsWith(y)).forEach(r=>{const g=ag[r.immobile]=ag[r.immobile]||{l:0,r:0,n:0};g.l+=num(r.lordo)-num(r.tassa);g.r+=num(r.ritenuta);g.n++});
+ Object.entries(ag).forEach(([k,g])=>add(ownerAt(k,y+'-12-31').nome,'Cedolare secca',k,`Locazioni brevi tramite agenzia (${g.n} rendiconti)`,g.l,g.r,'ritenuta da scomputare'));
+ // pagamenti turistici di immobili senza prenotazioni/rendiconti nell'anno
+ db.pagamenti.filter(p=>p.tipo==='turistico'&&!p.prenotazione&&!p.rendiconto&&(p.mese||p.data||'').startsWith(y)&&!gruppi[p.immobile]&&!ag[p.immobile]).forEach(p=>add(ownerAt(p.immobile,p.data).nome,regI(p.immobile),p.immobile,'Incassi turistici',num(p.importo)));
+ return rows;
+}
+
+Object.assign(A,{
+ owners(iid){const i=imm(iid);const l=[...(i.proprietari||[])].sort((a,b)=>(b.dal||'').localeCompare(a.dal||''));
+  showDialog(`<h3>Proprietari · ${esc(i.nome)}</h3><p class="mut">Storico: nei nuovi contratti entra il proprietario valido alla data di inizio. Nel resto dell'app non si fanno distinzioni.</p>
+  ${l.length?l.map(o=>`<div class="li"><div><div class="t">${esc(o.nome)}</div><div class="mut">dal ${o.dal?fd(o.dal):'sempre'} · C.F. ${esc(o.cf||'—')}<br>${esc(o.residenza||'')}${o.iban?' · IBAN '+esc(o.iban):''}</div></div><button class="danger" onclick="A.ownerDel('${iid}','${o.id}')">Elimina</button></div>`).join(''):'<p class="mut">Nessun proprietario: si usa il locatore predefinito di Impostazioni.</p>'}
+  <h3 style="margin-top:14px">Aggiungi</h3><label>Dal (vuoto = da sempre)<input id="o_dal" type="date"></label><label>Nome e cognome<input id="o_nome"></label><label>Codice fiscale<input id="o_cf"></label><label>Residenza<input id="o_res"></label><label>IBAN<input id="o_iban"></label><button class="pri" onclick="A.ownerAdd('${iid}')">Aggiungi proprietario</button>`)},
+ ownerAdd(iid){const i=imm(iid),n=$('#o_nome').value.trim();if(!n)return toast('Inserisci il nome',true);
+  (i.proprietari=i.proprietari||[]).push({id:uid(),dal:$('#o_dal').value,nome:n,cf:$('#o_cf').value.trim(),residenza:$('#o_res').value.trim(),iban:$('#o_iban').value.trim()});$('#dlg').close();commit();A.owners(iid)},
+ ownerDel(iid,oid){const i=imm(iid);if(!confirm('Eliminare questo proprietario dallo storico?'))return;i.proprietari=(i.proprietari||[]).filter(o=>o.id!==oid);$('#dlg').close();commit();A.owners(iid)},
+ att(ent,id){showDialog(`<h3>Allegati</h3>${docsFor(ent,id).map(d=>`<div class="li"><div><div class="t">${esc(d.nome)}</div><div class="mut">${esc(d.filename||'')}</div></div><button onclick="A.open('${d.id}')">Apri</button></div>`).join('')}`)},
+ chiusura(cid){const c=con(cid),ch=c.chiusura||{},z=cauz(c),q=quoteAperte(c);
+  const n=(k,l)=>`<label>${l}<input name="${k}" type="number" step="any" inputmode="decimal" value="${esc(ch[k])}"></label>`,b=(k,l)=>`<label class="chk"><input type="checkbox" name="${k}"${ch[k]?' checked':''}> ${l}</label>`;
+  openForm(`Fine contratto · ${esc(c.inquilino)}`,`<p class="mut">${esc(imm(c.immobile)?.nome||'')} · fine ${fd(c.fine)||'—'} · cauzione ${eur(c.cauzione)} (${z.st})${q?` · <b>quote bollette non rimborsate ${eur(q)}</b>`:''}</p>
+   <label>Data riconsegna<input name="data" type="date" value="${esc(ch.data||c.fine||'')}"></label>
+   <div class="row">${n('luce','Lettura luce (kWh)')}${n('acqua','Lettura acqua (m³)')}${n('gas','Lettura gas (m³)')}</div>
+   ${b('chiavi','Chiavi riconsegnate')}${b('stato','Immobile controllato, nessun danno')}${b('bombola','Bombola gas riconsegnata piena')}${b('utenze','Utenze: letture comunicate ai fornitori')}
+   <div class="row">${n('trattenute','Trattenute sulla cauzione (€)')}${n('restituita','Importo restituito (€)')}</div>
+   <label>Motivo trattenute<input name="motivo" value="${esc(ch.motivo)}"></label>
+   <label>Cauzione restituita il<input name="restituitaIl" type="date" value="${esc(ch.restituitaIl)}"></label>
+   ${b('archivia','Archivia il contratto (chiuso)')}
+   <label>Allega verbale o foto dei contatori<input type="file" name="allegati" multiple accept=".pdf,image/*"></label>
+   <label>Note<textarea name="note">${esc(ch.note)}</textarea></label>`,async fd=>{
+   const o={};['data','motivo','restituitaIl','note'].forEach(k=>o[k]=fd.get(k)||'');['luce','acqua','gas','trattenute','restituita'].forEach(k=>o[k]=fd.get(k)===''?'':+fd.get(k));['chiavi','stato','bombola','utenze'].forEach(k=>o[k]=fd.get(k)==='on');
+   if(o.restituitaIl&&o.restituita===''&&z.ric)o.restituita=Math.max(0,z.ric-num(o.trattenute));
+   for(const f of fd.getAll('allegati').filter(f=>f&&f.size)){const up=await uploadFile(f);db.documenti.push({id:uid(),nome:'Riconsegna '+c.inquilino,categoria:'verbale',immobile:c.immobile,contratto:c.id,rif:'contratti:'+c.id,note:'',...up})}
+   c.chiusura=o;if(fd.get('archivia')==='on')c.chiuso=true;commit();toast('Fine contratto salvata');
+  });
+  if(z.ric&&!ch.restituita)setTimeout(()=>{const e=$('#frm [name=restituita]');if(e&&e.value==='')e.placeholder='suggerito '+Math.max(0,z.ric-num(ch.trattenute)).toFixed(2)},0);
+ },
+ cauzRic(cid){const c=con(cid);c.cauzioneIncassata=true;commit();toast('Cauzione segnata come incassata')},
+ cal(iid){calI=iid;A.go('prenotazioni')},
+ calNav(d){const[y,m]=calM.split('-').map(Number);calM=iso(new Date(y,m-1+d,1)).slice(0,7);render()},
+ calDay(d){const p=db.prenotazioni.find(p=>p.immobile===calI&&p.arrivo<=d&&d<p.partenza);if(p)return A.edit('prenotazioni',p.id);A.edit('prenotazioni',null,{immobile:calI,arrivo:d,partenza:addDays(d,7)})},
+ setCalI(v){calI=v;render()},
+ incassoP(id){const p=db.prenotazioni.find(x=>x.id===id),res=num(p.totale)-pagatoP(p);
+  A._link={prenotazione:id};A.edit('pagamenti',null,{immobile:p.immobile,tipo:'turistico',data:today(),mese:p.arrivo.slice(0,7),importo:res>0?+res.toFixed(2):'',note:'Soggiorno '+p.ospite})},
+ incassoR(id){const r=db.rendiconti.find(x=>x.id===id);A._link={rendiconto:id};A.edit('pagamenti',null,{immobile:r.immobile,tipo:'turistico',data:r.bonifico||today(),mese:(r.bonifico||r.a).slice(0,7),importo:+nettoR(r).toFixed(2),note:`Bonifico agenzia ${fd(r.da)}–${fd(r.a)}`})},
+ setAnno(v){anno=v;render()},
+ fiscCsv(){const r=fiscale(anno);const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const t=[['Proprietario','Regime','Immobile','Voce','Importo','Ritenute','Note'].join(';'),...r.map(x=>[x.prop,x.reg,imm(x.iid)?.nome||'',x.voce,x.lordo.toFixed(2).replace('.',','),x.rit.toFixed(2).replace('.',','),x.nota].map(q).join(';'))].join('\r\n');
+  dl(new Blob(['\ufeff',t],{type:'text/csv'}),`riepilogo-fiscale-${anno}.csv`)},
+ mergeJson(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{
+   const x=JSON.parse(t),n={imm:0,agg:0,skip:0};const byName=s=>db.immobili.find(i=>i.nome.trim().toLowerCase()===String(s||'').trim().toLowerCase());
+   (x.immobiliPatch||[]).forEach(p=>{let i=byName(p.nome);if(!i){i={id:uid(),nome:p.nome,tipo:p.tipo||'lungo',indirizzo:'',note:''};db.immobili.push(i);n.imm++}
+    Object.entries(p).forEach(([k,v])=>{if(k==='nome'||v===''||v==null)return;if(Array.isArray(v)&&Array.isArray(i[k])){v.forEach(o=>{if(!i[k].some(y=>y.nome===o.nome&&y.dal===o.dal))i[k].push({id:uid(),...o})})}else if(!i[k]||(Array.isArray(i[k])&&!i[k].length))i[k]=Array.isArray(v)?v.map(o=>({id:uid(),...o})):v})});
+   ['immobili','contratti','pagamenti','bollette','scadenze','documenti','prenotazioni','rendiconti'].forEach(k=>(x[k]||[]).forEach(o=>{o={...o};
+    if(o.immobileNome){const i=byName(o.immobileNome);if(!i)throw new Error('Immobile non trovato: '+o.immobileNome);o.immobile=i.id;delete o.immobileNome}
+    const dup=db[k].some(y=>(o.id&&y.id===o.id)||(k==='contratti'&&y.immobile===o.immobile&&y.inizio===o.inizio&&String(y.inquilino).toLowerCase()===String(o.inquilino).toLowerCase()));
+    if(dup){n.skip++;return}if(!o.id)o.id=uid();db[k].push(o);n.agg++}));
+   commit();toast(`Uniti: ${n.agg} record, ${n.imm} nuovi immobili, ${n.skip} già presenti`);
+  }catch(e){toast('File non valido: '+e.message,true)}finally{inp.value=''}})}
+});
+/* collega il pagamento creato da prenotazione/rendiconto */
+{const _e=A.edit;A.edit=function(ent,id,preset){const l=A._link;A._link=null;_e(ent,id,preset);
+ const f=$('#frm');if(!l||ent!=='pagamenti'||!f)return;const sub=f.onsubmit;
+ f.onsubmit=async e=>{const n=db.pagamenti.length;await sub(e);if(db.pagamenti.length>n){Object.assign(db.pagamenti[db.pagamenti.length-1],l);commit()}}}}
+
+Object.assign(R,{
+cauzioni(){const S=cauzStat();
+ const usc=db.contratti.filter(c=>!c.chiuso&&c.fine&&diffDays(today(),c.fine)<=60).sort((a,b)=>a.fine.localeCompare(b.fine));
+ const l=S.l.filter(x=>x.st!=='nessuna').sort((a,b)=>(a.c.fine||'').localeCompare(b.c.fine||''));
+ return`<div class="bar"><h2>Cauzioni e fine contratto</h2></div>
+ <div class="tiles"><div class="tile t3"><div class="k">In deposito</div><div class="v">${S.inMano}</div><div class="s">cauzioni ricevute</div></div><div class="tile t1"><div class="k">Da restituire</div><div class="v">${S.daRest.length}</div><div class="s">contratti finiti</div></div><div class="tile t2"><div class="k">In uscita</div><div class="v">${usc.length}</div><div class="s">entro 60 giorni</div></div></div>
+ <div class="sec"><h2>In uscita nei prossimi 60 giorni</h2></div><div class="card">${usc.length?usc.map(c=>{const ch=c.chiusura||{},ok=['chiavi','stato','utenze'].filter(k=>ch[k]).length,q=quoteAperte(c);
+  return`<div class="li"><div><div class="t">${esc(c.inquilino)}</div><div class="mut">${esc(imm(c.immobile)?.nome||'')} · fine ${fd(c.fine)} · checklist ${ok}/3${ch.luce!==undefined&&ch.luce!==''?' · letture inserite':''}${q?' · bollette da recuperare '+eur(q):''}</div></div><div class="acts">${badgeData({data:c.fine})}<button onclick="A.chiusura('${c.id}')">Letture e riconsegna</button></div></div>`}).join(''):'<p class="mut" style="margin:0">Nessun contratto in scadenza.</p>'}</div>
+ <div class="sec"><h2>Registro cauzioni</h2></div>${l.map(x=>{const c=x.c,ch=c.chiusura||{};
+  return`<div class="card item"><div><div class="t">${esc(c.inquilino)}<span class="badge ${x.k}">${x.st}</span></div><div class="mut">${esc(imm(c.immobile)?.nome||'')}${c.stanza?' · '+esc(c.stanza):''} · prevista ${eur(c.cauzione)} · ricevuta ${eur(x.ric)}</div>${ch.restituitaIl?`<div class="mut">Restituita ${eur(ch.restituita)} il ${fd(ch.restituitaIl)}${num(ch.trattenute)?` · trattenute ${eur(ch.trattenute)} (${esc(ch.motivo||'')})`:''}</div>`:''}${ch.data?`<div class="mut">Riconsegna ${fd(ch.data)} · luce ${esc(ch.luce??'—')} kWh · acqua ${esc(ch.acqua??'—')} m³ · gas ${esc(ch.gas??'—')} m³</div>`:''}</div><div class="acts">${!x.ric?`<button onclick="A.cauzRic('${c.id}')">Segna incassata</button>`:''}${attBtn('contratti',c.id)}<button onclick="A.chiusura('${c.id}')">Fine contratto</button></div></div>`}).join('')||empty}
+ <p class="note">Sul deposito maturano gli interessi legali a favore dell'inquilino, da riconoscere ogni anno o alla restituzione (art. 11 L. 392/1978), salvo diverso accordo dove la legge lo permette. Il promemoria “Restituire cauzione” compare 30 giorni dopo la riconsegna.</p>`;
+},
+prenotazioni(){
+ const T=db.immobili.filter(i=>i.tipo==='turistico');if(!calI||!T.some(i=>i.id===calI))calI=T[0]?.id||'';
+ if(!calI)return`<div class="bar"><h2>Prenotazioni</h2></div><p class="mut">Nessun immobile di tipo “Turistico (gestito da me)”.</p>`;
+ const[y,m]=calM.split('-').map(Number),dim=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+6)%7,P=db.prenotazioni.filter(p=>p.immobile===calI);
+ let cells=['L','M','M','G','V','S','D'].map(d=>`<div class="wd">${d}</div>`).join('')+'<div class="pad"></div>'.repeat(off),occ=0;
+ for(let d=1;d<=dim;d++){const ds=`${calM}-${String(d).padStart(2,'0')}`,p=P.find(p=>p.arrivo<=ds&&ds<p.partenza);if(p)occ++;
+  cells+=`<button type="button" class="${p?'bk':''}${p&&p.arrivo===ds?' in':''}${ds===today()?' td':''}" onclick="A.calDay('${ds}')" aria-label="${fd(ds)}${p?' occupato da '+esc(p.ospite):' libero'}">${d}${p?`<small>${esc(p.ospite.split(' ')[0])}</small>`:''}</button>`}
+ const first=calM+'-01',last=`${calM}-${String(dim).padStart(2,'0')}`;
+ const inMese=P.filter(p=>p.arrivo<=last&&p.partenza>first),incM=db.pagamenti.filter(x=>x.immobile===calI&&x.tipo==='turistico'&&x.mese===calM).reduce((t,x)=>t+num(x.importo),0);
+ const yy=String(y),PY=P.filter(p=>p.arrivo.startsWith(yy)),lordoY=PY.reduce((t,p)=>t+num(p.totale),0),costiY=PY.reduce((t,p)=>t+num(p.commissione)+num(p.pulizie),0);
+ const lista=[...P].filter(p=>p.partenza>=first).sort((a,b)=>a.arrivo.localeCompare(b.arrivo)).slice(0,30);
+ return`<div class="bar"><h2>Prenotazioni</h2>${T.length>1?`<select style="width:auto;margin:0" onchange="A.setCalI(this.value)" aria-label="Immobile">${T.map(i=>`<option value="${i.id}"${i.id===calI?' selected':''}>${esc(i.nome)}</option>`).join('')}</select>`:''}<button class="pri" onclick="A.edit('prenotazioni',null,{immobile:'${calI}',arrivo:today(),partenza:addDays(today(),7)})">+ Nuova</button></div>
+ <div class="tiles"><div class="tile t1"><div class="k">Occupazione</div><div class="v">${Math.round(occ/dim*100)}%</div><div class="s">${occ}/${dim} notti</div></div><div class="tile t2"><div class="k">Incassato</div><div class="v">${eur(incM)}</div><div class="s">${mlabel(calM)}</div></div><div class="tile t3"><div class="k">Anno ${yy}</div><div class="v">${eur(lordoY)}</div><div class="s">costi ${eur(costiY)}</div></div></div>
+ <div class="card"><div class="item" style="margin-bottom:8px"><button type="button" onclick="A.calNav(-1)" aria-label="Mese precedente">‹</button><b>${mlabel(calM)}</b><button type="button" onclick="A.calNav(1)" aria-label="Mese successivo">›</button></div><div class="calg">${cells}</div><p class="mut" style="margin:8px 0 0">Tocca un giorno libero per inserire una prenotazione, uno occupato per aprirla. La riga verde a sinistra indica il giorno di arrivo.</p></div>
+ <div class="sec"><h2>Soggiorni da ${mlabel(calM)}</h2></div>${lista.map(p=>{const pg=pagatoP(p),res=num(p.totale)-pg;
+  return row('prenotazioni',p,`<div class="t">${esc(p.ospite)}${res>0.005?`<span class="badge warn">da incassare ${eur(res)}</span>`:'<span class="badge ok">saldato</span>'}${p.alloggiati?'':'<span class="badge bad">Alloggiati Web</span>'}</div><div class="mut">${fd(p.arrivo)} → ${fd(p.partenza)} · ${nottiP(p)} notti · ${esc(p.persone||'')} pers. · ${CANALI[p.canale]||''}</div><div class="mut">Totale ${eur(p.totale)} · netto ${eur(num(p.totale)-num(p.commissione)-num(p.pulizie)-num(p.tassa))}${inMese.includes(p)?'':''}</div>`,res>0.005?`<button onclick="A.incassoP('${p.id}')">Registra incasso</button>`:'')}).join('')||empty}
+ <p class="note">Alloggiati Web (Polizia di Stato): comunica gli ospiti entro 24 ore dall'arrivo. L'imposta di soggiorno resta separata dal tuo incasso e il riepilogo fiscale la esclude.</p>`;
+},
+rendiconti(){
+ const yy=calM.slice(0,4),L=[...db.rendiconti].sort((a,b)=>(b.a||'').localeCompare(a.a||'')),Y=L.filter(r=>(r.a||'').startsWith(yy));
+ const s=k=>Y.reduce((t,r)=>t+num(r[k]),0),net=Y.reduce((t,r)=>t+nettoR(r),0);
+ return head('rendiconti')+`<div class="tiles"><div class="tile t3"><div class="k">Lordo ${yy}</div><div class="v">${eur(s('lordo'))}</div><div class="s">${s('notti')} notti</div></div><div class="tile t1"><div class="k">Costi</div><div class="v">${eur(s('commissione')+s('spese'))}</div><div class="s">ritenute ${eur(s('ritenuta'))}</div></div><div class="tile t2"><div class="k">Netto</div><div class="v">${eur(net)}</div><div class="s">bonifici attesi</div></div></div>
+ <div class="row" style="margin-bottom:10px"><label style="margin:0">Anno<input type="number" value="${yy}" onchange="calM=this.value+'-01';render()" style="margin:0"></label></div>`+
+ (L.map(r=>{const pg=db.pagamenti.filter(p=>p.rendiconto===r.id).reduce((t,p)=>t+num(p.importo),0);
+  return row('rendiconti',r,`<div class="t">${esc(imm(r.immobile)?.nome||'?')} · ${fd(r.da)} – ${fd(r.a)}${pg?'<span class="badge ok">bonifico registrato</span>':'<span class="badge warn">bonifico da registrare</span>'}</div><div class="mut">${esc(r.agenzia||'')} · ${esc(r.soggiorni||0)} soggiorni · ${esc(r.notti||0)} notti</div><div class="mut">Lordo ${eur(r.lordo)} − commissione ${eur(r.commissione)} − spese ${eur(r.spese)} − ritenuta ${eur(r.ritenuta)} = <b>${eur(nettoR(r))}</b></div>`,pg?'':`<button onclick="A.incassoR('${r.id}')">Registra bonifico</button>`)}).join('')||empty)+
+ `<p class="note">Controlla che il lordo del rendiconto coincida con la Certificazione Unica che l'agenzia ti invia entro marzo: la ritenuta del 21% si scomputa in dichiarazione.</p>`;
+},
+fiscale(){
+ const r=fiscale(anno),byP={};r.forEach(x=>{const p=byP[x.prop]=byP[x.prop]||{};(p[x.reg]=p[x.reg]||[]).push(x)});
+ const tot=k=>r.filter(x=>x.reg===k).reduce((t,x)=>t+x.lordo,0);
+ const anni=[...new Set([String(new Date().getFullYear()),String(new Date().getFullYear()-1),String(new Date().getFullYear()-2),anno])].sort().reverse();
+ return`<div class="bar"><h2>Riepilogo fiscale</h2><select style="width:auto;margin:0" onchange="A.setAnno(this.value)" aria-label="Anno">${anni.map(a=>`<option${a===anno?' selected':''}>${a}</option>`).join('')}</select><button onclick="A.fiscCsv()">Esporta CSV</button></div>
+ <div class="tiles"><div class="tile t1"><div class="k">Cedolare</div><div class="v">${eur(tot('Cedolare secca'))}</div><div class="s">anno ${anno}</div></div><div class="tile t3"><div class="k">Ordinaria</div><div class="v">${eur(tot('Ordinaria'))}</div><div class="s">anno ${anno}</div></div><div class="tile t2"><div class="k">Ritenute</div><div class="v">${eur(r.reduce((t,x)=>t+x.rit,0))}</div><div class="s">da agenzie</div></div></div>
+ ${Object.entries(byP).map(([p,regs])=>`<div class="card"><h3>${esc(p)}</h3>${Object.entries(regs).map(([g,l])=>`<p class="mut" style="margin:6px 0"><b>${g}</b></p><div class="tw"><table><tr><th>Immobile e voce</th><th class="r">Importo</th></tr>${l.map(x=>`<tr><td><b>${esc(imm(x.iid)?.nome||'')}</b><br>${esc(x.voce)}${x.nota||x.rit?`<br><span class="mut">${esc(x.nota)}${x.rit?' · ritenuta '+eur(x.rit):''}</span>`:''}</td><td class="r" style="white-space:nowrap">${eur(x.lordo)}</td></tr>`).join('')}<tr class="tot"><td>Totale ${g.toLowerCase()}</td><td class="r" style="white-space:nowrap">${eur(l.reduce((t,x)=>t+x.lordo,0))}</td></tr></table></div>`).join('')}</div>`).join('')||'<p class="mut">Nessun incasso registrato per questo anno.</p>'}
+ <p class="note">Vanno nel quadro RB del 730 o di Redditi PF. Contratti: importo = canoni incassati per mese di competenza (rimborsi spese e cauzioni esclusi); se differisce, accanto vedi i canoni “maturati”: per gli affitti abitativi si dichiarano quelli maturati, salvo morosità con intimazione di sfratto o ingiunzione. Ordinaria: si dichiara il 95% del canone. Cedolare: 21% (10% se a canone concordato); locazioni brevi 21% su un solo immobile e 26% sugli altri. Il regime di ogni contratto si sceglie nella scheda contratto, quello degli altri incassi nella scheda immobile. Fai sempre verificare a CAF o commercialista.</p>`;
+}
+});
+
+/* ===== Scheda singolo immobile ===== */
+let schedaI='',schedaBack='dashboard';
+const SPESE_DEF={
+ studenti:['Condominio, acqua, internet e TARI, tramite il rimborso spese mensile','Luce e gas: bolletta intestata a me, divisa tra gli inquilini in base ai giorni di presenza'],
+ famiglia:['Nessuna','Tutte le spese e le utenze'],
+ lungo:['Condominio (lo pago io)','Luce, acqua, internet e TARI: intestate a me, rimborsate a presentazione della bolletta'],
+ turistico:['Utenze e consumi durante il soggiorno','Imposta di soggiorno'],
+ agenzia:['Gestione a cura dell\'agenzia (vedi rendiconti)','—'],
+ incasso:['Non gestito da me: arrivano solo gli incassi dalla tesoreria','—']
+};
+A.addFam=()=>{let n=0;[['Via Besta','Luca'],['Via Lamarmora','Matteo']].forEach(([nome,o])=>{if(!db.immobili.some(i=>i.nome.toLowerCase()===nome.toLowerCase())){db.immobili.push({id:uid(),nome,tipo:'famiglia',gruppo:'famiglia',occupante:o,indirizzo:'',note:'Affittata a '+o+'.'});n++}});
+ const p=db.immobili.find(i=>i.nome.toLowerCase()==='via carloforte piccola');if(p&&!p.occupante){p.occupante='Marta';p.gruppo=p.gruppo||'famiglia'}commit();toast(n+' immobili aggiunti')};
+A.scheda=(id,from)=>{schedaI=id;schedaBack=from||(view==='scheda'?schedaBack:view);A.go('scheda')};
+A.schedaBack=()=>A.go(schedaBack==='scheda'?'immobili':schedaBack);
+A.genNew=id=>{G=newG();G.immobile=id;A.go('genera')};
+R.scheda=function(){
+ const i=imm(schedaI);if(!i){view='immobili';return R.immobili()}
+ const k=db.immobili.indexOf(i),o=ownerAt(i.id,today());
+ const cs=db.contratti.filter(c=>c.immobile===i.id&&!c.chiuso&&(!c.fine||c.fine>=today())).sort((a,b)=>(a.stanza||'').localeCompare(b.stanza||'')||a.inquilino.localeCompare(b.inquilino));
+ const att=cs.filter(c=>c.inizio<=today()),can=att.reduce((t,c)=>t+num(c.canone),0),rim=att.reduce((t,c)=>t+num(c.rimborso),0);
+ const incM=db.pagamenti.filter(p=>p.immobile===i.id&&p.mese===mese).reduce((t,p)=>t+num(p.importo),0);
+ const atM=meseData(mese).rows.filter(r=>r.c.immobile===i.id).reduce((t,r)=>t+r.att,0);
+ const[sd,sc]=SPESE_DEF[i.tipo]||['',''];const inc=i.speseIncluse||sd,car=i.speseInquilino||sc,sug=!i.speseIncluse&&!i.speseInquilino;
+ const tiles=i.tipo==='turistico'?(()=>{const y=today().slice(0,4),P=db.prenotazioni.filter(p=>p.immobile===i.id&&p.arrivo.startsWith(y));return`<div class="tile t1"><div class="k">Soggiorni ${y}</div><div class="v">${P.length}</div><div class="s">${P.reduce((t,p)=>t+nottiP(p),0)} notti</div></div><div class="tile t2"><div class="k">Lordo ${y}</div><div class="v">${eur(P.reduce((t,p)=>t+num(p.totale),0))}</div><div class="s">prenotazioni</div></div>`})()
+  :i.tipo==='agenzia'||i.tipo==='incasso'?(()=>{const y=today().slice(0,4),t=db.pagamenti.filter(p=>p.immobile===i.id&&(p.mese||p.data||'').startsWith(y)).reduce((s,p)=>s+num(p.importo),0);return`<div class="tile t1"><div class="k">Incassato ${y}</div><div class="v">${eur(t)}</div><div class="s">da inizio anno</div></div>`})()
+  :`<div class="tile t1"><div class="k">Canone mese</div><div class="v">${eur(can)}</div><div class="s">${att.length} contratti attivi</div></div><div class="tile t2"><div class="k">Rimborsi</div><div class="v">${eur(rim)}</div><div class="s">spese al mese</div></div>`;
+ const abit=cs.map(c=>{const z=cauz(c),n=c.fine?diffDays(today(),c.fine):null;
+  return`<div class="li"><div style="min-width:0"><div class="t">${esc(c.inquilino)}${c.inizio>today()?'<span class="badge warn">dal '+fd(c.inizio)+'</span>':''}</div>
+  <div class="mut">${c.stanza?esc(c.stanza)+' · ':''}${TIPI_C[c.tipo]||''}${c.cedolare?' · cedolare':''}</div>
+  <div class="mut">Canone <b>${eur(c.canone)}</b>${num(c.rimborso)?' + spese '+eur(c.rimborso):''} · entro il ${esc(c.giorno||5)} · cauzione ${eur(c.cauzione)} (${z.st})</div>
+  <div class="mut">${fd(c.inizio)} → ${c.fine?fd(c.fine):'senza fine'} · preavviso ${esc(c.preavvisoMesi||'—')} mesi${c.telefono?` · <a href="tel:${esc(c.telefono)}">${esc(c.telefono)}</a>`:''}</div></div>
+  <div class="acts">${n!==null?badgeData({data:c.fine}):''}${attBtn('contratti',c.id)}<button onclick="A.edit('contratti','${c.id}')">Apri</button></div></div>`}).join('');
+ const ospiti=i.tipo==='turistico'?db.prenotazioni.filter(p=>p.immobile===i.id&&p.partenza>=today()).sort((a,b)=>a.arrivo.localeCompare(b.arrivo)).slice(0,5).map(p=>`<div class="li"><div><div class="t">${esc(p.ospite)}</div><div class="mut">${fd(p.arrivo)} → ${fd(p.partenza)} · ${nottiP(p)} notti · ${esc(p.persone||'')} pers.</div></div><button onclick="A.edit('prenotazioni','${p.id}')">Apri</button></div>`).join(''):'';
+ const sca=allScad().filter(s=>s.immobile===i.id&&!s.fatta).slice(0,6);
+ const bol=db.bollette.filter(b=>b.immobile===i.id&&(!b.pagata||(b.ripartire&&!b.rimborsata))).slice(0,5);
+ const pag=db.pagamenti.filter(p=>p.immobile===i.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')).slice(0,5);
+ const doc=db.documenti.filter(d=>d.immobile===i.id).slice(-5).reverse();
+ const qa=(oc,cls,ic,l)=>`<button onclick="${oc}"><span class="ic ${cls}">${svg(ic,26)}</span>${l}</button>`;
+ const card=(t,body,extra='')=>`<div class="sec"><h2>${t}</h2>${extra}</div><div class="card">${body}</div>`;
+ const info=(a,b)=>b?`<div class="li" style="display:block"><div class="mut">${a}</div><div style="overflow-wrap:anywhere;margin-top:2px">${b}</div></div>`:'';
+ return`<button class="back" onclick="A.schedaBack()">‹ ${schedaBack==='dashboard'?'Home':'Immobili'}</button>
+ <article class="imm ${GRUPPI[gruppoDi(i)][1]}" style="margin-top:8px"><div class="tp">${GRUPPI[gruppoDi(i)][0]} · ${esc(TIPI[i.tipo]||'')}</div><div class="nm" style="font-size:24px">${esc(i.nome)}</div><div class="sb">${esc(i.indirizzo||'indirizzo non inserito')}</div><div class="sb">Proprietario: ${esc(o.nome||'non indicato')}</div>
+ <div class="acts"><button onclick="A.edit('immobili','${i.id}')">Modifica</button><button onclick="A.owners('${i.id}')">Proprietari</button>${i.tipo==='turistico'?`<button onclick="A.cal('${i.id}')">Calendario</button>`:''}${i.tipo==='agenzia'?`<button onclick="A.go('rendiconti')">Rendiconti</button>`:''}</div></article>
+ <div class="tiles">${tiles}<div class="tile t3"><div class="k">${mlabel(mese).split(' ')[0]}</div><div class="v">${eur(incM)}</div><div class="s">${atM?'su '+eur(atM)+' attesi':'incassato'}</div></div></div>
+ <div class="qa">${['studenti','famiglia','lungo'].includes(i.tipo)?qa(`A.edit('contratti',null,{immobile:'${i.id}'})`,'i3','doc','Contratto'):''}${qa(`A.edit('pagamenti',null,{immobile:'${i.id}',data:today(),mese:mese})`,'i1','plus','Incasso')}${i.tipo!=='incasso'?qa(`A.edit('bollette',null,{immobile:'${i.id}'})`,'i2','bolt','Bolletta'):''}${qa(`A.edit('scadenze',null,{immobile:'${i.id}'})`,'i4','cal','Scadenza')}</div>
+ ${['studenti','famiglia','lungo'].includes(i.tipo)?card(`Abitanti (${cs.length})`,abit||'<p class="mut" style="margin:0">Nessun contratto in corso.</p>',`<button class="lnk" onclick="A.genNew('${i.id}')">Genera contratto</button>`):''}
+ ${i.tipo==='turistico'?card('Prossimi ospiti',ospiti||'<p class="mut" style="margin:0">Nessuna prenotazione in arrivo.</p>',`<button class="lnk" onclick="A.cal('${i.id}')">Calendario</button>`):''}
+ ${card('Spese e utenze',`${info('Comprese nel canone',esc(inc))}${info('A carico degli inquilini',esc(car))}${sug?`<p class="mut" style="margin:8px 0 0">Testo proposto in base al tipo di immobile: puoi personalizzarlo con “Modifica”.</p>`:''}`)}
+ ${card('Caratteristiche',`${info('Categoria',GRUPPI[gruppoDi(i)][0])}${info('Occupante',esc(i.occupante||''))}${info('Tipo',esc(TIPI[i.tipo]||''))}${info('Regime fiscale',i.regime==='cedolare'?'Cedolare secca':i.regime==='ordinaria'?'Tassazione ordinaria':'da contratto')}${info('Proprietario',esc(o.nome||'—'))}${info('IBAN',esc(o.iban||''))}${info('Note',esc(i.note||''))}`)}
+ ${card('Scadenze',sca.length?sca.map(s=>`<div class="li"><div><div class="t">${esc(s.titolo)}</div><div class="mut">${fd(s.data)}</div></div>${badgeData(s)}</div>`).join(''):'<p class="mut" style="margin:0">Nessuna scadenza aperta.</p>')}
+ ${i.tipo!=='incasso'?card('Bollette aperte',bol.length?bol.map(b=>`<div class="li"><div><div class="t">${esc(b.tipo)} · ${eur(b.importo)}</div><div class="mut">${fd(b.da)} – ${fd(b.a)}${b.pagata?'':' · da pagare'}${b.ripartire&&!b.rimborsata?' · da recuperare':''}</div></div><div class="acts">${b.ripartire&&b.da&&b.a?`<button onclick="A.rip('${b.id}')">Ripartizione</button>`:''}<button onclick="A.edit('bollette','${b.id}')">Apri</button></div></div>`).join(''):'<p class="mut" style="margin:0">Nessuna bolletta aperta.</p>'):''}
+ ${card('Ultimi incassi',pag.length?pag.map(p=>`<div class="li"><div><div class="t">${eur(p.importo)} <span class="badge">${p.tipo}</span></div><div class="mut">${fd(p.data)}${p.contratto?' · '+esc(con(p.contratto)?.inquilino||''):''}</div></div>${attBtn('pagamenti',p.id)}</div>`).join(''):'<p class="mut" style="margin:0">Nessun incasso registrato.</p>')}
+ ${card(`Documenti (${db.documenti.filter(d=>d.immobile===i.id).length})`,doc.length?doc.map(d=>`<div class="li"><div><div class="t">${esc(d.nome)}</div><div class="mut">${esc(d.categoria)} · ${esc(d.filename||'')}</div></div><button onclick="A.open('${d.id}')">Apri</button></div>`).join(''):'<p class="mut" style="margin:0">Nessun documento.</p>',`<button class="lnk" onclick="A.edit('documenti',null,{immobile:'${i.id}'})">+ Carica</button>`)}`;
+};
+
+/* ===== Render e avvio ===== */
+function render(){
+ const tab=view==='scheda'?'immobili':SUB.includes(view)?'altro':view;
+ $('#nav').innerHTML=TABS.map(([k,l,i])=>`<button class="${k===tab?'on':''}" onclick="A.go('${k}')"><span>${svg(i,22,i==='more'?3:2)}</span>${l}</button>`).join('');
+ const h=new Date().getHours();$('#hi').textContent=h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
+ const urgent=meseData(today().slice(0,7)).ritardo.length>0||allScad().some(s=>!s.fatta&&diffDays(today(),s.data)<=7);
+ $('#bell').classList.toggle('on',urgent);
+ $('#main').innerHTML=(SUB.includes(view)?`<button class="back" onclick="A.go('altro')">‹ Altro</button>`:'')+R[view]();
+}
+window.addEventListener('beforeunload',e=>{if(localStorage.getItem(LS_DIRTY)==='1'&&gh.ok()&&!cfg.auto){e.preventDefault();e.returnValue=''}});
+render();refreshStatus();
+(async()=>{
+ if(!gh.ok())return;
+ try{
+  if(localStorage.getItem(LS_DIRTY)==='1'){const m=await gh.get(dataPath());sha=m?m.sha:null;refreshStatus();toast('Hai modifiche locali non salvate: premi "Salva su GitHub"')}
+  else await loadRemote();
+ }catch(e){setStatus('Errore GitHub','bad');toast(e.message,true)}
+})();
+</script>
+</body>
+</html>
