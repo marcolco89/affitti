@@ -322,6 +322,7 @@ label.btnf:focus-within{outline:3px solid var(--pri);outline-offset:2px}
 .sw input{right:0}
 .L-notte .sw{color:#E6EDF7;border-color:#22304F}.L-notte .sw input:checked+i{background:#C6F432}
 .L-facile .sw{font-size:18px}
+.vbars{display:flex;align-items:flex-end;gap:4px;height:110px;padding-top:6px}.vbars>div{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;position:relative;padding-bottom:16px}.vbars i{display:block;width:40%;max-width:12px;border-radius:3px 3px 0 0;min-height:1px}.vbars small{position:absolute;bottom:0;font-size:11px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -354,7 +355,9 @@ const unb64utf8=s=>{const r=atob(s.replace(/\n/g,''));const b=Uint8Array.from(r,
 
 /* ===== Stato ===== */
 const LS_CFG='affitti_cfg',LS_DATA='affitti_data',LS_DIRTY='affitti_dirty';
-let cfg=JSON.parse(localStorage.getItem(LS_CFG)||'{}');if(cfg.auto===undefined)cfg.auto=true;
+let cfg=JSON.parse(localStorage.getItem(LS_CFG)||'{}');
+/* valori predefiniti (modificabili in Impostazioni; il token si inserisce a mano) */
+const CFG_DEF={owner:'marcolco89',repo:'affitti-dati',auto:true};Object.entries(CFG_DEF).forEach(([k,v])=>{if(cfg[k]===undefined)cfg[k]=v});
 let db=null,sha=null,saving=false,pending=false,view='dashboard',mese=today().slice(0,7),filtroPag='',pagAll=false,G=null,timer=null;
 const dataPath=()=>cfg.path||'dati/affitti.json';
 
@@ -647,7 +650,7 @@ dashboard(){
 immobili(){
  const mancano=['Via Besta','Via Lamarmora'].filter(n=>!db.immobili.some(i=>i.nome.toLowerCase()===n.toLowerCase()));
  const one=i=>{const n=db.contratti.filter(c=>c.immobile===i.id&&statoContratto(c)[0]==='Attivo').length;
-  return`<article class="imm ${GRUPPI[gruppoDi(i)][1]}" style="cursor:pointer" onclick="A.scheda('${i.id}','immobili')"><div class="tp">${esc(TIPI[i.tipo]||'')}</div><div class="nm">${esc(i.nome)}</div>${i.occupante?`<div class="sb">Occupante: <b>${esc(i.occupante)}</b></div>`:''}<div class="sb">${esc(i.indirizzo||'indirizzo non inserito')} · ${n} contratti attivi</div>${i.note?`<div class="nt">${esc(i.note)}</div>`:''}<div class="sb">Proprietario: ${esc(ownerAt(i.id,today()).nome||'non indicato')}</div><div class="acts" onclick="event.stopPropagation()"><button onclick="A.scheda('${i.id}','immobili')">Apri scheda</button>${i.tipo==='turistico'?`<button onclick="A.cal('${i.id}')">Calendario</button>`:''}${i.tipo==='agenzia'?`<button onclick="A.go('rendiconti')">Rendiconti</button>`:''}<button onclick="A.owners('${i.id}')">Proprietari</button><button onclick="A.edit('immobili','${i.id}')">Modifica</button><button onclick="A.del('immobili','${i.id}')">Elimina</button></div></article>`};
+  return`<article class="imm ${GRUPPI[gruppoDi(i)][1]}" style="cursor:pointer" onclick="A.scheda('${i.id}','immobili')"><div class="tp">${esc(TIPI[i.tipo]||'')}</div><div class="nm">${esc(i.nome)}</div>${i.occupante?`<div class="sb">Occupante: <b>${esc(i.occupante)}</b></div>`:''}<div class="sb">${esc(i.indirizzo||'indirizzo non inserito')} · ${n} contratti attivi</div>${i.note?`<div class="nt">${esc(i.note)}</div>`:''}<div class="sb">Proprietario: ${esc(ownerAt(i.id,today()).nome||'non indicato')}</div><div class="acts" onclick="event.stopPropagation()"><button onclick="A.scheda('${i.id}','immobili')">Apri scheda</button>${i.tipo==='turistico'?`<button onclick="A.cal('${i.id}')">Rendiconto</button>`:''}${i.tipo==='agenzia'?`<button onclick="A.cal('${i.id}')">Rendiconto</button>`:''}<button onclick="A.owners('${i.id}')">Proprietari</button><button onclick="A.edit('immobili','${i.id}')">Modifica</button><button onclick="A.del('immobili','${i.id}')">Elimina</button></div></article>`};
  return head('immobili')+(mancano.length?`<div class="note">Mancano ${mancano.join(' e ')} (affitti famiglia). <button class="lnk" onclick="A.addFam()">Aggiungili</button></div>`:'')+
   (perGruppo(db.immobili).map(([g,l])=>`<div class="sec"><h2><span class="gdot ${GRUPPI[g][1]}"></span>${GRUPPI[g][0]} <span class="mut" style="font-size:14px;font-weight:500">(${l.length})</span></h2></div>${l.map(one).join('')}`).join('')||empty);
 },
@@ -979,7 +982,7 @@ R.scheda=function(){
  const info=(a,b)=>b?`<div class="li" style="display:block"><div class="mut">${a}</div><div style="overflow-wrap:anywhere;margin-top:2px">${b}</div></div>`:'';
  return`<button class="back" onclick="A.schedaBack()">‹ ${schedaBack==='dashboard'?'Home':'Immobili'}</button>
  <article class="imm ${GRUPPI[gruppoDi(i)][1]}" style="margin-top:8px"><div class="tp">${GRUPPI[gruppoDi(i)][0]} · ${esc(TIPI[i.tipo]||'')}</div><div class="nm" style="font-size:24px">${esc(i.nome)}</div><div class="sb">${esc(i.indirizzo||'indirizzo non inserito')}</div><div class="sb">Proprietario: ${esc(o.nome||'non indicato')}</div>
- <div class="acts"><button onclick="A.edit('immobili','${i.id}')">Modifica</button><button onclick="A.owners('${i.id}')">Proprietari</button>${i.tipo==='turistico'?`<button onclick="A.cal('${i.id}')">Calendario</button>`:''}${i.tipo==='agenzia'?`<button onclick="A.go('rendiconti')">Rendiconti</button>`:''}</div></article>
+ <div class="acts"><button onclick="A.edit('immobili','${i.id}')">Modifica</button><button onclick="A.owners('${i.id}')">Proprietari</button>${i.tipo==='turistico'?`<button onclick="A.cal('${i.id}')">Rendiconto</button>`:''}${i.tipo==='agenzia'?`<button onclick="A.cal('${i.id}')">Rendiconto</button>`:''}</div></article>
  <div class="tiles">${tiles}<div class="tile t3"><div class="k">${mlabel(mese).split(' ')[0]}</div><div class="v">${eur(incM)}</div><div class="s">${atM?'su '+eur(atM)+' attesi':'incassato'}</div></div></div>
  <div class="qa">${['studenti','famiglia','lungo'].includes(i.tipo)?qa(`A.edit('contratti',null,{immobile:'${i.id}'})`,'i3','doc','Contratto'):''}${qa(`A.edit('pagamenti',null,{immobile:'${i.id}',data:today(),mese:mese})`,'i1','plus','Incasso')}${i.tipo!=='incasso'?qa(`A.edit('bollette',null,{immobile:'${i.id}'})`,'i2','bolt','Bolletta'):''}${qa(`A.edit('scadenze',null,{immobile:'${i.id}'})`,'i4','cal','Scadenza')}</div>
  ${['studenti','famiglia','lungo'].includes(i.tipo)?card(`Abitanti (${cs.length})`,abit||'<p class="mut" style="margin:0">Nessun contratto in corso.</p>',`<button class="lnk" onclick="A.genNew('${i.id}')">Genera contratto</button>`):''}
@@ -1435,7 +1438,7 @@ R.scheda=function(){
  const backL=schedaBack==='categoria'&&catG?GRUPPI[catG][0]:schedaBack==='immobili'?'Immobili':'Home';
  return`<button class="back" onclick="A.schedaBack()">‹ ${backL}</button>
  <article class="imm ${GRUPPI[gruppoDi(i)][1]}" style="margin-top:8px"><div class="tp">${GRUPPI[gruppoDi(i)][0]} · ${esc(TIPI[i.tipo]||'')}</div><div class="nm" style="font-size:24px">${esc(i.nome)}</div><div class="sb">${esc(i.indirizzo||'indirizzo non inserito')}</div><div class="sb">Proprietario: ${esc(o.nome||'non indicato')}</div>
- <div class="acts"><button onclick="A.scadImm('${i.id}')">Scadenze</button><button onclick="A.edit('immobili','${i.id}')">Modifica</button><button onclick="A.owners('${i.id}')">Proprietari</button>${i.tipo==='turistico'?`<button onclick="A.cal('${i.id}')">Calendario</button>`:''}${i.tipo==='agenzia'?`<button onclick="A.go('rendiconti')">Rendiconti</button>`:''}</div></article>
+ <div class="acts"><button onclick="A.scadImm('${i.id}')">Scadenze</button><button onclick="A.edit('immobili','${i.id}')">Modifica</button><button onclick="A.owners('${i.id}')">Proprietari</button>${i.tipo==='turistico'?`<button onclick="A.cal('${i.id}')">Rendiconto</button>`:''}${i.tipo==='agenzia'?`<button onclick="A.cal('${i.id}')">Rendiconto</button>`:''}</div></article>
  <div class="tiles">${tiles}<div class="tile t3"><div class="k">${mlabel(mese).split(' ')[0]}</div><div class="v">${eur(incM)}</div><div class="s">${atM?'su '+eur(atM)+' attesi':'incassato'}</div></div></div>
  <div class="qa">${qa(`A.edit('pagamenti',null,{immobile:'${i.id}',data:today(),mese:mese})`,'i1','plus','Incasso')}${i.tipo!=='incasso'?qa(`A.edit('bollette',null,{immobile:'${i.id}',ripartire:${m!=='nessuno'}})`,'i2','bolt','Bolletta'):''}${qa(`A.scadImm('${i.id}')`,'i4','cal','Scadenze')}${qa(`A.edit('documenti',null,{immobile:'${i.id}'})`,'i3','doc','Documento')}</div>
  ${m!=='nessuno'?`<div class="sec"><h2>${m==='stanze'?`Stanze (${occN}/${sl.length} occupate)`:'Contratto'}</h2>${m==='stanze'?`<button class="lnk" onclick="A.slotAdd('${i.id}')">+ Stanza</button>`:''}</div><div class="slots">${sl.map(s=>slotHtml(i,s)).join('')}</div>`:''}
@@ -1559,7 +1562,7 @@ async function pdfTesto(buf){
   const rd=ds.readable.getReader(),parts=[];let n=0;try{for(;;){const{value,done}=await rd.read();if(done)break;parts.push(value);n+=value.length}}catch(e){}
   if(n){const o=new Uint8Array(n);let p=0;parts.forEach(x=>{o.set(x,p);p+=x.length});return o}}return null};
  const re=/(\d+)\s+\d+\s+obj\b((?:(?!endobj)[\s\S]){0,4000}?)\bstream(\r\n|\n|\r)/g;let m;
- while((m=re.exec(S))){const st=m.index+m[0].length,en=S.indexOf('endstream',st);if(en<0)break;const L=(m[2].match(/\/Length\s+(\d+)(?!\s+\d+\s+R)/)||[])[1];let e2=en;while(e2>st&&(S[e2-1]==='\n'||S[e2-1]==='\r'))e2--;if(L&&+L<=en-st)e2=st+ +L;let raw=u8.subarray(st,e2),dict=m[2];
+ while((m=re.exec(S))){const st=m.index+m[0].length,en=S.indexOf('endstream',st);if(en<0)break;const L=(m[2].match(/\/Length\s+(\d+)(?!\d)(?!\s+\d+\s+R)/)||[])[1];let e2=en;while(e2>st&&(S[e2-1]==='\n'||S[e2-1]==='\r'))e2--;if(L&&+L<=en-st)e2=st+ +L;let raw=u8.subarray(st,e2),dict=m[2];
   if(/ASCII85Decode/.test(dict)){const a=new TextDecoder('latin1').decode(raw).replace(/\s/g,'').replace(/^<~/,'').replace(/~>.*$/,''),o=[];let g=[];for(const ch of a){if(ch==='z'&&!g.length){o.push(0,0,0,0);continue}g.push(ch.charCodeAt(0)-33);if(g.length===5){let v=g.reduce((x,y)=>x*85+y,0);o.push(v>>>24&255,v>>>16&255,v>>>8&255,v&255);g=[]}}
    if(g.length){const n=g.length;while(g.length<5)g.push(84);let v=g.reduce((x,y)=>x*85+y,0);[v>>>24&255,v>>>16&255,v>>>8&255,v&255].slice(0,n-1).forEach(x=>o.push(x))}raw=new Uint8Array(o)}
   if(/FlateDecode/.test(dict)){const d=await inflate(raw);if(!d){re.lastIndex=en;continue}raw=d}else if(/\/Filter/.test(dict)&&!/ASCII85Decode/.test(dict)){re.lastIndex=en;continue}
@@ -1582,7 +1585,7 @@ async function pdfTesto(buf){
  const dec=(bytes,cm)=>{if(cm&&Object.keys(cm.map).length){let s='';for(let k=0;k<bytes.length;k+=cm.len){let c=0;for(let j=0;j<cm.len;j++)c=(c<<8)|(bytes[k+j]||0);s+=cm.map[c]??''}return s}
   return bytes.map(b=>WIN[b]||String.fromCharCode(b)).join('')};
  let out='';
- for(const s of streams){const t=s.txt;if(!/\bBT\b/.test(t)||!/T[jJ*'"]/.test(t))continue;let cm=null,k=0,ops=[],line='';
+ for(const s of streams){const t=s.txt;if(!/\bBT\b/.test(t)||!/T[jJ*'"]/.test(t))continue;let cm=null,k=0,ops=[],line='',fs=10,lastLen=0;
   const lit=()=>{let d=1,b=[];k++;while(k<t.length&&d>0){let ch=t[k];if(ch==='\\'){k++;ch=t[k];const E={n:10,r:13,t:9,b:8,f:12};if(E[ch]!==undefined)b.push(E[ch]);else if(/[0-7]/.test(ch)){let o=ch;while(o.length<3&&/[0-7]/.test(t[k+1]))o+=t[++k];b.push(parseInt(o,8))}else if(ch==='\r'||ch==='\n'){}else b.push(ch.charCodeAt(0))}else{if(ch==='(')d++;else if(ch===')'){d--;if(!d)break}b.push(ch.charCodeAt(0))}k++}k++;return b};
   const hx=()=>{const e=t.indexOf('>',k);const h=t.slice(k+1,e).replace(/\s/g,'');k=e+1;const b=[];for(let j=0;j<h.length;j+=2)b.push(parseInt((h.substr(j,2)+'0').slice(0,2),16));return b};
   while(k<t.length){const ch=t[k];
@@ -1593,45 +1596,87 @@ async function pdfTesto(buf){
    if(/\s/.test(ch)){k++;continue}
    const w=t.slice(k).match(/^(\/[^\s\/\[\]()<>]+|[-+]?\d*\.?\d+|<<|>>|[A-Za-z'"*]+[0-9]?|.)/)[0];k+=w.length;
    if(w[0]==='/'||/^[-+]?\d*\.?\d+$/.test(w)){ops.push({v:w});continue}
-   if(w==='Tf'){const nm=(ops[ops.length-2]||{}).v;cm=nm?fontCmap(nm.slice(1)):null}
-   else if(w==='Tj'||w==="'"||w==='"'){const o=ops[ops.length-1];if(w!=='Tj')line+='\n';if(o&&o.s)line+=dec(o.s,cm)}
-   else if(w==='TJ'){const o=ops[ops.length-1];if(o&&o.arr)o.arr.forEach(x=>{if(x.s)line+=dec(x.s,cm);else if(x.v&&+x.v<-180)line+=' '})}
-   else if(w==='Td'||w==='TD'){const ty=+(ops[ops.length-1]||{}).v||0,tx=+(ops[ops.length-2]||{}).v||0;line+=Math.abs(ty)>0.5?'\n':(tx>0.5?' ':'')}
+   if(w==='Tf'){const nm=(ops[ops.length-2]||{}).v;cm=nm?fontCmap(nm.slice(1)):null;fs=Math.abs(+(ops[ops.length-1]||{}).v)||fs}
+   else if(w==='Tj'||w==="'"||w==='"'){const o=ops[ops.length-1];if(w!=='Tj')line+='\n';if(o&&o.s){const d=dec(o.s,cm);line+=d;lastLen=d.length}}
+   else if(w==='TJ'){const o=ops[ops.length-1];let n=0;if(o&&o.arr)o.arr.forEach(x=>{if(x.s){const d=dec(x.s,cm);line+=d;n+=d.length}else if(x.v&&+x.v<-180)line+=' '});lastLen=n}
+   else if(w==='Td'||w==='TD'){const ty=+(ops[ops.length-1]||{}).v||0,tx=+(ops[ops.length-2]||{}).v||0;const soglia=lastLen<=1?fs*1.15:lastLen*fs*0.52;line+=Math.abs(ty)>0.5?'\n':(tx>soglia&&!/\s$/.test(line)?' ':'');lastLen=0}
    else if(w==='T*'||w==='Tm'||w==='ET')line+='\n';
    ops=[]}
   out+=line+'\n'}
  return out.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 }
-const FORN=[['Servizio Elettrico Nazionale','luce'],['Enel Energia','luce'],['Enel','luce'],['A2A','luce'],['Edison','luce'],['Eni Plenitude','luce'],['Plenitude','luce'],['Sorgenia','luce'],['Hera','luce'],['Iren','luce'],['Acea','luce'],['Octopus','luce'],['Illumia','luce'],['E.ON','luce'],['Engie','luce'],['Abbanoa','acqua'],['TIM','internet'],['Telecom Italia','internet'],['Vodafone','internet'],['WindTre','internet'],['Wind Tre','internet'],['Fastweb','internet'],['Iliad','internet'],['Sky Wifi','internet'],['Tiscali','internet'],['Open Fiber','internet'],['Comune di Cagliari','tari']];
+const FORN=[['Alperia','luce',/\bAlperia\b/i],['Italia Gas e Luce','luce',/Italia\s*Gas\s*e\s*Luce|ItaliaGaseLuce/i],['Servizio Elettrico Nazionale','luce',/Servizio\s+Elettrico\s+Nazionale/i],['Enel Energia','luce',/Enel\s+Energia/i],['A2A','luce',/\bA2A\b/],['Edison','luce',/\bEdison\b/i],['Plenitude','luce',/Plenitude/i],['Sorgenia','luce',/Sorgenia/i],['Hera','luce',/\bHera\s+Comm/i],['Iren','luce',/\bIren\b/i],['Acea','luce',/\bAcea\s+Energia/i],['Octopus','luce',/Octopus\s+Energy/i],['Illumia','luce',/Illumia/i],['E.ON','luce',/E\.ON\s+Energia/i],['Engie','luce',/Engie/i],['Abbanoa','acqua',/Abbanoa/i],['WindTre','internet',/Wind\s*Tre|WINDTRE/i],['TIM','internet',/\bTIM\b|Telecom\s+Italia/],['Vodafone','internet',/Vodafone/i],['Fastweb','internet',/Fastweb/i],['Iliad','internet',/\bIliad\b/i],['Tiscali','internet',/Tiscali/i],['Sky Wifi','internet',/Sky\s+Wifi/i],['Comune di Cagliari','tari',/Comune\s+di\s+Cagliari/i]];
+const MESI_IT=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 function estraiBolletta(T){
- const t=T.replace(/\u00a0/g,' '),o={};const N='(\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d+,\\d{2}|\\d+\\.\\d{2})',DT='(\\d{1,2}[\\/.\\-]\\d{1,2}[\\/.\\-]\\d{2,4})';
- const eurN=s=>+String(s).replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');
- const dIt=s=>{const p=s.split(/[\/.\-]/).map(Number);if(p.length<3)return'';let y=p[2];if(y<100)y+=2000;if(p[1]<1||p[1]>12||p[0]<1||p[0]>31)return'';return`${y}-${String(p[1]).padStart(2,'0')}-${String(p[0]).padStart(2,'0')}`};
- const f=(rs)=>{for(const r of rs){const m=t.match(r);if(m)return m}return null};
- let m=f([new RegExp('(?:totale\\s+da\\s+pagare|importo\\s+da\\s+pagare)[^€\\n]{0,60}€\\s*'+N,'i'),new RegExp('(?:totale\\s+(?:da\\s+pagare|bolletta|fattura)|importo\\s+da\\s+pagare)[^\\n]{0,60}?'+N+'\\s*(?:€|EUR|euro)','i'),new RegExp('(?:totale\\s+(?:da\\s+pagare|bolletta|fattura|documento|dovuto)|importo\\s+(?:da\\s+pagare|totale|a\\s+pagare|bolletta))[^\\d€]{0,40}(?:€|EUR|euro)?\\s*'+N,'i'),new RegExp('da\\s+pagare[^\\d€]{0,30}(?:€|EUR)?\\s*'+N,'i'),new RegExp('totale[^\\d€\\n]{0,30}€\\s*'+N,'i')]);
+ const t=T.replace(/\u00a0/g,' ').replace(/[ \t]+/g,' '),o={};
+ const N='(\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d+,\\d{2}|\\d+\\.\\d{2})',DT='(\\d{1,2}[\\/.\\-]\\d{1,2}[\\/.\\-]\\d{2,4})',Q='(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?)';
+ const eurN=x=>+String(x).replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');
+ const dIt=x=>{const p=x.split(/[\/.\-]/).map(Number);if(p.length<3)return'';let y=p[2];if(y<100)y+=2000;if(p[1]<1||p[1]>12||p[0]<1||p[0]>31)return'';return`${y}-${String(p[1]).padStart(2,'0')}-${String(p[0]).padStart(2,'0')}`};
+ const f=rs=>{for(const r of rs){const m=t.match(new RegExp(r,'i'));if(m)return m}return null};
+ /* fornitore e tipo */
+ const fo=FORN.find(x=>x[2].test(t));if(fo)o.fornitore=fo[0];
+ if(/\bTARI\b|tassa\s+(?:sui\s+)?rifiuti/i.test(t))o.tipo='tari';
+ else if(fo)o.tipo=fo[1];
+ else if(/servizio\s+idrico|acquedotto/i.test(t))o.tipo='acqua';
+ else if(/energia\s+elettrica|\bPOD\b|\bkWh\b/i.test(t))o.tipo='luce';
+ else if(/fibra|internet|ADSL|FTTH|linea\s+fissa|conto\s+telefonico/i.test(t))o.tipo='internet';
+ else if(/amministrazione\s+condominiale|rate?\s+condominial|spese\s+condominiali/i.test(t))o.tipo='condominio';
+ else o.tipo='';
+ /* importo */
+ let m=o.tipo==='tari'?f([N+'\\s*Euro\\b','importo\\s+da\\s+pagare[^\\d]{0,40}'+N]):null;
+ if(!m)m=f(['(?:totale|importo)\\s+da\\s+pagare[^\\d]{0,60}'+N,'(?:totale|importo)\\s+da\\s+pagare[^€\\n]{0,60}?'+N+'\\s*(?:€|EUR|euro)','totale\\s+(?:bolletta|fattura|documento)[^\\d]{0,30}'+N,'scadenza\\s*€\\s*'+N]);
  if(m)o.importo=eurN(m[1]);
- m=f([new RegExp('(?:scadenza(?:\\s+(?:pagamento|fattura|bolletta))?|(?:da\\s+)?pagare\\s+entro(?:\\s+il)?|entro\\s+il)[^\\d\\n]{0,25}'+DT,'i')]);if(m)o.scadenza=dIt(m[1]);
- m=f([new RegExp('(?:periodo|consumi|fatturazione|competenza|riferimento)[^\\d\\n]{0,50}?(?:dal\\s+)?'+DT+'\\s*(?:al|a|-|–)\\s*'+DT,'i'),new RegExp('\\bdal\\s+'+DT+'\\s+al\\s+'+DT,'i')]);if(m){o.da=dIt(m[1]);o.a=dIt(m[2])}
- const U='(kwh|smc|mc|m3|m³|metri\\s+cubi)';
- m=f([new RegExp('consum[oi][^\\d\\n]{0,50}?(\\d{1,3}(?:\\.\\d{3})*(?:,\\d+)?|\\d+(?:,\\d+)?)\\s*'+U,'i'),new RegExp('(\\d{1,3}(?:\\.\\d{3})*(?:,\\d+)?|\\d+(?:,\\d+)?)\\s*'+U,'i')]);
- if(m){o.consumo=eurN(m[1]);const u=m[2].toLowerCase();o.unita=u==='kwh'?'kWh':u==='smc'?'Smc':'mc'}
- const fo=FORN.find(([n])=>new RegExp('\\b'+n.replace(/[.]/g,'\\.')+'\\b',n.length<5?'':'i').test(t));if(fo)o.fornitore=fo[0];
- const K1=[['tari',/\bTARI\b|tassa\s+(?:sui\s+)?rifiuti|tributo\s+rifiuti/i],['condominio',/condomin/i],['acqua',/servizio\s+idrico|acquedotto|Abbanoa|\bacqua\b/i]],K2=[['luce',/energia\s+elettrica|\bkWh\b|\bPOD\b/i],['internet',/fibra|internet|ADSL|FTTH|FTTC|linea\s+fissa|telefon/i]];
- const kk=K1.find(([,r])=>r.test(t))||(fo?[fo[1]]:null)||K2.find(([,r])=>r.test(t));o.tipo=kk?kk[0]:'';
- if(/addebito\s+(?:diretto|sul\s+(?:tuo\s+)?conto|in\s+conto)|domiciliazion|\bSDD\b|SEPA\s+Direct\s+Debit|\bRID\b|addebitat[oa]\s+sul\s+conto/i.test(t)){o.pagamento='addebito';const ib=t.match(/IBAN[:\s]*([A-Z]{2}\s?\d{2}[A-Z0-9\s*xX.]{8,30})/);if(ib)o.conto=ib[1].replace(/\s+/g,' ').trim()}
- else if(/bollettino|pagoPA|\bCBILL\b|\bMAV\b|paga\s+con/i.test(t))o.pagamento='mano';
+ m=t.match(new RegExp('di\\s+cui\\s+'+N+'\\s*€?\\s*per\\s+il\\s+canone','i'));if(m)o.rai=eurN(m[1]);
+ /* scadenza */
+ m=f(['(?:termine\\s+di\\s+pagamento|data\\s+di\\s+scadenza|scadenza\\s+(?:pagamento|fattura|bolletta)|rata\\s+unica\\s+entro\\s+il|pagare\\s+entro(?:\\s+il)?)[^\\d]{0,25}'+DT,N+'\\s*(?:Euro|€)\\s+entro\\s+il\\s+'+DT,'scadenza\\s*€?\\s*'+N+'\\s+'+DT,'\\bentro\\s+il\\s+'+DT]);
+ if(m)o.scadenza=dIt(m[m.length-1]);
+ /* periodo */
+ const SEP='[\\s\\-–]*(?:al|a)?[\\s\\-–]*';
+ m=f(['periodo\\s+abbonamento[^\\d]{0,20}'+DT+SEP+DT,'periodo\\s+(?:di\\s+competenza(?:\\s+della\\s+bolletta)?|oggetto\\s+di\\s+fatturazione|di\\s+fatturazione|fatturato|di\\s+riferimento)[^\\d]{0,20}'+DT+SEP+DT,'consumo\\s+rilevato\\s+per\\s+il\\s+periodo\\s+dal\\s+'+DT+'\\s+al\\s+'+DT]);
+ if(m){o.da=dIt(m[1]);o.a=dIt(m[2])}
+ else{m=t.match(new RegExp('periodo[^\\n]{0,40}?\\n?\\s*('+MESI_IT.join('|')+')\\s+(\\d{4})','i'));
+  if(m){const k=MESI_IT.indexOf(m[1].toLowerCase()),y=+m[2];o.da=`${y}-${String(k+1).padStart(2,'0')}-01`;o.a=iso(new Date(y,k+1,0))}
+  else if(o.tipo==='tari'){m=t.match(/TARI\)?\s*(?:-\s*ANNO\s+)?(\d{4})/i);if(m){o.da=m[1]+'-01-01';o.a=m[1]+'-12-31'}}}
+ /* consumo */
+ const U='(kwh|smc|mc|m3|m³)';
+ m=f(['consumo\\s+(?:totale\\s+)?fatturato(?:\\s+del\\s+periodo|\\s+nel\\s+periodo)?[^\\d\\n]{0,10}\\n?\\s*'+Q+'\\s*'+U,'consumo\\s+rilevato[\\s\\S]{0,80}?è\\s+di\\s*\\n?\\s*mc\\.?\\s*'+Q]);
+ if(m){o.consumo=Math.round(eurN(m[1])*100)/100;const u=(m[2]||'mc').toLowerCase();o.unita=u==='kwh'?'kWh':u==='smc'?'Smc':'mc'}
+ /* pagamento */
+ const ad=t.match(/(?:sar[àa]|verr[àa])\s+addebitat[oa]|addebito\s+diretto|metodo\s+di\s+pagamento:?\s*\n?\s*SDD|Cod\.?\s*Domiciliazione\s+Bancaria|codice\s+mandato/i);
+ if(ad){o.pagamento='addebito';const w=t.slice(ad.index,ad.index+300);
+  const ib=w.match(/IBAN[\s:()]*\n?\s*([A-Z]{2}\s?\d{2}\s?[A-Z0-9][A-Z0-9 ]{9,32})/);const pr=w.match(/presso\s+((?!la\s+banca)[A-Z][A-Za-z0-9 .'&]{3,60}?)(?=\s+il\s+giorno|\s*\n|,|\.\s)/i);
+  if(ib)o.conto=ib[1].replace(/\s+/g,' ').trim();else if(pr&&!/da\s+te\s+indicat/i.test(w))o.conto=pr[1].trim()}
+ else if(/pago\s*PA|bollettino|CBILL|\bMAV\b/i.test(t))o.pagamento='mano';
+ /* indirizzo di fornitura */
+ m=t.match(/(?:indirizzo\s+di\s+(?:fornitura|riconsegna)|ubicazione|immobile\s+n\.?\s*\d+)\s*:?\s*\n?\s*([^\n]{6,80})(?:\n\s*([^\n]{1,30}))?/i);
+ if(m)o.indirizzo=(/\d/.test(m[1])||!m[2]?m[1]:m[1]+' '+m[2]).trim();
+ else if(o.tipo!=='tari'){m=t.match(/(?:intestatario|dati\s+cliente)[\s\S]{0,120}?\n\s*((?:via|viale|corso|c\.|piazza|largo)\s[^\n]{3,60})/i);if(m)o.indirizzo=m[1].trim()}
  return o;
 }
+function immDaIndirizzo(ind){if(!ind)return null;const a=' '+ind.toLowerCase().replace(/\bc\.\s*(?=vittorio)/,'corso ').replace(/[^a-z0-9àèéìòù ]/g,' ').replace(/\s+/g,' ')+' ';
+ const nums=a.match(/\b\d{1,4}\b/g)||[];const STOP=new Set(['via','corso','viale','piazza','di','del','della','grande','piccola','casa','locale']);
+ const sc=db.immobili.map(i=>{const src=(i.nome+' '+(i.indirizzo||'')).toLowerCase().replace(/[^a-z0-9àèéìòù ]/g,' ');const tk=src.split(/\s+/).filter(Boolean);
+  const n=(i.nome.match(/\b\d{1,4}\b/g)||[]);if(n.length&&!n.every(x=>nums.includes(x)))return[i,0];
+  const w=tk.filter(x=>!/^\d+$/.test(x)&&!STOP.has(x)&&x.length>2);const hit=w.filter(x=>a.includes(' '+x+' ')).length;
+  const extra=i.nome.toLowerCase().split(/\s+/).filter(x=>['grande','piccola'].includes(x)).length;
+  let s=(n.length?2:0)+hit*2+(a.includes(' corso ')&&/corso/i.test(i.nome)?1:0)-extra*0.5;if(!n.length&&!hit)s=0;return[i,s]}).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
+ if(!sc.length||(sc[1]&&sc[1][1]===sc[0][1]))return null;return sc[0][0]}
 async function leggiBolletta(file){const ext=(file.name.split('.').pop()||'').toLowerCase();
  if(ext!=='pdf')return{testo:'',dati:{},motivo:'È una foto: i dati vanno inseriti a mano.'};
  let testo='';try{testo=await pdfTesto(await file.arrayBuffer())}catch(e){return{testo:'',dati:{},motivo:'Non sono riuscito a leggere il PDF ('+e.message+').'}}
  if(testo.replace(/\s/g,'').length<30)return{testo,dati:{},motivo:'Il PDF non contiene testo leggibile (probabilmente è una scansione): inserisci i dati a mano.'};
  return{testo,dati:estraiBolletta(testo)}}
 A.bolUp=async(inp,iid)=>{const f=inp.files[0];inp.value='';if(!f)return;toast('Lettura della bolletta…');
- const r=await leggiBolletta(f),d=r.dati,trov=['importo','scadenza','da','consumo','fornitore','tipo'].filter(k=>d[k]);
- const i=imm(iid)||null,tipo=d.tipo||'luce',pre={immobile:iid||'',...d,tipo,_file:f};
+ const r=await leggiBolletta(f),d={...r.dati},trov=['importo','scadenza','da','consumo','fornitore','tipo'].filter(k=>d[k]);
+ const det=immDaIndirizzo(d.indirizzo);let avv='';
+ if(!iid&&det)iid=det.id;else if(iid&&det&&det.id!==iid)avv=`<br>⚠️ L'indirizzo in bolletta (${esc(d.indirizzo)}) sembra di <b>${esc(det.nome)}</b>: controlla l'immobile.`;
+ const i=imm(iid)||null,tipo=d.tipo||'luce',note=[];
+ if(d.rai)note.push(`Include ${eur(d.rai)} di canone RAI (non è un consumo dell'immobile).`);
+ if(d.indirizzo)note.push('Indirizzo in bolletta: '+d.indirizzo);
+ const pre={immobile:iid||'',importo:d.importo,scadenza:d.scadenza,da:d.da,a:d.a,consumo:d.consumo,unita:d.unita,fornitore:d.fornitore,pagamento:d.pagamento,conto:d.conto,tipo,note:note.join('\n'),_file:f};
+ Object.keys(pre).forEach(k=>pre[k]===undefined&&delete pre[k]);
  if(i)pre.addebito=utInq(i,tipo)?'inquilino':'me';
- pre._letto=r.motivo?`⚠️ ${r.motivo}`:trov.length?`Letti in automatico: <b>${trov.map(k=>({importo:'importo',scadenza:'scadenza',da:'periodo',consumo:'consumo',fornitore:'fornitore',tipo:'tipo'})[k]).join(', ')}</b>. Controlla prima di salvare.`:'⚠️ Testo letto, ma non ho riconosciuto i campi: inseriscili a mano (mandami il PDF per migliorare la lettura).';
+ pre._letto=(r.motivo?`⚠️ ${r.motivo}`:trov.length?`Letti in automatico: <b>${trov.map(k=>({importo:'importo',scadenza:'scadenza',da:'periodo',consumo:'consumo',fornitore:'fornitore',tipo:'tipo'})[k]).join(', ')}</b>${!iid?'':det&&det.id===iid?' e immobile (dall\'indirizzo)':''}. Controlla prima di salvare.`:'⚠️ Testo letto, ma non ho riconosciuto i campi: inseriscili a mano.')+avv+(d.rai?`<br>ℹ️ Il totale comprende ${eur(d.rai)} di canone RAI: se non va addebitato all'inquilino, togli l'importo prima di salvare.`:'');
  A._bolTesto=r.testo;A.edit('bollette',null,pre)};
 
 /* --- Interruttori utenze dalla scheda --- */
@@ -1701,6 +1746,9 @@ A.bolSave=function(id){const b=db.bollette.find(x=>x.id===id),q={},p={};document
  const def=ripartizione({...b,quote:null});if(def.rows.every(r=>Math.abs(r.quota-(q[r.c.id]??0))<0.01))delete b.quote;else b.quote=q;b.quotePagate=p;syncPagB(b);$('#dlg').close();commit();toast('Quote salvate')};
 {const _bp=A.bolReset;A.bolReset=id=>{_bp(id)}}
 
+A.cAllega=async(cid,inp)=>{const f=inp.files[0];inp.value='';if(!f)return;const c=con(cid);
+ try{toast('Caricamento…');const up=await uploadFile(f);db.documenti.push({id:uid(),nome:'Contratto '+c.inquilino,categoria:'contratto',immobile:c.immobile,contratto:c.id,rif:'contratti:'+c.id,note:'',...up});commit();toast('Contratto caricato')}catch(e){toast(e.message,true)}};
+const caricaBtn=cid=>`<label class="btnf">Carica contratto (PDF)<input type="file" accept=".pdf,.doc,.docx,image/*" onchange="A.cAllega('${cid}',this)"></label>`;
 /* --- Home e scheda: azioni rapide che aprono le liste --- */
 {const _d=R.dashboard;R.dashboard=function(){let h=_d();
  if(h.includes('<h2>Azioni rapide</h2></div><div class="qa">'))h=h.replace(/(<h2>Azioni rapide<\/h2><\/div>)<div class="qa">[\s\S]*?<\/div>(\s*<div class="sec">)/,`$1${qaBar()}$2`);
@@ -1709,9 +1757,140 @@ A.bolSave=function(id){const b=db.bollette.find(x=>x.id===id),q={},p={};document
  h=h.replace(/<div class="qa">[\s\S]*?<\/div>/,qaBar(i.id));
  h=h.replace(/<div class="sec"><h2>Spese e utenze<\/h2><\/div><div class="card">[\s\S]*?<\/div><\/div><\/div>/,'');
  const k=h.indexOf('<div class="sec"><h2>Prossime scadenze');return k>0?h.slice(0,k)+utCard(i)+h.slice(k):h+utCard(i)}}
-{const _sl=slotHtml;slotHtml=function(i,s){let h=_sl(i,s);const c=occSlot(i,s).find(x=>x.inizio<=today())||occSlot(i,s)[0];if(!c)return h;const q=quoteAperte(c);
+{const _sl=slotHtml;slotHtml=function(i,s){let h=_sl(i,s);const c=occSlot(i,s).find(x=>x.inizio<=today())||occSlot(i,s)[0];if(!c)return h;
+ h=h.replace(`<button onclick="A.cDoc('${c.id}')" title="Nessun contratto caricato">Visualizza contratto (0)</button><button onclick="A.cDoc('${c.id}',true)">Scarica</button>`,caricaBtn(c.id));const q=quoteAperte(c);
  return q>0.004?h.replace('<div class="acts" style="margin-top:6px">',`<div class="mut" style="margin-bottom:4px">Bollette da rimborsare: <b>${eur(q)}</b> <button class="lnk" onclick="A.lista('incassi','${i.id}')">Vedi</button></div><div class="acts" style="margin-top:6px">`):h}}
 {const _a=R.altro;R.altro=()=>_a().replace("A.go('bollette')","A.lista('bollette')").replace("A.go('documenti')","A.lista('documenti')")}
+
+/* ===== Case vacanze: solo rendiconto (locazioni, bollette, spese agenzia, altre spese) ===== */
+const TIPI_V={locazione:'Locazione',agenzia:'Spesa agenzia',altra:'Altra spesa'};
+const isVac=i=>!!i&&gruppoDi(i)==='vacanze';
+let vacY=String(new Date().getFullYear());
+ATT.push('vacanze');CAT_ATT.vacanze='rendiconto';
+const nettoV=v=>v.tipo==='locazione'?num(v.lordo)-num(v.commissione)-num(v.ritenuta)-num(v.trattenute):-num(v.importo);
+const dataV=v=>v.data||v.a||v.da||'';
+/* l'incasso netto della locazione diventa un pagamento, così Home, Incassi e categorie lo contano */
+function syncPagV(v){
+ let p=db.pagamenti.find(x=>x.vacanza===v.id);
+ if(v.tipo!=='locazione'){if(p)db.pagamenti=db.pagamenti.filter(x=>x!==p);return}
+ const d=dataV(v)||today(),imp=+nettoV(v).toFixed(2);
+ if(!p){p={id:uid(),vacanza:v.id,contratto:'',tipo:'turistico',note:''};db.pagamenti.push(p)}
+ Object.assign(p,{immobile:v.immobile,data:d,mese:d.slice(0,7),importo:imp,note:'Locazione'+(v.descrizione?' – '+v.descrizione:'')+' (dal rendiconto)'});
+}
+/* migrazione una tantum di prenotazioni e rendiconti agenzia nel nuovo rendiconto */
+function migraVac(x){
+ if(!Array.isArray(x.vacanze))x.vacanze=[];
+ const P=x.prenotazioni||[],RR=x.rendiconti||[];if(!P.length&&!RR.length)return x;
+ const vi=new Set((x.immobili||[]).filter(i=>(i.gruppo||'')==='vacanze'||['turistico','agenzia'].includes(i.tipo)).map(i=>i.id));
+ P.forEach(p=>{x.vacanze.push({id:uid(),immobile:p.immobile,tipo:'locazione',da:p.arrivo||'',a:p.partenza||'',data:p.partenza||p.arrivo||'',descrizione:[p.ospite,CANALI[p.canale]].filter(Boolean).join(' · '),lordo:+(num(p.totale)-num(p.tassa)).toFixed(2),commissione:num(p.commissione)||'',ritenuta:'',trattenute:'',note:p.note||''});
+  if(num(p.pulizie))x.vacanze.push({id:uid(),immobile:p.immobile,tipo:'altra',data:p.partenza||'',descrizione:'Pulizie '+(p.ospite||''),importo:num(p.pulizie),note:''})});
+ RR.forEach(r=>{x.vacanze.push({id:uid(),immobile:r.immobile,tipo:'locazione',da:r.da||'',a:r.a||'',data:r.bonifico||r.a||'',descrizione:'Rendiconto '+(r.agenzia||'agenzia'),lordo:+(num(r.lordo)-num(r.tassa)).toFixed(2),commissione:num(r.commissione)||'',ritenuta:num(r.ritenuta)||'',trattenute:'',note:r.note||''});
+  if(num(r.spese))x.vacanze.push({id:uid(),immobile:r.immobile,tipo:'agenzia',data:r.bonifico||r.a||'',descrizione:'Spese da rendiconto '+(r.agenzia||''),importo:num(r.spese),note:''})});
+ x.pagamenti=(x.pagamenti||[]).filter(p=>!(p.prenotazione||p.rendiconto));
+ x.prenotazioni=[];x.rendiconti=[];
+ const old=db;db=x;x.vacanze.forEach(v=>v.tipo==='locazione'&&syncPagV(v));db=old;
+ return x;
+}
+{const _n=normalize;normalize=x=>migraVac(_n(x))}
+migraVac(db);
+
+ENT.vacanze={label:'Movimenti casa vacanze',single:'movimento',fields:[['immobile','Immobile','select',()=>({'':'—',...Object.fromEntries(db.immobili.filter(isVac).map(i=>[i.id,i.nome]))})],['tipo','Tipo','select',TIPI_V],['da','Periodo dal','date'],['a','Periodo al','date'],['descrizione','Descrizione (es. agosto, 2 settimane)','text'],['lordo','Incasso lordo (€)','number'],['commissione','Commissione agenzia trattenuta (€)','number'],['ritenuta','Ritenuta 21% trattenuta (€)','number'],['trattenute','Altre tasse trattenute (es. imposta di soggiorno) (€)','number'],['netto','Netto ricevuto (€)','number'],['importo','Importo (€)','number'],['data','Data (accredito / pagamento)','date'],['note','Note','textarea']],defaults:{tipo:'locazione'},
+ validate:(o,it)=>{if(!o.immobile)throw new Error('Scegli l\'immobile');
+  if(o.tipo==='locazione'){const ded=num(o.commissione)+num(o.ritenuta)+num(o.trattenute);
+   if(o.lordo===''&&o.netto!=='')o.lordo=+(num(o.netto)+ded).toFixed(2);
+   if(!(num(o.lordo)>0))throw new Error('Inserisci il lordo oppure il netto ricevuto');
+   o.netto=+(num(o.lordo)-ded).toFixed(2);if(o.netto<0)throw new Error('Le trattenute superano il lordo');
+   if(o.da&&o.a&&o.a<o.da)throw new Error('Il periodo non è valido');if(!o.data)o.data=o.a||o.da||today();o.importo=''}
+  else{if(!(num(o.importo)>0))throw new Error('Inserisci l\'importo');if(!o.data)throw new Error('Inserisci la data');['lordo','commissione','ritenuta','trattenute','netto','da','a'].forEach(k=>o[k]='')}}};
+/* form: mostra solo i campi del tipo scelto e calcola il netto al volo */
+{const _e=A.edit;A.edit=function(ent,id,preset){_e(ent,id,preset);if(ent!=='vacanze')return;const f=$('#frm');if(!f)return;
+ const g=n=>f.querySelector(`[name=${n}]`),lab=n=>g(n)?.closest('label'),sT=g('tipo');
+ const LOC=['da','a','lordo','commissione','ritenuta','trattenute','netto'],SP=['importo'];
+ const calc=()=>{if(sT.value!=='locazione')return;const l=g('lordo').value;if(l!=='')g('netto').value=(num(l)-num(g('commissione').value)-num(g('ritenuta').value)-num(g('trattenute').value)).toFixed(2)};
+ const vis=()=>{const loc=sT.value==='locazione';LOC.forEach(n=>lab(n).style.display=loc?'':'none');SP.forEach(n=>lab(n).style.display=loc?'none':'');
+  f.querySelector('h3').textContent=(id?'Modifica ':'Nuova ')+TIPI_V[sT.value].toLowerCase();calc()};
+ sT.addEventListener('change',vis);['lordo','commissione','ritenuta','trattenute'].forEach(n=>g(n).addEventListener('input',calc));
+ const n=document.createElement('p');n.className='mut';n.style.margin='-4px 0 8px';n.textContent='Locazione: inserisci il lordo e le trattenute, il netto si calcola da solo. Se conosci solo il netto, lascia vuoto il lordo: verrà ricostruito sommando le trattenute.';lab('lordo').before(n);
+ const vis2=()=>{n.style.display=sT.value==='locazione'?'':'none'};sT.addEventListener('change',vis2);vis();vis2();
+ const sub=f.onsubmit;f.onsubmit=async e=>{await sub(e);const v=id?db.vacanze.find(x=>x.id===id):db.vacanze[db.vacanze.length-1];if(v){syncPagV(v);commit()}}}}
+{const _d=A.del;A.del=async function(ent,id){if(ent==='vacanze'){const v=db.vacanze.find(x=>x.id===id);if(!v||!confirm('Eliminare questo movimento?'))return;db.vacanze=db.vacanze.filter(x=>x!==v);db.pagamenti=db.pagamenti.filter(p=>p.vacanza!==id);return commit()}
+ if(ent==='immobili'&&db.vacanze.some(v=>v.immobile===id))return toast('Ci sono movimenti del rendiconto collegati a questo immobile',true);
+ if(ent==='pagamenti'){const p=db.pagamenti.find(x=>x.id===id);if(p&&p.vacanza)return toast('Questo incasso viene dal rendiconto della casa vacanze: modificalo o eliminalo da lì',true)}
+ return _d(ent,id)}}
+
+/* --- Rendiconto --- */
+function rendVac(iid,y){
+ const inY=d=>(d||'').startsWith(y);
+ const V=db.vacanze.filter(v=>v.immobile===iid&&inY(dataV(v))).sort((a,b)=>dataV(a).localeCompare(dataV(b)));
+ const L=V.filter(v=>v.tipo==='locazione'),AG=V.filter(v=>v.tipo==='agenzia'),AL=V.filter(v=>v.tipo==='altra');
+ const B=db.bollette.filter(b=>b.immobile===iid&&inY(b.scadenza||b.a||b.da)).sort((a,b)=>(a.scadenza||a.a||'').localeCompare(b.scadenza||b.a||''));
+ const s=(l,k)=>l.reduce((t,x)=>t+num(x[k]),0);
+ const t={lordo:s(L,'lordo'),comm:s(L,'commissione'),rit:s(L,'ritenuta'),tratt:s(L,'trattenute'),bol:s(B,'importo'),ag:s(AG,'importo'),alt:s(AL,'importo')};
+ t.netLoc=t.lordo-t.comm-t.rit-t.tratt;t.spese=t.bol+t.ag+t.alt;t.saldo=t.netLoc-t.spese;
+ const mesi=[...Array(12).keys()].map(k=>{const m=`${y}-${String(k+1).padStart(2,'0')}`,f=d=>(d||'').startsWith(m);
+  const inc=L.filter(v=>f(dataV(v))).reduce((a,v)=>a+nettoV(v),0),sp=B.filter(b=>f(b.scadenza||b.a||b.da)).reduce((a,b)=>a+num(b.importo),0)+[...AG,...AL].filter(v=>f(dataV(v))).reduce((a,v)=>a+num(v.importo),0);
+  return{m,inc,sp,saldo:inc-sp}});
+ return{L,AG,AL,B,t,mesi};
+}
+A.vacY=v=>{vacY=String(v);render()};
+A.vacCsv=iid=>{const i=imm(iid),r=rendVac(iid,vacY),q=v=>`"${String(v??'').replace(/"/g,'""')}"`,n=v=>(+v||0).toFixed(2).replace('.',',');
+ const rows=[['Tipo','Data','Periodo','Descrizione','Lordo','Commissione','Ritenuta','Altre trattenute','Entrata netta','Uscita']];
+ r.L.forEach(v=>rows.push(['Locazione',fd(dataV(v)),v.da?fd(v.da)+' - '+fd(v.a):'',v.descrizione,n(v.lordo),n(v.commissione),n(v.ritenuta),n(v.trattenute),n(nettoV(v)),'']));
+ r.B.forEach(b=>rows.push(['Bolletta '+tipoB(b.tipo),fd(b.scadenza||b.a),b.da?fd(b.da)+' - '+fd(b.a):'',b.fornitore||'','','','','','',n(b.importo)]));
+ [...r.AG,...r.AL].forEach(v=>rows.push([TIPI_V[v.tipo],fd(v.data),'',v.descrizione,'','','','','',n(v.importo)]));
+ rows.push(['TOTALE','','','',n(r.t.lordo),n(r.t.comm),n(r.t.rit),n(r.t.tratt),n(r.t.netLoc),n(r.t.spese)],['SALDO','','','','','','','','',n(r.t.saldo)]);
+ dl(new Blob(['\ufeff',rows.map(x=>x.map(q).join(';')).join('\r\n')],{type:'text/csv'}),`rendiconto-${i.nome.replace(/\W+/g,'_')}-${vacY}.csv`)};
+function vacHtml(i){
+ const r=rendVac(i.id,vacY),t=r.t,y=+vacY,anni=[y+1,y,y-1,y-2,y-3].map(String);
+ const nuovo=tp=>`A.edit('vacanze',null,{immobile:'${i.id}',tipo:'${tp}',data:'${vacY===today().slice(0,4)?today():vacY+'-12-31'}'})`;
+ const riga=v=>`<button class="li bli" onclick="A.edit('vacanze','${v.id}')"><div style="min-width:0"><div class="t">${esc(v.descrizione||TIPI_V[v.tipo])}</div><div class="mut">${v.tipo==='locazione'?`${v.da?fd(v.da)+' – '+fd(v.a)+' · ':''}lordo ${eur(v.lordo)}${num(v.commissione)?' − commissione '+eur(v.commissione):''}${num(v.ritenuta)?' − ritenuta '+eur(v.ritenuta):''}${num(v.trattenute)?' − tasse '+eur(v.trattenute):''} · accredito ${fd(v.data)}`:fd(v.data)}</div></div><span class="${v.tipo==='locazione'?'tok':'tbad'}" style="font-weight:700;white-space:nowrap">${v.tipo==='locazione'?'+'+eur(nettoV(v)):'−'+eur(v.importo)}</span></button>`;
+ const bolTipi=Object.keys(TIPI_B).map(k=>[k,r.B.filter(b=>b.tipo===k).reduce((a,b)=>a+num(b.importo),0)]).filter(x=>x[1]);
+ const sez=(tit,tot,body,btn)=>`<div class="sec"><h2>${tit} <span class="mut" style="font-size:14px;font-weight:500">${eur(tot)}</span></h2>${btn}</div><div class="card">${body}</div>`;
+ const mx=Math.max(1,...r.mesi.map(m=>Math.max(m.inc,m.sp)));
+ return`<div class="bar" style="margin-top:4px"><h2>Rendiconto ${vacY}</h2><select style="width:auto;margin:0" onchange="A.vacY(this.value)" aria-label="Anno">${anni.map(a=>`<option${a===vacY?' selected':''}>${a}</option>`).join('')}</select><button onclick="A.vacCsv('${i.id}')">Esporta CSV</button></div>
+ <div class="tiles"><div class="tile t3"><div class="k">Lordo</div><div class="v">${eur(t.lordo)}</div><div class="s">trattenute ${eur(t.comm+t.rit+t.tratt)}</div></div><div class="tile t1"><div class="k">Spese</div><div class="v">${eur(t.spese)}</div><div class="s">bollette e altro</div></div><div class="tile t2"><div class="k">Netto</div><div class="v">${eur(t.saldo)}</div><div class="s">${t.saldo>=0?'guadagno':'perdita'}</div></div></div>
+ <div class="card tw"><table><tr><th>Voce</th><th class="r">${vacY}</th></tr>
+ <tr><td>Locazioni (lordo)</td><td class="r">${eur(t.lordo)}</td></tr>
+ <tr><td>− Commissioni agenzia</td><td class="r">${eur(-t.comm)}</td></tr>
+ <tr><td>− Ritenute 21%</td><td class="r">${eur(-t.rit)}</td></tr>
+ <tr><td>− Altre tasse trattenute</td><td class="r">${eur(-t.tratt)}</td></tr>
+ <tr class="tot"><td>Netto ricevuto</td><td class="r">${eur(t.netLoc)}</td></tr>
+ <tr><td>− Bollette</td><td class="r">${eur(-t.bol)}</td></tr>
+ <tr><td>− Spese agenzia</td><td class="r">${eur(-t.ag)}</td></tr>
+ <tr><td>− Altre spese</td><td class="r">${eur(-t.alt)}</td></tr>
+ <tr class="tot"><td>Saldo dell'anno</td><td class="r" style="color:${t.saldo>=0?'var(--ok)':'var(--bad)'}">${eur(t.saldo)}</td></tr></table></div>
+ <div class="card"><h3>Mese per mese</h3><div class="vbars">${r.mesi.map((m,k)=>`<div title="${mlabel(m.m)}: entrate ${eur(m.inc)}, uscite ${eur(m.sp)}"><i style="height:${Math.round(m.inc/mx*90)}px;background:#12803A"></i><i style="height:${Math.round(m.sp/mx*90)}px;background:#B42318"></i><small>${['G','F','M','A','M','G','L','A','S','O','N','D'][k]}</small></div>`).join('')}</div>
+ <p class="mut" style="margin:6px 0 0"><span style="color:#12803A">■</span> entrate nette &nbsp; <span style="color:#B42318">■</span> uscite</p>
+ <div class="tw"><table style="margin-top:8px"><tr><th>Mese</th><th class="r">Entrate</th><th class="r">Uscite</th><th class="r">Saldo</th></tr>${r.mesi.filter(m=>m.inc||m.sp).map(m=>`<tr><td>${mlabel(m.m)}</td><td class="r">${eur(m.inc)}</td><td class="r">${eur(m.sp)}</td><td class="r"><b>${eur(m.saldo)}</b></td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nessun movimento nell\'anno.</td></tr>'}</table></div></div>
+ ${sez(`Locazioni (${r.L.length})`,t.netLoc,r.L.map(riga).join('')||'<p class="mut" style="margin:0">Nessuna locazione registrata.</p>',`<button class="lnk" onclick="${nuovo('locazione')}">+ Locazione</button>`)}
+ ${sez(`Bollette (${r.B.length})`,t.bol,(bolTipi.length?`<p class="mut" style="margin:0 0 6px">${bolTipi.map(([k,v])=>`${tipoB(k)} ${eur(v)}`).join(' · ')}</p>`:'')+(r.B.map(bolRiga).join('')||'<p class="mut" style="margin:0">Nessuna bolletta nell\'anno.</p>'),`<span class="row" style="gap:4px;flex-wrap:nowrap"><label class="btnf">${svg('file',18)}&nbsp;Carica<input type="file" accept=".pdf,image/*" onchange="A.bolUp(this,'${i.id}')"></label><button class="lnk" onclick="A.edit('bollette',null,{immobile:'${i.id}',addebito:'me'})">+ A mano</button></span>`)}
+ ${sez(`Spese agenzia (${r.AG.length})`,t.ag,r.AG.map(riga).join('')||'<p class="mut" style="margin:0">Nessuna spesa agenzia.</p>',`<button class="lnk" onclick="${nuovo('agenzia')}">+ Spesa agenzia</button>`)}
+ ${sez(`Altre spese (${r.AL.length})`,t.alt,r.AL.map(riga).join('')||'<p class="mut" style="margin:0">Nessuna altra spesa.</p>',`<button class="lnk" onclick="${nuovo('altra')}">+ Altra spesa</button>`)}
+ <p class="note">Le commissioni e le ritenute sono quelle trattenute dall'agenzia prima di versarti il netto: le inserisci a mano dalla Certificazione Unica o dal rendiconto dell'agenzia. In dichiarazione le locazioni brevi si dichiarano al lordo e la ritenuta del 21% si scomputa. Le spese qui servono per il tuo resoconto: con la cedolare secca non sono deducibili.</p>`;
+}
+{const _s=R.scheda;R.scheda=function(){const i=imm(schedaI);if(!isVac(i))return _s();
+ const o=ownerAt(i.id,today()),backL=schedaBack==='categoria'&&catG?GRUPPI[catG][0]:schedaBack==='immobili'?'Immobili':schedaBack==='vacanze'?'Case vacanze':schedaBack==='lista'?'Indietro':'Home';
+ return`<button class="back" onclick="A.schedaBack()">‹ ${backL}</button>
+ <article class="imm ${GRUPPI[gruppoDi(i)][1]}" style="margin-top:8px"><div class="tp">${GRUPPI[gruppoDi(i)][0]} · ${esc(TIPI[i.tipo]||'')}</div><div class="nm" style="font-size:24px">${esc(i.nome)}</div><div class="sb">${esc(i.indirizzo||'indirizzo non inserito')}</div><div class="sb">Proprietario: ${esc(o.nome||'non indicato')}</div>
+ <div class="acts"><button onclick="A.edit('immobili','${i.id}')">Modifica</button><button onclick="A.owners('${i.id}')">Proprietari</button><button onclick="A.lista('documenti','${i.id}')">Documenti</button></div></article>
+ ${vacHtml(i)}`}}
+/* liste: per le case vacanze la lista incassi mostra anche il rendiconto */
+R.vacanze=function(){const l=db.immobili.filter(isVac);if(!l.length)return`<div class="bar"><h2>Case vacanze</h2></div><p class="mut">Nessun immobile nella categoria “Affitti vacanze”.</p>`;
+ return`<div class="bar"><h2>Case vacanze · ${vacY}</h2><select style="width:auto;margin:0" onchange="A.vacY(this.value)" aria-label="Anno">${[0,1,2,3].map(k=>String(new Date().getFullYear()-k)).map(a=>`<option${a===vacY?' selected':''}>${a}</option>`).join('')}</select></div>`+
+ l.map(i=>{const t=rendVac(i.id,vacY).t;return`<button class="imm ${GRUPPI.vacanze[1]} ibtn" onclick="A.scheda('${i.id}','vacanze')"><div class="tp">${esc(TIPI[i.tipo]||'')}</div><div class="nm">${esc(i.nome)}</div><div class="sb">Lordo ${eur(t.lordo)} · trattenute ${eur(t.comm+t.rit+t.tratt)} · spese ${eur(t.spese)}</div><div class="item" style="margin-top:8px"><span class="sb">Saldo ${vacY}</span><b>${eur(t.saldo)}</b></div></button>`}).join('')};
+SUB.push('vacanze');
+/* Altro: un solo riquadro “Case vacanze” al posto di Prenotazioni e Rendiconti agenzia */
+{const _a=R.altro;R.altro=()=>_a().replace(/<button class="tl g2" onclick="A\.go\('prenotazioni'\)">[\s\S]*?<\/button>/,'').replace(/<button class="tl g3" onclick="A\.go\('rendiconti'\)">[\s\S]*?<\/button>/,`<button class="tl g3" onclick="A.go('vacanze')">${svg('inc',26)}<span><b>Case vacanze</b><br><small>Rendiconto ${vacY}</small></span></button>`)}
+R.prenotazioni=R.rendiconti=()=>R.vacanze();
+A.cal=iid=>A.scheda(iid,view);
+/* categoria “Affitti vacanze”: saldo dell'anno sulle carte */
+{const _c=R.categoria;R.categoria=function(){if(catG!=='vacanze')return _c();const l=db.immobili.filter(isVac);
+ return`<button class="back" onclick="A.go('dashboard')">‹ Home</button><div class="bar"><h2><span class="gdot ${GRUPPI.vacanze[1]}"></span>${GRUPPI.vacanze[0]}</h2></div>`+l.map(i=>{const t=rendVac(i.id,vacY).t;return`<button class="imm ${GRUPPI.vacanze[1]} ibtn" onclick="A.scheda('${i.id}','categoria')"><div class="tp">${esc(TIPI[i.tipo]||'')}</div><div class="nm">${esc(i.nome)}</div><div class="sb">${vacY}: lordo ${eur(t.lordo)} · spese ${eur(t.spese)}</div><div class="item" style="margin-top:8px"><span class="sb">Saldo</span><b>${eur(t.saldo)}</b></div></button>`}).join('')}}
+/* riepilogo fiscale: locazioni brevi dal rendiconto (lordo e ritenute) */
+{const _f=fiscale;fiscale=function(y){const vi=new Set(db.immobili.filter(isVac).map(i=>i.id));
+ const rows=_f(y).filter(r=>!(vi.has(r.iid)&&/^(Incassi turistici|Locazioni brevi)/.test(r.voce)));
+ vi.forEach(iid=>{const t=rendVac(iid,y).t;if(!t.lordo)return;rows.push({prop:ownerAt(iid,y+'-12-31').nome||'Proprietario non indicato',reg:'Cedolare secca',iid,voce:'Locazioni brevi (dal rendiconto)',lordo:t.lordo,rit:t.rit,nota:`netto ricevuto ${eur(t.netLoc)}${t.comm?' · commissioni '+eur(t.comm):''}${t.rit?' · ritenuta da scomputare':''}`})});
+ return rows}}
 
 /* ===== Render e avvio ===== */
 function render(){
