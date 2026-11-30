@@ -279,13 +279,44 @@ body.L-facile{background:#fff;font-size:18px;--ink:#000;--mut:#1F2937;--line:#9C
 .L-gestionale .bell,.L-agenda .bell{color:#fff}
 .L-notte #toast{background:#E6EDF7!important;color:#0B1220!important}
 .L-notte #st.warn{color:#FBBF24}.L-notte #st.ok{color:#4ADE80}.L-notte #st.bad{color:#FCA5A5}
+/* ===== Stanze, categorie, header ===== */
+#preview [data-f]{background:#E8EEFF;border-radius:4px;padding:0 2px;cursor:not-allowed}#preview:focus{outline:3px solid var(--pri);outline-offset:2px}
+.edbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.edbar button{min-width:44px;padding:6px 10px}.edbar .mut{margin-left:auto}
+.L-notte #preview [data-f]{background:#E8EEFF}
+.g2x>*{min-width:0}#preview{overflow-wrap:anywhere;overflow-x:auto}
+.av{padding:0;min-height:44px;cursor:pointer}
+.who{background:none;border:0;box-shadow:none;padding:0 4px;min-height:44px;text-align:left;color:var(--ink);display:flex;flex-direction:column;justify-content:center;border-radius:10px}
+.who .hi{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--pri)}
+#st{cursor:pointer}
+.slots{display:grid;gap:10px;margin-bottom:6px}@media(min-width:700px){.slots{grid-template-columns:1fr 1fr}}
+.slot{background:#fff;border:1px solid var(--line);border-left:6px solid #2F55D4;border-radius:18px;padding:12px;box-shadow:0 4px 12px rgba(52,92,200,.08);min-width:0}
+.slot.free{border:2px dashed #AFC0E6;border-left:6px solid #9AA8C7;background:#F8FAFF;box-shadow:none}
+.slot .sh{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.slot .sn{display:block;font-size:17px;font-weight:700;margin:2px 0 4px;color:var(--ink)}
+.sbtn{background:none;border:0;box-shadow:none;padding:0;min-height:44px;text-align:left;font:inherit;font-size:17px;font-weight:700;color:var(--pri);text-decoration:underline;text-underline-offset:3px}
+label.btnf{position:relative;display:inline-flex;align-items:center;justify-content:center;margin:0;min-height:44px;padding:6px 12px;border:1px solid #C5D6F5;border-radius:12px;background:#fff;color:var(--pri);font-weight:600;font-size:14px;cursor:pointer}
+label.btnf input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;margin:0}
+label.btnf:focus-within{outline:3px solid var(--pri);outline-offset:2px}
+.bli{width:100%;background:transparent;border:0;border-top:1px solid #E6EEFC;border-radius:0;box-shadow:none;text-align:left;color:var(--ink);font-weight:400;padding:10px 0}
+.bli:first-child{border-top:0}
+.qin{width:96px;margin:0;text-align:right;padding:8px}
+.modbad{background:#FDEBE9;border:2px solid #B42318;color:#8A1C12;font-weight:800;padding:14px;border-radius:12px;font-size:18px;text-align:center;margin-bottom:10px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ctile{border:0;border-radius:20px;padding:16px;color:#fff;text-align:left;min-height:130px;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 18px rgba(52,70,160,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+.ctile .cn{font-size:16px;font-weight:700}.ctile .cc{font-size:13px}.ctile .cv{font-size:22px;font-weight:700;margin-top:auto}.ctile .cs{font-size:12px}
+.ibtn{display:block;width:100%;text-align:left;border:0;font-weight:400}
+.L-notte .slot{background:#121B2E;border-color:#22304F;color:#E6EDF7}.L-notte .slot.free{background:#0E1626;border-color:#2B3B5E}
+.L-notte label.btnf{background:#16213A;border-color:#2B3B5E;color:#C6F432}.L-notte .sbtn{color:#C6F432}.L-notte .bli{color:#E6EDF7;border-color:#22304F}
+.L-notte .who{color:#E6EDF7}.L-notte .who .hi{color:#C6F432}
+.L-minimal .ctile{border:1px solid #E5E7EB}
+.L-facile label.btnf{min-height:52px;font-size:16px;border:2px solid #003A8C;color:#003A8C}
 </style>
 </head>
 <body>
 <header>
-<div class="hl"><div class="av"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div><div><div class="hi" id="hi">Buongiorno</div><div class="ht">Gestione Affitti</div></div></div>
-<div class="hr"><button class="save" onclick="saveRemote()">Salva</button><button class="bell" id="bell" onclick="A.go('scadenze')" aria-label="Scadenze e avvisi"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><i></i></button></div>
-<div id="st">…</div>
+<div class="hl"><button class="av" onclick="A.go('dashboard')" aria-label="Vai alla Home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button><button class="who" onclick="A.setNome()" aria-label="Cambia il nome visualizzato"><span class="hi" id="hi">Inserisci nome</span><span class="ht">Gestione Affitti</span></button></div>
+<div class="hr"><button class="bell" id="bell" onclick="A.go('scadenze')" aria-label="Scadenze e avvisi"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><i></i></button></div>
+<div id="st" onclick="A.stClick()" title="Tocca per salvare su GitHub">…</div>
 </header>
 <nav id="nav"></nav>
 <main id="main"></main>
@@ -311,7 +342,7 @@ const unb64utf8=s=>{const r=atob(s.replace(/\n/g,''));const b=Uint8Array.from(r,
 
 /* ===== Stato ===== */
 const LS_CFG='affitti_cfg',LS_DATA='affitti_data',LS_DIRTY='affitti_dirty';
-let cfg=JSON.parse(localStorage.getItem(LS_CFG)||'{}');
+let cfg=JSON.parse(localStorage.getItem(LS_CFG)||'{}');if(cfg.auto===undefined)cfg.auto=true;
 let db=null,sha=null,saving=false,pending=false,view='dashboard',mese=today().slice(0,7),filtroPag='',pagAll=false,G=null,timer=null;
 const dataPath=()=>cfg.path||'dati/affitti.json';
 
@@ -596,7 +627,7 @@ dashboard(){
  const qa=(oc,cls,ic,l)=>`<button onclick="${oc}"><span class="ic ${cls}">${svg(ic,26)}</span>${l}</button>`;
  return`<section class="hero"><div class="lb"><span>INCASSATO NEL MESE</span><input class="mpick" type="month" value="${mese}" onchange="A.setMese(this.value)" aria-label="Mese"></div><div class="am">${eur(M.inc)}</div><div class="tg"><span class="pill">${pct}% dell'atteso</span><span>${mlabel(mese)} · atteso ${eur(M.atteso)}</span></div></section>
  ${avv.length?`<div class="alert"><div><b>Da guardare:</b> ${avv.join(' · ')}</div><button onclick="A.go('pagamenti')">Dettagli</button></div>`:''}
- <div class="sec"><h2>I tuoi immobili</h2><button class="lnk" onclick="A.go('immobili')">Vedi tutti</button></div>${car}
+ <div class="sec"><h2>Le tue categorie</h2><button class="lnk" onclick="A.go('immobili')">Tutti gli immobili</button></div>${catTiles()}
  <div class="sec"><h2>Azioni rapide</h2></div><div class="qa">${qa("A.edit('pagamenti',null,{data:today(),mese:mese})",'i1','plus','Incasso')}${qa("A.edit('bollette')",'i2','bolt','Bolletta')}${qa("A.edit('contratti')",'i3','doc','Contratto')}${qa("A.edit('scadenze')",'i4','cal','Scadenza')}</div>
  <div class="sec"><h2>Pagamenti del mese</h2></div><div class="card">${righe}</div>
  <div class="sec"><h2>Prossime scadenze</h2><button class="lnk" onclick="A.go('scadenze')">Vedi tutte</button></div><div class="card">${scr}</div>`;
@@ -666,7 +697,7 @@ genera(){
  <label>Clausola spese e utenze<textarea data-g="spese" style="min-height:110px">${esc(G.spese)}</textarea></label>
  <div class="row"><button class="pri" onclick="A.genBuild()">Genera / aggiorna testo</button><button onclick="A.genSave()">Salva scheda contratto</button></div>
  <p class="mut">Locatore: <b>${esc(locatoreFor(G).nome||'non indicato')}</b> — preso dallo storico proprietari dell'immobile alla data di inizio (pulsante “Proprietari” nella scheda immobile); se manca, da Impostazioni.</p></div>
- <div><div class="card"><p class="mut">⚠️ Bozza generica: fai verificare il testo da un professionista prima della firma e della registrazione. Puoi modificare il testo direttamente qui sotto.</p><div id="preview" contenteditable="true">${G.built||'<p style="color:#888">Compila i campi e premi “Genera”.</p>'}</div>
+ <div><div class="card"><p class="mut">⚠️ Bozza generica: fai verificare il testo da un professionista prima della firma e della registrazione. Puoi modificare il testo direttamente qui sotto.</p><div id="preview" contenteditable="true" oninput="G.edited=true">${G.built||'<p style="color:#888">Compila i campi e premi “Genera”.</p>'}</div>
  <div class="row" style="margin-top:10px"><button onclick="A.genPrint()">Stampa / PDF</button><button onclick="A.genWord()">Scarica Word</button><button onclick="A.genArchive()">Archivia nei documenti</button></div></div></div></div>`;
 },
 impostazioni(){
@@ -691,7 +722,7 @@ impostazioni(){
 };
 
 /* ===== Generatore contratto ===== */
-function newG(){return{modello:'a4a4',contratto:'',immobile:'',stanza:'',nome:'',cf:'',nascita:'',residenza:'',doc:'',inizio:'',fine:'',canone:'',rimborso:'',cauzione:'',giorno:5,preavviso:6,cedolare:false,spese:speseDefault({modello:'a4a4'}),built:''}}
+function newG(){return{extra:0,slot:'',maxP:4,modello:'a4a4',contratto:'',immobile:'',stanza:'',nome:'',cf:'',nascita:'',residenza:'',doc:'',inizio:'',fine:'',canone:'',rimborso:'',cauzione:'',giorno:5,preavviso:6,cedolare:false,spese:speseDefault({modello:'a4a4'}),built:''}}
 function speseDefault(g){
  if(g.modello==='studenti')return'Il Conduttore versa un rimborso spese mensile forfettario comprensivo di quota condominiale, acqua, connessione internet e TARI. Le spese per energia elettrica sono a carico dei conduttori dell\'immobile, in base alle bollette, e vengono ripartite tra loro.';
  return'Le utenze (energia elettrica, gas, acqua, internet, TARI) sono a carico del Conduttore, che le rimborsa al Locatore se intestate a quest\'ultimo, entro 15 giorni dalla richiesta. Le spese condominiali ordinarie sono a carico del Locatore.';
@@ -777,7 +808,7 @@ function fiscale(y){
  const regI=i=>(imm(i)?.regime==='cedolare')?'Cedolare secca':'Ordinaria';
  db.contratti.forEach(c=>{
   const inc=db.pagamenti.filter(p=>p.contratto===c.id&&p.tipo==='canone'&&(p.mese||p.data||'').startsWith(y)).reduce((t,p)=>t+num(p.importo),0);
-  let mat=0;if(c.inizio&&num(c.canone))for(let m=1;m<=12;m++){const mm=`${y}-${String(m).padStart(2,'0')}`;if(c.inizio.slice(0,7)<=mm&&(!c.fine||c.fine.slice(0,7)>=mm))mat+=num(c.canone)}
+  let mat=0;if(c.inizio&&num(c.canone))for(let m=1;m<=12;m++){const mm=`${y}-${String(m).padStart(2,'0')}`;if(c.inizio.slice(0,7)<=mm&&(!(c.fineEffettiva||c.fine)||(c.fineEffettiva||c.fine).slice(0,7)>=mm))mat+=num(c.canone)}
   if(inc||mat)add(ownerOfC(c),c.cedolare?'Cedolare secca':'Ordinaria',c.immobile,`${c.inquilino}${c.registrazione?' · reg. '+c.registrazione:''}`,inc,0,mat!==inc?`maturati ${eur(mat)}`:'');
  });
  db.pagamenti.filter(p=>!p.contratto&&['canone','tesoreria','altro'].includes(p.tipo)&&(p.mese||p.data||'').startsWith(y)).forEach(p=>add(ownerAt(p.immobile,p.data).nome,regI(p.immobile),p.immobile,p.tipo==='tesoreria'?'Incassi da tesoreria (comproprietà)':'Incassi senza contratto',num(p.importo),0,p.tipo==='tesoreria'?'quota da verificare con la tesoreria':''));
@@ -978,7 +1009,7 @@ Object.assign(A,{
   if(scarica)return dl(new Blob([t],{type:'application/json'}),path.split('/').pop());
   const x=JSON.parse(t);if(!Array.isArray(x.immobili))throw new Error('File di backup non valido');
   if(!confirm(`Ripristinare il backup del ${fd(path.match(/\d{4}-\d{2}-\d{2}/)[0])}?\nI dati attuali verranno SOSTITUITI (prima viene fatto un backup di sicurezza di oggi).`))return;
-  await bkRun(true);db=normalize(x);commit();toast('Backup ripristinato'+(cfg.auto?'':': premi Salva per inviarlo a GitHub'));A.go('dashboard')}catch(e){toast(e.message,true)}}
+  await bkRun(true);db=normalize(x);commit();toast('Backup ripristinato'+(cfg.auto?'':': tocca la scritta di stato per inviarlo a GitHub'));A.go('dashboard')}catch(e){toast(e.message,true)}}
 });
 function bkCard(){
  if(gh.ok()&&bkList===null)setTimeout(()=>bkLoad().then(()=>view==='impostazioni'&&render()).catch(()=>{}),0);
@@ -1118,12 +1149,346 @@ function waCard(){const on=waAttivi();
  <div class="row">${gh.ok()?'<button onclick="A.waNow()">Aggiorna elenco ora</button>':''}<button onclick="A.waYml()">Scarica file automazione</button></div></div>`;
 }
 
+/* ===== Stanze / slot, contratti firmati, bollette, categorie in Home ===== */
+const MOD_C={'':'Automatica (in base al tipo)',stanze:'A stanze – un contratto per stanza (studenti)',singolo:'Unico contratto – uno o più intestatari',nessuno:'Nessuno slot (turistico, agenzia, comproprietà)'};
+const TPL_VER='2';
+let catG='';
+function modalita(i){if(i&&i.modalita&&MOD_C[i.modalita])return i.modalita;return i.tipo==='studenti'?'stanze':['lungo','famiglia'].includes(i.tipo)?'singolo':'nessuno'}
+const attivoC=c=>!c.chiuso&&(!c.fine||c.fine>=today());
+const fineC=c=>c.fineEffettiva||c.fine||'';
+function ensureSlots(i){
+ const m=modalita(i);if(m==='nessuno')return[];
+ if(!Array.isArray(i.slots))i.slots=[];
+ const cs=db.contratti.filter(c=>c.immobile===i.id&&attivoC(c));
+ const guess=Math.max(1,cs.length,+((String(i.note||'').match(/(\d+)\s*stanz/i)||[])[1]||0));
+ const want=m==='singolo'?1:(+i.posti>0?+i.posti:(i.slots.length||guess));
+ while(i.slots.length<want)i.slots.push({id:uid(),nome:m==='singolo'?'Unità abitativa':'Stanza '+(i.slots.length+1),letti:1,canone:'',rimborso:'',cauzione:''});
+ for(let k=i.slots.length-1;k>=0&&i.slots.length>want;k--){const s=i.slots[k];if(!cs.some(c=>c.slot===s.id)&&!s.bozza)i.slots.splice(k,1)}
+ cs.sort((a,b)=>(a.inizio||'').localeCompare(b.inizio||'')).forEach(c=>{
+  if(i.slots.some(s=>s.id===c.slot))return;
+  let s=m==='singolo'?i.slots[0]:i.slots.find(s=>!cs.some(x=>x!==c&&x.slot===s.id));
+  if(!s){s={id:uid(),nome:'Stanza '+(i.slots.length+1),letti:1,canone:'',rimborso:'',cauzione:''};i.slots.push(s)}
+  c.slot=s.id;if(s.canone==='')s.canone=c.canone??'';if(s.rimborso==='')s.rimborso=c.rimborso??'';if(s.cauzione==='')s.cauzione=c.cauzione??'';
+ });
+ return i.slots;
+}
+const slotOf=(iid,sid)=>(imm(iid)?.slots||[]).find(s=>s.id===sid);
+const occSlot=(i,s)=>db.contratti.filter(c=>c.immobile===i.id&&c.slot===s.id&&attivoC(c)).sort((a,b)=>(a.inizio||'').localeCompare(b.inizio||''));
+const docsC=c=>docsFor('contratti',c.id).filter(d=>d.categoria==='contratto').sort((a,b)=>(/firmat/i.test(b.nome)?1:0)-(/firmat/i.test(a.nome)?1:0));
+function commitQuiet(){localStorage.setItem(LS_DATA,JSON.stringify(db));localStorage.setItem(LS_DIRTY,'1');refreshStatus();if(cfg.auto&&gh.ok()){clearTimeout(timer);timer=setTimeout(()=>saveRemote(),2500)}}
+const modelloPer=i=>modalita(i)==='stanze'?'studenti':i.tipo==='famiglia'?'a4a4':'transitorio';
+const maxPers=(i,s)=>modalita(i)==='stanze'?(+s?.letti===2?2:1):4;
+
+/* --- Testo contratto con campi marcati (per rileggerlo quando viene ricaricato) --- */
+testoContratto=function(g){
+ const I=imm(g.immobile)||{},L=locatoreFor(g),nl=s=>esc(s).replace(/\n/g,'<br>');
+ const M={studenti:['CONTRATTO DI LOCAZIONE TRANSITORIO PER STUDENTI UNIVERSITARI','art. 5, comma 2, L. 431/1998'],a4a4:['CONTRATTO DI LOCAZIONE AD USO ABITATIVO','art. 2, comma 1, L. 431/1998'],transitorio:['CONTRATTO DI LOCAZIONE ABITATIVA TRANSITORIA','art. 5, comma 1, L. 431/1998']}[g.modello]||['CONTRATTO DI LOCAZIONE',''];
+ const F=(k,v,p,show)=>`<span data-f="${k}" data-v="${esc(v??'')}">${v!==''&&v!=null?(show??esc(v)):`<span style="background:#ffe9a8">[${p}]</span>`}</span>`;
+ const n=Math.max(0,Math.min(3,+g.extra||0));
+ const pers=[...Array(n+1).keys()].map(k=>{const s=k?String(k):'';return`<b>${F('nome'+s,g['nome'+s],'conduttore')}</b>, C.F. ${F('cf'+s,g['cf'+s],'C.F.')}, nato/a a ${F('nascita'+s,g['nascita'+s],'luogo e data di nascita')}, residente in ${F('residenza'+s,g['residenza'+s],'residenza')}, documento ${F('doc'+s,g['doc'+s],'documento')}`}).join(';<br>e ');
+ const dIn=F('inizio',g.inizio,'inizio',fd(g.inizio)),dFi=F('fine',g.fine,'fine',fd(g.fine));
+ const dur=g.modello==='a4a4'?`La locazione ha durata di quattro anni, dal ${dIn} al ${dFi}, rinnovabile alla scadenza per ulteriori quattro anni, salvo disdetta del Locatore nei casi e nei termini di legge da comunicare con raccomandata o PEC almeno sei mesi prima della scadenza.`:`La locazione ha durata dal ${dIn} al ${dFi}${g.modello==='studenti'?', per le esigenze abitative del Conduttore in quanto studente universitario fuori sede iscritto a corso di studi universitario; il contratto è rinnovabile alla scadenza su accordo delle parti':', per le esigenze transitorie del Conduttore documentate e confermate con apposita dichiarazione allegata'}. Alla scadenza il contratto cessa senza necessità di disdetta, salvo rinnovo espresso.`;
+ const ind=F('I_ind',I.indirizzo,'indirizzo immobile');
+ const og=g.modello==='studenti'?`la camera “${F('stanza',g.stanza,'stanza')}” con diritto all'uso delle parti comuni dell'appartamento sito in ${ind}`:`l'immobile sito in ${ind}${g.stanza?', unità '+F('stanza',g.stanza,'unità'):''}`;
+ const num2=v=>v!==''&&v!=null?(+v).toFixed(2):'';
+ return`<h2 style="text-align:center">${M[0]}</h2><p style="text-align:center">(${M[1]})</p>
+<p>Tra <b>${F('L_nome',L.nome,'locatore')}</b>, C.F. ${F('L_cf',L.cf,'C.F.')}, residente in ${F('L_res',L.indirizzo,'residenza')} (di seguito “Locatore”)</p>
+<p>e ${pers} (di seguito${n?', congiuntamente e solidalmente,':''} “Conduttore”)</p>
+<p>si conviene e si stipula quanto segue.</p>
+<p><b>Art. 1 – Oggetto.</b> Il Locatore concede in locazione al Conduttore, che accetta, ${og}, nello stato di fatto in cui si trova, che il Conduttore dichiara di aver visitato e trovato idoneo all'uso abitativo.</p>
+<p><b>Art. 2 – Durata.</b> ${dur}</p>
+<p><b>Art. 3 – Canone.</b> Il canone di locazione è pattuito in € ${F('canone',g.canone,'canone',num2(g.canone))} mensili, da versare anticipatamente entro il giorno ${F('giorno',g.giorno,'giorno')} di ogni mese mediante bonifico bancario sull'IBAN ${F('L_iban',L.iban,'IBAN')} intestato al Locatore. Il ritardato pagamento di oltre venti giorni costituisce motivo di risoluzione del contratto.</p>
+<p><b>Art. 4 – Spese e utenze.</b> Rimborso spese mensile: € ${F('rimborso',g.rimborso,'rimborso spese (0 se assente)',num2(g.rimborso))}, da versare insieme al canone. ${F('spese',g.spese,'clausola spese',nl(g.spese))}</p>
+<p><b>Art. 5 – Deposito cauzionale.</b> Il Conduttore versa un deposito cauzionale di € ${F('cauzione',g.cauzione,'cauzione',num2(g.cauzione))}, non imputabile in conto canoni, che sarà restituito al termine della locazione, previa verifica dello stato dell'immobile e dei pagamenti.</p>
+<p><b>Art. 6 – Uso.</b> L'immobile è destinato esclusivamente ad uso abitativo del Conduttore. È vietata la sublocazione, anche parziale, e la cessione del contratto senza consenso scritto del Locatore.</p>
+<p><b>Art. 7 – Recesso.</b> Il Conduttore può recedere in qualsiasi momento con preavviso scritto di ${F('preavviso',g.preavviso,'mesi')} mesi, da inviare con raccomandata A/R o PEC.</p>
+<p><b>Art. 8 – Manutenzione e riconsegna.</b> Le piccole riparazioni e la manutenzione ordinaria sono a carico del Conduttore. Alla scadenza l'immobile sarà riconsegnato nello stato in cui è stato ricevuto, salvo il normale deperimento d'uso.</p>
+<p><b>Art. 9 – Registrazione.</b> Le spese di registrazione sono ripartite a metà tra le parti.${g.cedolare?' Il Locatore dichiara di optare per il regime della cedolare secca e rinuncia pertanto agli aggiornamenti ISTAT del canone e alla relativa quota di imposta di registro.':' Il canone è aggiornato annualmente nella misura del 75% della variazione ISTAT, su richiesta del Locatore.'}</p>
+<p><b>Art. 10 – Attestato di prestazione energetica e privacy.</b> Il Conduttore dichiara di aver ricevuto le informazioni e la documentazione sulla prestazione energetica dell'edificio e autorizza il trattamento dei propri dati personali ai fini del presente contratto.</p>
+<p><b>Art. 11 – Rinvio.</b> Per quanto non previsto si applicano la L. 431/1998 e le norme del Codice civile. Foro competente: quello del luogo in cui si trova l'immobile.</p>
+<p>Luogo e data ____________________</p>
+<table style="margin-top:30px;border:0"><tr><td style="border:0;width:50%">Il Locatore<br><br>______________________</td><td style="border:0">Il Conduttore<br><br>______________________${n?'<br><br>______________________'.repeat(n):''}</td></tr></table>
+<p style="font-size:12px;margin-top:20px">Ai sensi degli artt. 1341 e 1342 c.c. le parti approvano specificamente gli artt. 3, 6, 7 e 9.<br><br>______________________ &nbsp; ______________________</p>`;
+};
+const metaG=g0=>{const g=g0.mb?{...g0,...g0.mb}:g0;return`<meta name="ga-modello" content="${esc(g.modello)}"><meta name="ga-versione" content="${TPL_VER}"><meta name="ga-cedolare" content="${g.cedolare?1:0}"><meta name="ga-persone" content="${(+g.extra||0)+1}"><meta name="ga-immobile" content="${esc(g.immobile||'')}"><meta name="ga-slot" content="${esc(g.slot||'')}">`};
+const WORD_CSS='@page WordSection1{size:21cm 29.7cm;margin:2cm 2cm 2cm 2cm}div.WordSection1{page:WordSection1}body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.4;color:#000}h2{font-size:14pt;text-align:center;margin:0 0 4pt}p{margin:0 0 8pt;text-align:justify}table{border-collapse:collapse}td{vertical-align:top}';
+const docHtml=(g,body)=>`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">${metaG(g)}<title>Contratto</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>${WORD_CSS}</style></head><body><div class="WordSection1">${typeof pulisci==='function'?pulisci(body):body}</div></body></html>`;
+const fileNomeG=g=>'Contratto-'+(g.nome||'vuoto').replace(/\W+/g,'_')+(g.extra?'-e-altri':'');
+function normTesto(root){const r=root.cloneNode(true);r.querySelectorAll('[data-f]').forEach(e=>e.textContent='§');return r.textContent.replace(/\s+/g,' ').trim()}
+/* Rilegge un contratto scaricato dall'app (Word/HTML) e verifica che il testo non sia stato cambiato */
+function leggiContratto(html,alt){
+ const P=new DOMParser(),doc=P.parseFromString(html,'text/html'),meta=n=>doc.querySelector(`meta[name="${n}"]`)?.getAttribute('content');
+ const mod=meta('ga-modello');
+ if(!mod)return{ok:false,motivo:'Il file non contiene il codice del modello generato dall\'app.'};
+ if(meta('ga-versione')!==TPL_VER)return{ok:false,motivo:`Il contratto è stato creato con una versione diversa del modello (${esc(meta('ga-versione')||'?')}, attuale ${TPL_VER}).`};
+ const g={...newG(),modello:mod,cedolare:meta('ga-cedolare')==='1',extra:Math.max(0,(+meta('ga-persone')||1)-1),immobile:meta('ga-immobile')||'',slot:meta('ga-slot')||''};
+ doc.querySelectorAll('[data-f]').forEach(e=>{const k=e.dataset.f;if(/^(L_|I_)/.test(k))return;g[k]=e.getAttribute('data-v')??e.textContent.trim()});
+ const ref=P.parseFromString(`<body>${testoContratto(g)}</body>`,'text/html');
+ const a=normTesto(doc.body),b=normTesto(ref.body);
+ if(a!==b&&!(alt&&a===alt)){let k=0;while(k<a.length&&a[k]===b[k])k++;return{ok:false,motivo:`Il testo è diverso dal modello dell'app a partire da: “…${esc(a.slice(Math.max(0,k-40),k+60))}…”`}}
+ return{ok:true,dati:g,personalizzato:a!==b};
+}
+
+let buildG;buildG=function(){G.edited=false;G.built=testoContratto(G);G.mb={modello:G.modello,cedolare:!!G.cedolare,extra:+G.extra||0};return G.built}
+A.genBuild=function(){A.genRead();buildG();$('#preview').innerHTML=G.built};
+/* --- Generatore: più intestatari, collegamento alla stanza --- */
+A.gen=function(cid){const c=con(cid);G=newG();if(c){const i=imm(c.immobile)||{},p=c.persone||[];
+ Object.assign(G,{contratto:cid,immobile:c.immobile,slot:c.slot||'',stanza:c.stanza||'',nome:p[0]?.nome||c.inquilino||'',cf:p[0]?.cf||c.cf||'',nascita:p[0]?.nascita||'',residenza:p[0]?.residenza||'',doc:p[0]?.doc||'',inizio:c.inizio||'',fine:c.fine||'',canone:c.canone??'',rimborso:c.rimborso??'',cauzione:c.cauzione??'',giorno:c.giorno||5,preavviso:c.preavvisoMesi||3,cedolare:!!c.cedolare,modello:['studenti','a4a4','transitorio'].includes(c.tipo)?c.tipo:'a4a4',extra:Math.max(0,p.length-1),maxP:maxPers(i,slotOf(c.immobile,c.slot))});
+ p.slice(1).forEach((x,k)=>['nome','cf','nascita','residenza','doc'].forEach(f=>G[f+(k+1)]=x[f]||''));G.spese=speseDefault(G)}
+ A.go('genera')};
+A.genPers=d=>{A.genRead();G.extra=Math.max(0,Math.min((G.maxP||4)-1,(+G.extra||0)+d));render()};
+const personeG=g=>[...Array((+g.extra||0)+1).keys()].map(k=>{const s=k?String(k):'';return{nome:(g['nome'+s]||'').trim(),cf:(g['cf'+s]||'').trim(),nascita:g['nascita'+s]||'',residenza:g['residenza'+s]||'',doc:g['doc'+s]||''}}).filter(p=>p.nome);
+let salvaBozza;salvaBozza=function(){if(!G.slot||!G.immobile)return;const s=slotOf(G.immobile,G.slot);if(!s)return;const b={};Object.keys(newG()).concat(['nome1','cf1','nascita1','residenza1','doc1','nome2','cf2','nascita2','residenza2','doc2','nome3','cf3','nascita3','residenza3','doc3']).forEach(k=>{if(k!=='built'&&G[k]!==undefined)b[k]=G[k]});b.data=today();s.bozza=b;commitQuiet()}
+let syncPrev;syncPrev=function(){const p=$('#preview');if(!p.querySelector('[data-f]')||!G.edited){buildG();p.innerHTML=G.built}}
+A.genWord=function(){A.genRead();syncPrev();if(!G.mb)G.mb={modello:G.modello,cedolare:!!G.cedolare,extra:+G.extra||0};dl(new Blob(['\ufeff',docHtml(G,$('#preview').innerHTML)],{type:'application/msword'}),fileNomeG(G)+'.doc');salvaBozza();if(G.slot)toast('Scaricato. La bozza è collegata alla stanza: quando è firmato caricalo dalla scheda.')};
+A.genPrint=function(){A.genRead();syncPrev();const w=window.open('','_blank');if(!w)return toast('Consenti i popup per stampare',true);w.document.write(`<html><head><meta charset="utf-8"><title>Contratto</title><style>body{font:14px/1.55 Georgia,serif;max-width:720px;margin:30px auto;padding:0 16px}</style></head><body>${$('#preview').innerHTML}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300);salvaBozza()};
+A.genArchive=async function(){try{A.genRead();syncPrev();const f=new File([docHtml(G,$('#preview').innerHTML)],fileNomeG(G)+'.html',{type:'text/html'});
+ const up=await uploadFile(f);db.documenti.push({id:uid(),nome:'Bozza contratto '+(G.nome||''),categoria:'contratto',immobile:G.immobile||'',contratto:G.contratto||'',note:'Generato dall\'app',...up});commit();toast('Archiviato nei documenti')}catch(e){toast(e.message,true)}};
+A.genSave=function(){A.genRead();const P=personeG(G);
+ if(!G.immobile||!P.length||!G.inizio)return toast('Servono immobile, almeno un intestatario e la data di inizio',true);
+ const o={immobile:G.immobile,slot:G.slot||'',stanza:G.stanza,inquilino:P.map(p=>p.nome).join(' e '),cf:P.map(p=>p.cf).filter(Boolean).join(' / '),persone:P,inizio:G.inizio,fine:G.fine,canone:G.canone===''?'':+G.canone,rimborso:G.rimborso===''?'':+G.rimborso,cauzione:G.cauzione===''?'':+G.cauzione,giorno:+G.giorno||5,preavvisoMesi:+G.preavviso||3,tipo:G.modello,cedolare:!!G.cedolare,locatore:locatoreFor(G).nome||''};
+ const c=con(G.contratto);if(c)Object.assign(c,o);else{const n={id:uid(),chiuso:false,email:'',telefono:'',note:'',...o};db.contratti.push(n);G.contratto=n.id}
+ commit();toast('Scheda contratto salvata')};
+R.genera=function(){
+ if(!G)G=newG();
+ const sel=(k,o)=>`<select data-g="${k}" onchange="A.genChange('${k}')">${Object.entries(o).map(([a,b])=>`<option value="${esc(a)}"${a===(G[k]??'')?' selected':''}>${esc(b)}</option>`).join('')}</select>`;
+ const inp=(k,l,t='text')=>`<label>${l}<input data-g="${k}" type="${t}" value="${esc(G[k])}"${t==='number'?' step="any"':''}></label>`;
+ const n=+G.extra||0,mx=G.maxP||4;
+ const pers=[...Array(n+1).keys()].map(k=>{const s=k?String(k):'';return`<div class="note" style="margin:6px 0 10px"><b>Intestatario ${k+1}</b>${inp('nome'+s,'Nome e cognome')}${inp('cf'+s,'Codice fiscale')}${inp('nascita'+s,'Nato/a a (luogo e data)')}${inp('residenza'+s,'Residente in')}${inp('doc'+s,'Documento (tipo e numero)')}</div>`}).join('');
+ const si=G.slot&&slotOf(G.immobile,G.slot);
+ return`${G.slot?`<button class="back" onclick="A.scheda('${G.immobile}','categoria')">‹ Torna alla scheda</button>`:''}<div class="bar"><h2>Genera contratto</h2></div>${si?`<p class="note">Contratto per <b>${esc(imm(G.immobile)?.nome)}</b> · ${esc(si.nome)}. Quando scarichi Word o stampi, la bozza resta collegata alla stanza.</p>`:''}<div class="g2x"><div class="card">
+ <label>Modello${sel('modello',{studenti:'Transitorio studenti',a4a4:'4+4 abitativo',transitorio:'Transitorio'})}</label>
+ ${G.slot?'':`<label>Parte da un contratto esistente${sel('contratto',optCon())}</label><label>Immobile${sel('immobile',optImm())}</label>`}
+ ${inp('stanza','Stanza / unità')}${pers}
+ <div class="row">${n+1<mx?'<button type="button" onclick="A.genPers(1)">+ Aggiungi intestatario</button>':''}${n?'<button type="button" class="danger" onclick="A.genPers(-1)">− Togli ultimo</button>':''}</div>
+ <div class="row">${inp('inizio','Inizio','date')}${inp('fine','Fine','date')}</div>
+ <div class="row">${inp('canone','Canone mensile €','number')}${inp('rimborso','Rimborso spese €','number')}</div>
+ <div class="row">${inp('cauzione','Cauzione €','number')}${inp('giorno','Pagare entro il giorno','number')}</div>
+ ${inp('preavviso','Preavviso recesso (mesi)','number')}
+ <label class="chk"><input type="checkbox" data-g="cedolare"${G.cedolare?' checked':''}> Cedolare secca (niente ISTAT)</label>
+ <label>Clausola spese e utenze<textarea data-g="spese" style="min-height:110px">${esc(G.spese)}</textarea></label>
+ <div class="row"><button class="pri" onclick="A.genBuild()">Genera / aggiorna testo</button>${G.slot?'':'<button onclick="A.genSave()">Salva scheda contratto</button>'}</div>
+ <p class="mut">Locatore: <b>${esc(locatoreFor(G).nome||'non indicato')}</b> — preso dallo storico proprietari dell'immobile alla data di inizio.</p></div>
+ <div><div class="card"><p class="mut">⚠️ Bozza generica: fai verificare il testo da un professionista prima della firma e della registrazione. Se modifichi il testo, al ricaricamento l'app lo segnalerà come “contratto modificato”.</p><div id="preview" contenteditable="true" oninput="G.edited=true">${G.built||'<p style="color:#888">Compila i campi e premi “Genera”.</p>'}</div>
+ <div class="row" style="margin-top:10px"><button onclick="A.genPrint()">Stampa / PDF</button><button onclick="A.genWord()">Scarica Word</button><button onclick="A.genArchive()">Archivia nei documenti</button></div></div></div></div>`;
+};
+
+/* --- Azioni sulle stanze --- */
+function gSlot(iid,sid,vuoto){const i=imm(iid),s=slotOf(iid,sid);G=newG();Object.assign(G,{immobile:iid,slot:sid,modello:modelloPer(i),stanza:modalita(i)==='stanze'?s.nome:'',canone:vuoto?'':s.canone??'',rimborso:vuoto?'':s.rimborso??'',cauzione:vuoto?'':s.cauzione??'',maxP:maxPers(i,s),extra:vuoto?Math.max(0,maxPers(i,s)>1&&modalita(i)==='stanze'?1:0):0,preavviso:3});G.spese=speseDefault(G);if(vuoto){G.giorno='';G.preavviso=''}return G}
+Object.assign(A,{
+ slotGen(iid,sid){const s=slotOf(iid,sid);gSlot(iid,sid,false);if(s.bozza)Object.assign(G,s.bozza);buildG();A.go('genera')},
+ slotBlank(iid,sid){const g=gSlot(iid,sid,true);dl(new Blob(['\ufeff',docHtml(g,testoContratto(g))],{type:'application/msword'}),'Contratto-vuoto-'+(imm(iid).nome+'-'+slotOf(iid,sid).nome).replace(/\W+/g,'_')+'.doc');G=null;toast('Modello vuoto scaricato')},
+ async slotUp(iid,sid,inp){const f=inp.files[0];inp.value='';if(!f)return;const s=slotOf(iid,sid);
+  const ext=(f.name.split('.').pop()||'').toLowerCase();let txt='';
+  if(['html','htm','doc'].includes(ext)){txt=await f.text();if(!/<html/i.test(txt))txt=''}
+  if(txt){const r=leggiContratto(txt,s.bozza&&s.bozza.testoNorm);
+   if(!r.ok)return showDialog(`<div class="modbad">CONTRATTO MODIFICATO, DA MODIFICARE PROGRAMMA</div><p>${r.motivo}</p><p class="mut">L'app legge in automatico solo i contratti generati dal suo modello e non modificati. Se le modifiche sono volute, va aggiornato il modello nel programma. Nel frattempo puoi caricare il file e inserire i dati a mano.</p><div class="row"><button onclick="A._upMan()">Carica comunque e inserisci i dati a mano</button></div>`,A._pend={iid,sid,f,dati:null,fonte:'manuale'});
+   return A.slotConfirm(iid,sid,f,r.dati,r.personalizzato?'Contratto con testo modificato nell\'app riconosciuto: dati letti dal file, controllali e conferma.':'Dati letti dal contratto caricato: controllali e conferma.')}
+  if(s.bozza)return A.slotConfirm(iid,sid,f,s.bozza,`Il file (${esc(ext.toUpperCase())}) è firmato/scansionato e non si può leggere dal browser: uso i dati della bozza generata il ${fd(s.bozza.data)}. Controllali e conferma.`);
+  A.slotConfirm(iid,sid,f,null,'Il file non è leggibile dal browser (PDF firmato o scansione) e per questa stanza non c\'è una bozza generata dall\'app: inserisci i dati a mano.')},
+ _upMan(){const p=A._pend;$('#dlg').close();A.slotConfirm(p.iid,p.sid,p.f,null,'Dati da inserire a mano (contratto diverso dal modello).')},
+ slotConfirm(iid,sid,file,g,msg){const i=imm(iid),s=slotOf(iid,sid),b=g||{},mx=maxPers(i,s);
+  const P=[...Array(mx).keys()].map(k=>{const x=k?String(k):'';return{nome:b['nome'+x]||'',cf:b['cf'+x]||''}});
+  const v=(k,d)=>b[k]!==undefined&&b[k]!==''?b[k]:d;
+  const tin=(n,l,val,t='text')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(val??'')}"${t==='number'?' step="any" inputmode="decimal"':''}></label>`;
+  openForm(`Contratto firmato · ${esc(i.nome)} · ${esc(s.nome)}`,`<p class="note">${msg}${file?`<br>File: <b>${esc(file.name)}</b>`:''}</p>
+   ${P.map((p,k)=>`<div class="row">${tin('n'+k,k?`Intestatario ${k+1} (facoltativo)`:'Intestatario 1',p.nome)}${tin('c'+k,'Codice fiscale',p.cf)}</div>`).join('')}
+   <label>Tipo contratto<select name="tipo">${Object.entries(TIPI_C).map(([a,l])=>`<option value="${a}"${a===(b.modello||modelloPer(i))?' selected':''}>${l}</option>`).join('')}</select></label>
+   <div class="row">${tin('inizio','Inizio',v('inizio',''),'date')}${tin('fine','Fine',v('fine',''),'date')}</div>
+   <div class="row">${tin('canone','Canone mensile €',v('canone',s.canone),'number')}${tin('rimborso','Rimborso spese €',v('rimborso',s.rimborso),'number')}</div>
+   <div class="row">${tin('cauzione','Cauzione €',v('cauzione',s.cauzione),'number')}${tin('giorno','Pagare entro il giorno',v('giorno',5),'number')}</div>
+   ${tin('preavviso','Preavviso disdetta (mesi)',v('preavviso',3),'number')}
+   <label class="chk"><input type="checkbox" name="cedolare"${b.cedolare?' checked':''}> Cedolare secca</label>
+   <label class="chk"><input type="checkbox" name="cauzioneIncassata"> Cauzione già incassata</label>
+   ${tin('registrazione','Estremi registrazione (facoltativo)','')}`,async fd=>{
+   const pers=P.map((_,k)=>({nome:(fd.get('n'+k)||'').trim(),cf:(fd.get('c'+k)||'').trim(),nascita:b['nascita'+(k?k:'')]||'',residenza:b['residenza'+(k?k:'')]||'',doc:b['doc'+(k?k:'')]||''})).filter(p=>p.nome);
+   if(!pers.length)throw new Error('Inserisci almeno un intestatario');if(!fd.get('inizio'))throw new Error('Inserisci la data di inizio');
+   const nv=k=>fd.get(k)===''?'':+fd.get(k);
+   const c={id:uid(),immobile:iid,slot:sid,stanza:modalita(i)==='stanze'?s.nome:'',inquilino:pers.map(p=>p.nome).join(' e '),cf:pers.map(p=>p.cf).filter(Boolean).join(' / '),persone:pers,email:'',telefono:'',tipo:fd.get('tipo'),inizio:fd.get('inizio'),fine:fd.get('fine')||'',canone:nv('canone'),rimborso:nv('rimborso'),cauzione:nv('cauzione'),giorno:+fd.get('giorno')||5,preavvisoMesi:+fd.get('preavviso')||3,cedolare:fd.get('cedolare')==='on',cauzioneIncassata:fd.get('cauzioneIncassata')==='on',registrazione:fd.get('registrazione')||'',locatore:'',chiuso:false,note:''};
+   if(file){try{const up=await uploadFile(file);db.documenti.push({id:uid(),nome:'Contratto firmato '+c.inquilino,categoria:'contratto',immobile:iid,contratto:c.id,rif:'contratti:'+c.id,note:'Caricato dalla scheda immobile',...up})}catch(e){toast('Contratto registrato, ma il file non è stato salvato: '+e.message,true)}}
+   db.contratti.push(c);delete s.bozza;commit();toast('Stanza occupata da '+c.inquilino);
+  })},
+ slotManual(iid,sid){A.slotConfirm(iid,sid,null,slotOf(iid,sid).bozza||null,'Inserimento manuale del contratto (senza file). Potrai allegare il contratto dopo, dal pulsante Dettagli.')},
+ slotEdit(iid,sid){const i=imm(iid),s=slotOf(iid,sid),m=modalita(i),libero=!occSlot(i,s).length;
+  openForm(`${esc(i.nome)} · ${esc(s.nome)}`,`<label>Nome<input name="nome" value="${esc(s.nome)}"></label>
+   ${m==='stanze'?`<label>Tipo stanza<select name="letti"><option value="1"${+s.letti!==2?' selected':''}>Singola (1 persona)</option><option value="2"${+s.letti===2?' selected':''}>Doppia (1 o 2 persone, un solo contratto)</option></select></label>`:''}
+   <p class="mut" style="margin:4px 0">Valori base, proposti nei nuovi contratti:</p>
+   <div class="row"><label>Canone €<input name="canone" type="number" step="any" value="${esc(s.canone)}"></label><label>Rimborso spese €<input name="rimborso" type="number" step="any" value="${esc(s.rimborso)}"></label></div>
+   <label>Cauzione €<input name="cauzione" type="number" step="any" value="${esc(s.cauzione)}"></label>
+   ${m==='stanze'&&libero&&i.slots.length>1?`<label class="chk"><input type="checkbox" name="elimina"> Elimina questa stanza</label>`:''}`,fd=>{
+   if(fd.get('elimina')==='on'){i.slots=i.slots.filter(x=>x.id!==sid);i.posti=i.slots.length;commit();return}
+   s.nome=(fd.get('nome')||s.nome).trim();if(m==='stanze')s.letti=+fd.get('letti')||1;['canone','rimborso','cauzione'].forEach(k=>s[k]=fd.get(k)===''?'':+fd.get(k));commit()})},
+ slotAdd(iid){const i=imm(iid);ensureSlots(i);i.posti=i.slots.length+1;commit();toast('Stanza aggiunta')},
+ libera(cid){const c=con(cid),anticipo=!c.fine||c.fine>today();
+  if(!confirm(anticipo?`Il contratto di ${c.inquilino} NON è ancora scaduto${c.fine?' (fine prevista '+fd(c.fine)+')':''}.\n\nVuoi chiuderlo adesso e liberare la stanza?\nContratto, pagamenti e documenti restano nello storico.`:`Chiudere il contratto di ${c.inquilino} e liberare la stanza?\nContratto, pagamenti e documenti restano nello storico.`))return;
+  if(anticipo)c.fineEffettiva=today();c.chiuso=true;c.chiusoIl=today();commit();toast('Stanza liberata. Letture e cauzione: pulsante “Fine contratto” nello storico')},
+ riapri(cid){const c=con(cid),i=imm(c.immobile);ensureSlots(i);if(db.contratti.some(x=>x!==c&&x.slot===c.slot&&attivoC(x)))return toast('La stanza è già occupata da un altro contratto',true);
+  if(!confirm('Riaprire il contratto di '+c.inquilino+'?'))return;c.chiuso=false;delete c.fineEffettiva;delete c.chiusoIl;commit()},
+ cDoc(cid,scarica){const l=docsC(con(cid));if(!l.length)return toast('Nessun contratto caricato per questa persona. Usa “Dettagli” per allegarlo.',true);
+  if(l.length===1)return scarica?A.dlDoc(l[0].id):A.open(l[0].id);
+  showDialog(`<h3>Contratti di ${esc(con(cid).inquilino)}</h3>${l.map(d=>`<div class="li"><div><div class="t">${esc(d.nome)}</div><div class="mut">${esc(d.filename||'')}</div></div><div class="acts"><button onclick="A.open('${d.id}')">Visualizza</button><button onclick="A.dlDoc('${d.id}')">Scarica</button></div></div>`).join('')}`)},
+ async dlDoc(id){const d=db.documenti.find(x=>x.id===id);try{const r=await gh.raw(d.path);dl(new Blob([await r.blob()]),d.filename)}catch(e){toast(e.message,true)}},
+ cDett(cid){const c=con(cid),z=cauz(c),p=c.persone&&c.persone.length?c.persone:[{nome:c.inquilino,cf:c.cf}];
+  showDialog(`<h3>${esc(c.inquilino)}</h3><p class="mut">${esc(imm(c.immobile)?.nome||'')}${c.stanza?' · '+esc(c.stanza):''} · ${TIPI_C[c.tipo]||''}${c.cedolare?' · cedolare secca':''}</p>
+   ${p.map((x,k)=>`<div class="li"><div><div class="t">${esc(x.nome)}</div><div class="mut">C.F. ${esc(x.cf||'—')}${x.nascita?' · nato/a a '+esc(x.nascita):''}${x.residenza?' · '+esc(x.residenza):''}</div></div></div>`).join('')}
+   <table style="margin-top:8px"><tr><td>Periodo</td><td class="r">${fd(c.inizio)} → ${c.fine?fd(c.fine):'senza fine'}${c.fineEffettiva?' (chiuso il '+fd(c.fineEffettiva)+')':''}</td></tr><tr><td>Canone + spese</td><td class="r">${eur(c.canone)} + ${eur(c.rimborso)} entro il ${esc(c.giorno||5)}</td></tr><tr><td>Cauzione</td><td class="r">${eur(c.cauzione)} (${z.st})</td></tr><tr><td>Preavviso</td><td class="r">${esc(c.preavvisoMesi||'—')} mesi</td></tr>${c.registrazione?`<tr><td>Registrazione</td><td class="r">${esc(c.registrazione)}</td></tr>`:''}</table>
+   <h3 style="margin-top:12px">Documenti</h3>${docsFor('contratti',c.id).map(d=>`<div class="li"><div><div class="t">${esc(d.nome)}</div><div class="mut">${esc(d.categoria)} · ${esc(d.filename||'')}</div></div><div class="acts"><button onclick="A.open('${d.id}')">Visualizza</button><button onclick="A.dlDoc('${d.id}')">Scarica</button></div></div>`).join('')||'<p class="mut">Nessun documento.</p>'}
+   <div class="row" style="margin-top:10px"><button onclick="A.edit('contratti','${c.id}')">Modifica dati</button><button onclick="A.edit('documenti',null,{immobile:'${c.immobile}',contratto:'${c.id}',categoria:'contratto'})">Allega documento</button>${c.chiuso?`<button onclick="A.chiusura('${c.id}')">Fine contratto e cauzione</button>`:''}</div>`)},
+ /* incassi dalla stanza */
+ incSlot(cid){const c=con(cid),m=mese,r=meseData(m).rows.find(x=>x.c.id===cid),att=r?r.att:num(c.canone)+num(c.rimborso),paid=r?r.paid:0,res=Math.max(0,+(att-paid).toFixed(2));
+  const pl=db.pagamenti.filter(p=>p.contratto===cid&&p.mese===m&&['canone','rimborso'].includes(p.tipo));
+  showDialog(`<h3>Incasso ${mlabel(m)} · ${esc(c.inquilino)}</h3><p>Dovuto <b>${eur(att)}</b> (canone ${eur(c.canone)} + spese ${eur(c.rimborso)})<br>Incassato ${eur(paid)} · <b>${res>0?'da incassare '+eur(res):'saldato ✓'}</b></p>
+   ${pl.length?`<div class="card" style="margin:6px 0">${pl.map(p=>`<div class="li"><div>${fd(p.data)} · ${p.tipo} · <b>${eur(p.importo)}</b></div><button class="danger" onclick="A.incDel('${p.id}','${cid}')">Annulla</button></div>`).join('')}</div>`:''}
+   ${res>0?`<label>Data incasso<input id="inc_d" type="date" value="${today()}"></label><button class="pri" style="width:100%;margin-bottom:12px" onclick="A.incReg('${cid}',${res})">Incassato tutto (${eur(res)})</button>
+   <label>Incasso parziale (€)<input id="inc_p" type="number" step="any" inputmode="decimal" placeholder="es. 150"></label><button style="width:100%" onclick="A.incReg('${cid}',null)">Registra parziale</button><p class="mut">Con un incasso parziale il resto rimane “da incassare”.</p>`:''}`)},
+ incReg(cid,amt){const c=con(cid),m=mese;let a=amt==null?parseFloat(String($('#inc_p').value||'').replace(',','.')):amt;if(!(a>0))return toast('Inserisci un importo',true);
+  const d=$('#inc_d')?.value||today(),pg=t=>db.pagamenti.filter(p=>p.contratto===cid&&p.mese===m&&p.tipo===t).reduce((s,p)=>s+num(p.importo),0);
+  const resC=Math.max(0,num(c.canone)-pg('canone')),aC=Math.min(a,resC),aR=+(a-aC).toFixed(2);
+  if(aC>0.004)db.pagamenti.push({id:uid(),data:d,immobile:c.immobile,contratto:cid,tipo:'canone',mese:m,importo:+aC.toFixed(2),note:''});
+  if(aR>0.004)db.pagamenti.push({id:uid(),data:d,immobile:c.immobile,contratto:cid,tipo:'rimborso',mese:m,importo:aR,note:''});
+  $('#dlg').close();commit();toast('Incasso registrato: '+eur(a))},
+ incDel(pid,cid){if(!confirm('Annullare questo incasso?'))return;db.pagamenti=db.pagamenti.filter(p=>p.id!==pid);$('#dlg').close();commit();A.incSlot(cid)},
+ /* bollette: dettaglio e quote modificabili */
+ bolDett(id){const b=db.bollette.find(x=>x.id===id),i=imm(b.immobile)||{},st=modalita(i)==='stanze';
+  let body='';
+  if(st&&b.da&&b.a){const r=ripartizione(b),qp=b.quotePagate||{};
+   body=r.rows.length?`<p class="mut">${r.manual?'Quote modificate a mano.':'Proposta in base ai giorni di presenza: puoi cambiare le quote come si sono accordati gli inquilini.'}</p><div class="tw"><table id="qt"><tr><th>Inquilino</th><th class="r">Giorni</th><th class="r">Quota €</th><th>Pagata</th></tr>${r.rows.map(x=>`<tr><td>${esc(x.c.inquilino)}${x.c.stanza?'<br><span class="mut">'+esc(x.c.stanza)+'</span>':''}</td><td class="r">${x.g}</td><td class="r"><input class="qin" data-c="${x.c.id}" type="number" step="0.01" inputmode="decimal" value="${x.quota.toFixed(2)}" oninput="A.bolSum(${num(b.importo)})"></td><td><input type="checkbox" data-p="${x.c.id}"${qp[x.c.id]?' checked':''} aria-label="Quota pagata"></td></tr>`).join('')}<tr class="tot"><td colspan="2">Totale</td><td class="r" id="qsum">${eur(r.rows.reduce((t,x)=>t+x.quota,0))}</td><td></td></tr></table></div>
+   <div class="row" style="margin-top:8px"><button class="pri" onclick="A.bolSave('${id}')">Salva quote</button>${r.manual?`<button onclick="A.bolReset('${id}')">Ripristina in base ai giorni</button>`:''}<button onclick="A.rip('${id}')">Riepilogo da inviare</button></div>`:'<p class="mut">Nessun contratto attivo nel periodo della bolletta.</p>'}
+  else body=`<p class="mut">${st?'Inserisci le date del periodo per ripartirla.':'Immobile con un solo contratto: la bolletta non si divide.'}</p><label class="chk"><input type="checkbox" ${b.rimborsata?'checked':''} onchange="A.bolRimb('${id}',this.checked)"> Rimborsata dall'inquilino</label>`;
+  showDialog(`<h3>${esc(b.tipo)} · ${esc(i.nome||'')} · ${eur(b.importo)}</h3><p class="mut">${b.da?fd(b.da)+' – '+fd(b.a):''}${b.scadenza?' · scade '+fd(b.scadenza):''} · ${b.pagata?'pagata al fornitore':'da pagare al fornitore'}</p>${body}<div class="row" style="margin-top:8px">${attBtn('bollette',id)}<button onclick="A.edit('bollette','${id}')">Modifica bolletta</button></div>`)},
+ bolSum(tot){const s=[...document.querySelectorAll('#qt .qin')].reduce((t,e)=>t+(parseFloat(e.value)||0),0),e=$('#qsum');e.textContent=eur(s)+(Math.abs(s-tot)>0.009?' ≠ '+eur(tot):'');e.style.color=Math.abs(s-tot)>0.009?'var(--bad)':''},
+ bolSave(id){const b=db.bollette.find(x=>x.id===id),q={},p={};document.querySelectorAll('#qt .qin').forEach(e=>q[e.dataset.c]=+(parseFloat(e.value)||0).toFixed(2));document.querySelectorAll('#qt [data-p]').forEach(e=>p[e.dataset.p]=e.checked);
+  const s=Object.values(q).reduce((t,v)=>t+v,0);if(Math.abs(s-num(b.importo))>0.009&&!confirm(`La somma delle quote (${eur(s)}) è diversa dal totale (${eur(b.importo)}). Salvare comunque?`))return;
+  const def=ripartizione({...b,quote:null});const uguali=def.rows.every(r=>Math.abs(r.quota-(q[r.c.id]??0))<0.01);
+  if(uguali)delete b.quote;else b.quote=q;b.quotePagate=p;b.rimborsata=Object.keys(q).length>0&&Object.keys(q).every(k=>p[k]||!q[k]);$('#dlg').close();commit();toast('Quote salvate')},
+ bolReset(id){const b=db.bollette.find(x=>x.id===id);delete b.quote;commit();A.bolDett(id)},
+ bolRimb(id,v){const b=db.bollette.find(x=>x.id===id);b.rimborsata=v;commit()},
+ /* scadenze dell'immobile */
+ scadImm(iid){const i=imm(iid),l=allScad().filter(s=>s.immobile===iid),ap=l.filter(s=>!s.fatta),ft=l.filter(s=>s.fatta);
+  const r=s=>`<div class="li"><div style="min-width:0"><div class="t">${esc(s.titolo)}</div><div class="mut">${fd(s.data)}${s.src==='auto'?' · automatica':s.ricorrenza&&s.ricorrenza!=='none'?' · '+s.ricorrenza:''}</div></div>${s.fatta?'<span class="badge ok">fatta</span>':badgeData(s)}</div>`;
+  showDialog(`<h3>Scadenze · ${esc(i.nome)}</h3>${ap.length?ap.map(r).join(''):'<p class="mut">Nessuna scadenza aperta.</p>'}${ft.length?`<h3 style="margin-top:12px">Già fatte</h3>${ft.map(r).join('')}`:''}<div class="row" style="margin-top:10px"><button onclick="A.edit('scadenze',null,{immobile:'${iid}'})">+ Nuova scadenza</button><button onclick="A.go('scadenze')">Tutte le scadenze</button></div>`)},
+ cat(g){catG=g;A.go('categoria')},
+ setNome(){const v=prompt('Come vuoi essere chiamato?',db.nomeUtente||'');if(v===null)return;db.nomeUtente=v.trim();commit()},
+ stClick(){if(!gh.ok())return A.go('impostazioni');if(localStorage.getItem(LS_DIRTY)==='1')saveRemote()}
+});
+
+/* ripartizione con quote manuali */
+{const _rip=ripartizione;ripartizione=function(b){const r=_rip(b);if(b.quote){const ids=new Set(r.rows.map(x=>x.c.id));Object.keys(b.quote).forEach(k=>{if(!ids.has(k)&&con(k))r.rows.push({c:con(k),g:0,quota:0})});r.rows.forEach(x=>{if(b.quote[x.c.id]!=null)x.quota=+b.quote[x.c.id]});r.manual=true}return r}}
+quoteAperte=function(c){let t=0;db.bollette.filter(b=>b.ripartire&&!b.rimborsata&&b.da&&b.a&&b.immobile===c.immobile).forEach(b=>{if((b.quotePagate||{})[c.id])return;const r=ripartizione(b).rows.find(x=>x.c.id===c.id);if(r)t+=r.quota});return t};
+
+/* --- Card della stanza --- */
+function slotHtml(i,s){
+ const m=modalita(i),l=occSlot(i,s),c=l.find(x=>x.inizio<=today())||l[0],next=l.find(x=>x!==c);
+ const tit=`${esc(s.nome)}${m==='stanze'?' · '+(+s.letti===2?'doppia':'singola'):''}`;
+ const base=[s.canone!==''&&s.canone!=null?'canone '+eur(s.canone):'',num(s.rimborso)?'spese '+eur(s.rimborso):''].filter(Boolean).join(' + ');
+ if(!c)return`<div class="slot free"><div class="item"><div class="sh">${tit}</div><button class="lnk" onclick="A.slotEdit('${i.id}','${s.id}')">Modifica</button></div><div class="sn">Libera</div><div class="mut">${base?'Valori base: '+base:'Nessun valore base'}${s.bozza?` · <b>bozza di ${esc(s.bozza.nome||'contratto')} del ${fd(s.bozza.data)}</b>`:''}</div>
+  <div class="acts" style="margin-top:8px"><button onclick="A.slotBlank('${i.id}','${s.id}')">Modello vuoto</button><button onclick="A.slotGen('${i.id}','${s.id}')">${s.bozza?'Riprendi bozza':'Compila contratto'}</button><label class="btnf">Carica firmato<input type="file" accept=".pdf,.doc,.html,.htm,.docx,image/*" onchange="A.slotUp('${i.id}','${s.id}',this)"></label><button onclick="A.slotManual('${i.id}','${s.id}')">Inserisci a mano</button></div></div>`;
+ const r=meseData(mese).rows.find(x=>x.c.id===c.id),z=cauz(c),nd=docsC(c).length;
+ const pay=r?(r.st==='ok'?`<span class="badge ok">${mlabel(mese).split(' ')[0]}: incassato</span>`:`<span class="badge ${r.st}">${mlabel(mese).split(' ')[0]}: ${r.paid>0?'parziale ':''}${eur(r.paid)}/${eur(r.att)}</span>`):'';
+ const p=c.persone&&c.persone.length?c.persone.map(x=>x.nome):[c.inquilino];
+ return`<div class="slot"><div class="item"><div class="sh">${tit}</div><button class="lnk" onclick="A.slotEdit('${i.id}','${s.id}')">Modifica</button></div>
+  <button class="sn sbtn" onclick="A.cDett('${c.id}')">${p.map(esc).join('<br>')}</button>
+  <div class="mut">${TIPI_C[c.tipo]||''}${c.cedolare?' · cedolare':''} · ${fd(c.inizio)} → ${c.fine?fd(c.fine):'senza fine'}${c.inizio>today()?' · <b>inizia il '+fd(c.inizio)+'</b>':''}</div>
+  <div class="mut">Canone <b>${eur(c.canone)}</b>${num(c.rimborso)?' + spese '+eur(c.rimborso):''} · entro il ${esc(c.giorno||5)} · cauzione ${eur(c.cauzione)} (${z.st})</div>
+  <div style="margin:6px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${pay}${c.fine?badgeData({data:c.fine}):''}</div>
+  ${next?`<div class="mut">Prossimo: <b>${esc(next.inquilino)}</b> dal ${fd(next.inizio)}</div>`:''}
+  <div class="acts" style="margin-top:6px">${r&&r.st!=='ok'?`<button class="pri" onclick="A.incSlot('${c.id}')">Incassato</button>`:`<button onclick="A.incSlot('${c.id}')">Incassi</button>`}<button onclick="A.cDoc('${c.id}')"${nd?'':' title="Nessun contratto caricato"'}>Visualizza contratto${nd?'':' (0)'}</button><button onclick="A.cDoc('${c.id}',true)">Scarica</button><button onclick="A.cDett('${c.id}')">Dettagli</button><button class="danger" onclick="A.libera('${c.id}')">Libera stanza</button></div></div>`;
+}
+
+/* --- Scheda immobile (nuova versione) --- */
+R.scheda=function(){
+ const i=imm(schedaI);if(!i){view='immobili';return R.immobili()}
+ const o=ownerAt(i.id,today()),m=modalita(i),sl=ensureSlots(i);
+ const cs=db.contratti.filter(c=>c.immobile===i.id&&attivoC(c)&&c.inizio<=today());
+ const can=cs.reduce((t,c)=>t+num(c.canone),0),rim=cs.reduce((t,c)=>t+num(c.rimborso),0);
+ const incM=db.pagamenti.filter(p=>p.immobile===i.id&&p.mese===mese).reduce((t,p)=>t+num(p.importo),0);
+ const atM=meseData(mese).rows.filter(r=>r.c.immobile===i.id).reduce((t,r)=>t+r.att,0);
+ const[sd,sc]=SPESE_DEF[i.tipo]||['',''];const inc=i.speseIncluse||sd,car=i.speseInquilino||sc;
+ const occN=sl.filter(s=>occSlot(i,s).length).length;
+ const y=today().slice(0,4);
+ const tiles=i.tipo==='turistico'?(()=>{const P=db.prenotazioni.filter(p=>p.immobile===i.id&&p.arrivo.startsWith(y));return`<div class="tile t1"><div class="k">Soggiorni ${y}</div><div class="v">${P.length}</div><div class="s">${P.reduce((t,p)=>t+nottiP(p),0)} notti</div></div><div class="tile t2"><div class="k">Lordo ${y}</div><div class="v">${eur(P.reduce((t,p)=>t+num(p.totale),0))}</div><div class="s">prenotazioni</div></div>`})()
+  :m==='nessuno'?`<div class="tile t1"><div class="k">Incassato ${y}</div><div class="v">${eur(db.pagamenti.filter(p=>p.immobile===i.id&&(p.mese||p.data||'').startsWith(y)).reduce((s,p)=>s+num(p.importo),0))}</div><div class="s">da inizio anno</div></div>`
+  :`<div class="tile t1"><div class="k">Canone mese</div><div class="v">${eur(can)}</div><div class="s">${m==='stanze'?occN+'/'+sl.length+' stanze occupate':cs.length?'occupato':'libero'}</div></div><div class="tile t2"><div class="k">Rimborsi</div><div class="v">${eur(rim)}</div><div class="s">spese al mese</div></div>`;
+ const qa=(oc,cls,ic,l)=>`<button onclick="${oc}"><span class="ic ${cls}">${svg(ic,26)}</span>${l}</button>`;
+ const card=(t,body,extra='')=>`<div class="sec"><h2>${t}</h2>${extra}</div><div class="card">${body}</div>`;
+ const info=(a,b)=>b?`<div class="li" style="display:block"><div class="mut">${a}</div><div style="overflow-wrap:anywhere;margin-top:2px">${b}</div></div>`:'';
+ const ospiti=i.tipo==='turistico'?db.prenotazioni.filter(p=>p.immobile===i.id&&p.partenza>=today()).sort((a,b)=>a.arrivo.localeCompare(b.arrivo)).slice(0,5).map(p=>`<div class="li"><div><div class="t">${esc(p.ospite)}</div><div class="mut">${fd(p.arrivo)} → ${fd(p.partenza)} · ${nottiP(p)} notti</div></div><button onclick="A.edit('prenotazioni','${p.id}')">Apri</button></div>`).join(''):'';
+ const bl=db.bollette.filter(b=>b.immobile===i.id).sort((a,b)=>(b.a||b.scadenza||'').localeCompare(a.a||a.scadenza||''));
+ const bol=bl.slice(0,12).map(b=>{const r=m==='stanze'&&b.da&&b.a?ripartizione(b):null,np=r?r.rows.filter(x=>(b.quotePagate||{})[x.c.id]).length:0;
+  return`<button class="li bli" onclick="A.bolDett('${b.id}')"><div style="min-width:0"><div class="t">${esc(b.tipo)} · ${eur(b.importo)}</div><div class="mut">${b.da?fd(b.da)+' – '+fd(b.a):''}${b.scadenza?' · scade '+fd(b.scadenza):''}${r&&r.rows.length?` · ${r.manual?'quote a mano':'per giorni'} · ${np}/${r.rows.length} pagate`:''}</div></div><span>${b.pagata?'<span class="badge ok">pagata</span>':'<span class="badge warn">da pagare</span>'}${b.ripartire?(b.rimborsata?'<span class="badge ok">rimborsata</span>':'<span class="badge bad">da recuperare</span>'):''}</span></button>`}).join('');
+ const sca=allScad().filter(s=>s.immobile===i.id&&!s.fatta).slice(0,4);
+ const sto=db.contratti.filter(c=>c.immobile===i.id&&!attivoC(c)).sort((a,b)=>(fineC(b)).localeCompare(fineC(a)));
+ const pag=db.pagamenti.filter(p=>p.immobile===i.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')).slice(0,5);
+ const doc=db.documenti.filter(d=>d.immobile===i.id).slice(-5).reverse();
+ const backL=schedaBack==='categoria'&&catG?GRUPPI[catG][0]:schedaBack==='immobili'?'Immobili':'Home';
+ return`<button class="back" onclick="A.schedaBack()">‹ ${backL}</button>
+ <article class="imm ${GRUPPI[gruppoDi(i)][1]}" style="margin-top:8px"><div class="tp">${GRUPPI[gruppoDi(i)][0]} · ${esc(TIPI[i.tipo]||'')}</div><div class="nm" style="font-size:24px">${esc(i.nome)}</div><div class="sb">${esc(i.indirizzo||'indirizzo non inserito')}</div><div class="sb">Proprietario: ${esc(o.nome||'non indicato')}</div>
+ <div class="acts"><button onclick="A.scadImm('${i.id}')">Scadenze</button><button onclick="A.edit('immobili','${i.id}')">Modifica</button><button onclick="A.owners('${i.id}')">Proprietari</button>${i.tipo==='turistico'?`<button onclick="A.cal('${i.id}')">Calendario</button>`:''}${i.tipo==='agenzia'?`<button onclick="A.go('rendiconti')">Rendiconti</button>`:''}</div></article>
+ <div class="tiles">${tiles}<div class="tile t3"><div class="k">${mlabel(mese).split(' ')[0]}</div><div class="v">${eur(incM)}</div><div class="s">${atM?'su '+eur(atM)+' attesi':'incassato'}</div></div></div>
+ <div class="qa">${qa(`A.edit('pagamenti',null,{immobile:'${i.id}',data:today(),mese:mese})`,'i1','plus','Incasso')}${i.tipo!=='incasso'?qa(`A.edit('bollette',null,{immobile:'${i.id}',ripartire:${m!=='nessuno'}})`,'i2','bolt','Bolletta'):''}${qa(`A.scadImm('${i.id}')`,'i4','cal','Scadenze')}${qa(`A.edit('documenti',null,{immobile:'${i.id}'})`,'i3','doc','Documento')}</div>
+ ${m!=='nessuno'?`<div class="sec"><h2>${m==='stanze'?`Stanze (${occN}/${sl.length} occupate)`:'Contratto'}</h2>${m==='stanze'?`<button class="lnk" onclick="A.slotAdd('${i.id}')">+ Stanza</button>`:''}</div><div class="slots">${sl.map(s=>slotHtml(i,s)).join('')}</div>`:''}
+ ${i.tipo==='turistico'?card('Prossimi ospiti',ospiti||'<p class="mut" style="margin:0">Nessuna prenotazione in arrivo.</p>',`<button class="lnk" onclick="A.cal('${i.id}')">Calendario</button>`):''}
+ ${i.tipo!=='incasso'?card(`Bollette (${bl.length})`,bol||'<p class="mut" style="margin:0">Nessuna bolletta.</p>',`<button class="lnk" onclick="A.edit('bollette',null,{immobile:'${i.id}',ripartire:${m!=='nessuno'}})">+ Nuova</button>`):''}
+ ${card('Prossime scadenze',sca.length?sca.map(s=>`<div class="li"><div><div class="t">${esc(s.titolo)}</div><div class="mut">${fd(s.data)}</div></div>${badgeData(s)}</div>`).join(''):'<p class="mut" style="margin:0">Nessuna scadenza aperta.</p>',`<button class="lnk" onclick="A.scadImm('${i.id}')">Tutte</button>`)}
+ ${card('Spese e utenze',`${info('Comprese nel canone',esc(inc))}${info('A carico degli inquilini',esc(car))}`)}
+ ${card('Caratteristiche',`${info('Categoria',GRUPPI[gruppoDi(i)][0])}${info('Gestione contratti',MOD_C[m])}${info('Occupante',esc(i.occupante||''))}${info('Tipo',esc(TIPI[i.tipo]||''))}${info('Regime fiscale',i.regime==='cedolare'?'Cedolare secca':i.regime==='ordinaria'?'Tassazione ordinaria':'da contratto')}${info('Proprietario',esc(o.nome||'—'))}${info('IBAN',esc(o.iban||''))}${info('Note',esc(i.note||''))}`)}
+ ${sto.length?card(`Storico contratti (${sto.length})`,sto.map(c=>`<div class="li"><div style="min-width:0"><div class="t">${esc(c.inquilino)}${c.chiuso?'':'<span class="badge warn">scaduto</span>'}</div><div class="mut">${c.stanza?esc(c.stanza)+' · ':''}${fd(c.inizio)} → ${fd(fineC(c))}${c.fineEffettiva?' (chiuso in anticipo)':''} · ${docsFor('contratti',c.id).length} documenti</div></div><div class="acts"><button onclick="A.cDett('${c.id}')">Dettagli</button><button onclick="A.cDoc('${c.id}',true)">Scarica contratto</button>${c.chiuso?`<button onclick="A.riapri('${c.id}')">Riapri</button>`:`<button onclick="A.libera('${c.id}')">Archivia</button>`}</div></div>`).join('')):''}
+ ${card('Ultimi incassi',pag.length?pag.map(p=>`<div class="li"><div><div class="t">${eur(p.importo)} <span class="badge">${p.tipo}</span></div><div class="mut">${fd(p.data)}${p.contratto?' · '+esc(con(p.contratto)?.inquilino||''):''}</div></div>${attBtn('pagamenti',p.id)}</div>`).join(''):'<p class="mut" style="margin:0">Nessun incasso registrato.</p>')}
+ ${card(`Documenti (${db.documenti.filter(d=>d.immobile===i.id).length})`,doc.length?doc.map(d=>`<div class="li"><div><div class="t">${esc(d.nome)}</div><div class="mut">${esc(d.categoria)} · ${esc(d.filename||'')}</div></div><div class="acts"><button onclick="A.open('${d.id}')">Visualizza</button><button onclick="A.dlDoc('${d.id}')">Scarica</button></div></div>`).join(''):'<p class="mut" style="margin:0">Nessun documento.</p>',`<button class="lnk" onclick="A.edit('documenti',null,{immobile:'${i.id}'})">+ Carica</button>`)}`;
+};
+
+/* --- Home: 4 categorie --- */
+function catTiles(){const M=meseData(mese);return`<div class="cats">${Object.entries(GRUPPI).map(([g,[n,cl]])=>{const l=db.immobili.filter(i=>gruppoDi(i)===g),ids=new Set(l.map(i=>i.id));
+ const inc=db.pagamenti.filter(p=>ids.has(p.immobile)&&p.mese===mese).reduce((t,p)=>t+num(p.importo),0),rit=M.rows.filter(r=>ids.has(r.c.immobile)&&r.st==='bad').length;
+ return`<button class="ctile ${cl}" onclick="A.cat('${g}')"><span class="cn">${n}</span><span class="cc">${l.length} ${l.length===1?'immobile':'immobili'}</span><span class="cv">${eur(inc)}</span><span class="cs">${rit?'⚠ '+rit+' in ritardo':'incassato in '+mlabel(mese).split(' ')[0].toLowerCase()}</span></button>`}).join('')}</div>`}
+R.categoria=function(){if(!GRUPPI[catG])catG='esterni';const[n,cl]=GRUPPI[catG],M=meseData(mese),l=db.immobili.filter(i=>gruppoDi(i)===catG);
+ return`<button class="back" onclick="A.go('dashboard')">‹ Home</button><div class="bar"><h2><span class="gdot ${cl}"></span>${n}</h2></div>`+(l.map(i=>{const m=modalita(i),sl=ensureSlots(i),occ=sl.filter(s=>occSlot(i,s).length).length,[s,k]=statoImm(M,i);
+  const sub=m==='stanze'?`${occ}/${sl.length} stanze occupate`:m==='singolo'?(occ?'Occupato: '+esc(db.contratti.find(c=>c.immobile===i.id&&attivoC(c))?.inquilino||i.occupante||''):'Libero'+(i.occupante?' · '+esc(i.occupante):'')):esc(TIPI[i.tipo]||'');
+  return`<button class="imm ${cl} ibtn" onclick="A.scheda('${i.id}','categoria')"><div class="tp">${esc(TIPI[i.tipo]||'')}</div><div class="nm">${esc(i.nome)}</div><div class="sb">${sub}</div><div class="item" style="margin-top:8px"><span class="sb">${s==='—'?'':s}</span><b>${eur(incImm(i))}</b></div></button>`}).join('')||'<p class="mut">Nessun immobile in questa categoria. Assegnala da Immobili → Modifica → Categoria.</p>')};
+A.schedaBack=()=>{if(schedaBack==='categoria'&&GRUPPI[catG])return A.go('categoria');A.go(schedaBack==='scheda'||!R[schedaBack]?'immobili':schedaBack)};
+{const _sc=A.scheda;A.scheda=(id,from)=>{if(from==='categoria'){const i=imm(id);if(i)catG=gruppoDi(i)}_sc(id,from)}}
+
+/* --- Campi aggiuntivi dell'immobile --- */
+ENT.immobili.fields.splice(3,0,['modalita','Gestione contratti (slot)','select',MOD_C],['posti','Numero di stanze (solo “a stanze”)','number']);
+
+/* ===== Modifica del testo del contratto e Word da stampare ===== */
+const lockF=h=>String(h).replace(/<span data-f=/g,'<span contenteditable="false" title="Si modifica dal modulo" data-f=');
+function pulisci(h){const d=new DOMParser().parseFromString(`<body>${h}</body>`,'text/html');d.querySelectorAll('[contenteditable],[title]').forEach(e=>{e.removeAttribute('contenteditable');e.removeAttribute('title')});return d.body.innerHTML}
+function testoNorm(h){return normTesto(new DOMParser().parseFromString(`<body>${h}</body>`,'text/html').body)}
+/* aggiorna i campi (nomi, date, importi) nel testo modificato a mano, senza toccare il resto */
+function aggiornaCampi(){
+ const p=$('#preview');if(!p)return;const fresh=new DOMParser().parseFromString(`<body>${lockF(testoContratto(G))}</body>`,'text/html');
+ const mapF={};fresh.querySelectorAll('[data-f]').forEach(e=>(mapF[e.dataset.f]=mapF[e.dataset.f]||[]).push(e));
+ const usati={};let mancano=0;
+ p.querySelectorAll('[data-f]').forEach(e=>{const k=e.dataset.f,n=usati[k]=(usati[k]||0)+1,f=(mapF[k]||[])[n-1];if(f)e.outerHTML=f.outerHTML});
+ Object.entries(mapF).forEach(([k,l])=>{if((usati[k]||0)<l.length)mancano++});
+ G.built=p.innerHTML;G.mb={modello:G.modello,cedolare:!!G.cedolare,extra:+G.extra||0};
+ if(mancano)toast('Hai cambiato intestatari o modello: premi “Genera / aggiorna testo” per rigenerare il contratto',true);
+}
+buildG=function(){G.edited=false;G.built=lockF(testoContratto(G));G.mb={modello:G.modello,cedolare:!!G.cedolare,extra:+G.extra||0};return G.built};
+syncPrev=function(){const p=$('#preview');if(!p.querySelector('[data-f]')){buildG();p.innerHTML=G.built}else if(!G.edited){buildG();p.innerHTML=G.built}else aggiornaCampi()};
+A.genBuild=function(){A.genRead();if(G.edited&&!confirm('Rigenerare il testo dal modello?\nLe modifiche fatte a mano al testo andranno perse.'))return;buildG();$('#preview').innerHTML=G.built;G.edited=false;render()};
+A.genEdit=()=>{G.edited=true;G.built=$('#preview').innerHTML;const b=$('#edst');if(b)b.textContent='Testo modificato a mano'};
+A.genCmd=(c)=>{const p=$('#preview');if(!p.querySelector('[data-f]'))return toast('Prima genera il testo',true);p.focus();document.execCommand(c,false,null);A.genEdit()};
+A.genReset=()=>{if(!confirm('Tornare al testo originale del modello? Le modifiche a mano andranno perse.'))return;A.genRead();buildG();render();toast('Testo del modello ripristinato')};
+salvaBozza=function(){if(!G.slot||!G.immobile)return;const s=slotOf(G.immobile,G.slot);if(!s)return;const b={};
+ Object.keys(newG()).concat(['nome1','cf1','nascita1','residenza1','doc1','nome2','cf2','nascita2','residenza2','doc2','nome3','cf3','nascita3','residenza3','doc3']).forEach(k=>{if(!['built','edited','mb'].includes(k)&&G[k]!==undefined)b[k]=G[k]});
+ if(G.edited){b.testo=G.built;b.testoNorm=testoNorm(G.built)}b.data=today();s.bozza=b;commitQuiet()};
+A.genWord=function(){A.genRead();syncPrev();dl(new Blob(['\ufeff',docHtml(G,$('#preview').innerHTML)],{type:'application/msword'}),fileNomeG(G)+'.doc');salvaBozza();toast(G.slot?'Word scaricato: aprilo e stampalo. La bozza resta collegata alla stanza.':'Word scaricato: aprilo e stampalo.')};
+A.genPrint=function(){A.genRead();syncPrev();const w=window.open('','_blank');if(!w)return toast('Consenti i popup per stampare',true);w.document.write(`<html><head><meta charset="utf-8"><title>Contratto</title><style>${WORD_CSS}body{max-width:17cm;margin:1cm auto}</style></head><body>${pulisci($('#preview').innerHTML)}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300);salvaBozza()};
+{const _g=A.slotGen;A.slotGen=(iid,sid)=>{const s=slotOf(iid,sid);_g(iid,sid);if(s&&s.bozza&&s.bozza.testo){G.built=s.bozza.testo;G.edited=true;render()}}}
+{const _r=R.genera;R.genera=function(){let h=_r();
+ const bar=`<div class="edbar" role="toolbar" aria-label="Formattazione testo"><button type="button" onmousedown="event.preventDefault()" onclick="A.genCmd('bold')" aria-label="Grassetto"><b>G</b></button><button type="button" onmousedown="event.preventDefault()" onclick="A.genCmd('italic')" aria-label="Corsivo"><i>C</i></button><button type="button" onmousedown="event.preventDefault()" onclick="A.genCmd('underline')" aria-label="Sottolineato"><u>S</u></button><button type="button" onmousedown="event.preventDefault()" onclick="A.genCmd('undo')">↶ Annulla</button><button type="button" onclick="A.genReset()">Testo originale</button><span id="edst" class="mut">${G.edited?'Testo modificato a mano':'Testo del modello'}</span></div>`;
+ h=h.replace(/<p class="mut">⚠️ Bozza generica:[\s\S]*?<\/p>/,`<p class="mut">⚠️ Bozza generica: fai verificare il testo da un professionista prima della firma e della registrazione.</p><p class="note" style="margin:0 0 8px">Puoi scrivere direttamente nel testo qui sotto (aggiungere, togliere o cambiare clausole). I campi evidenziati in azzurro – nomi, date, importi – si cambiano dal modulo e si aggiornano da soli. Poi premi <b>Scarica Word (da stampare)</b>: il file si apre in Word già impaginato in A4.</p>${bar}`);
+ h=h.replace('oninput="G.edited=true"','oninput="A.genEdit()"').replace('onclick="A.genWord()">Scarica Word<','onclick="A.genWord()">Scarica Word (da stampare)<');
+ return h}}
+
 /* ===== Render e avvio ===== */
 function render(){
  applyLayout();
- const tab=view==='scheda'?'immobili':SUB.includes(view)?'altro':view;
+ const tab=view==='categoria'?'dashboard':view==='scheda'?(schedaBack==='immobili'?'immobili':'dashboard'):SUB.includes(view)?'altro':view;
  $('#nav').innerHTML=TABS.map(([k,l,i])=>`<button class="${k===tab?'on':''}" onclick="A.go('${k}')"><span>${svg(i,22,i==='more'?3:2)}</span>${l}</button>`).join('');
- const h=new Date().getHours();$('#hi').textContent=h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
+ $('#hi').textContent=(db.nomeUtente||'Inserisci nome')+' ✎';
  const urgent=meseData(today().slice(0,7)).ritardo.length>0||allScad().some(s=>!s.fatta&&diffDays(today(),s.data)<=7);
  $('#bell').classList.toggle('on',urgent);
  $('#main').innerHTML=(SUB.includes(view)?`<button class="back" onclick="A.go('altro')">‹ Altro</button>`:'')+R[view]();
@@ -1133,7 +1498,7 @@ render();refreshStatus();
 (async()=>{
  if(!gh.ok())return;
  try{
-  if(localStorage.getItem(LS_DIRTY)==='1'){const m=await gh.get(dataPath());sha=m?m.sha:null;refreshStatus();toast('Hai modifiche locali non salvate: premi "Salva su GitHub"')}
+  if(localStorage.getItem(LS_DIRTY)==='1'){const m=await gh.get(dataPath());sha=m?m.sha:null;refreshStatus();toast('Modifiche locali non ancora su GitHub: tocca la scritta di stato in alto per salvarle')}
   else await loadRemote();
   await autoBackup();
   pushAvvisi();
