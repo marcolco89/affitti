@@ -310,6 +310,18 @@ label.btnf:focus-within{outline:3px solid var(--pri);outline-offset:2px}
 .L-notte .who{color:#E6EDF7}.L-notte .who .hi{color:#C6F432}
 .L-minimal .ctile{border:1px solid #E5E7EB}
 .L-facile label.btnf{min-height:52px;font-size:16px;border:2px solid #003A8C;color:#003A8C}
+/* ===== Interruttori utenze, liste ===== */
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:8px 0;border-top:1px solid #E6EEFC;color:var(--ink);font-size:15px;font-weight:600;min-height:52px;cursor:pointer}
+.sw:first-child{border-top:0}
+.swr{display:flex;align-items:center;gap:8px}.swr small{font-size:12px;color:var(--mut);font-weight:600;min-width:52px;text-align:right}
+.sw input{position:absolute;opacity:0;width:52px;height:30px;margin:0;cursor:pointer}
+.swr{position:relative}.swr i{width:52px;height:30px;border-radius:99px;background:#C5CEDE;position:relative;transition:background .15s;flex:0 0 52px}
+.swr i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.sw input:checked+i{background:#2F55D4}.sw input:checked+i::after{left:25px}
+.sw input:focus-visible+i{outline:3px solid var(--pri);outline-offset:2px}
+.sw input{right:0}
+.L-notte .sw{color:#E6EDF7;border-color:#22304F}.L-notte .sw input:checked+i{background:#C6F432}
+.L-facile .sw{font-size:18px}
 </style>
 </head>
 <body>
@@ -1482,6 +1494,224 @@ A.genPrint=function(){A.genRead();syncPrev();const w=window.open('','_blank');if
  h=h.replace(/<p class="mut">⚠️ Bozza generica:[\s\S]*?<\/p>/,`<p class="mut">⚠️ Bozza generica: fai verificare il testo da un professionista prima della firma e della registrazione.</p><p class="note" style="margin:0 0 8px">Puoi scrivere direttamente nel testo qui sotto (aggiungere, togliere o cambiare clausole). I campi evidenziati in azzurro – nomi, date, importi – si cambiano dal modulo e si aggiornano da soli. Poi premi <b>Scarica Word (da stampare)</b>: il file si apre in Word già impaginato in A4.</p>${bar}`);
  h=h.replace('oninput="G.edited=true"','oninput="A.genEdit()"').replace('onclick="A.genWord()">Scarica Word<','onclick="A.genWord()">Scarica Word (da stampare)<');
  return h}}
+
+/* ===== Utenze per immobile, bollette (addebito, fornitore, pagamento, lettura PDF), liste rapide ===== */
+const UT=[['tari','TARI'],['condominio','Condominio'],['acqua','Acqua'],['luce','Luce'],['internet','Internet']];
+const TIPI_B={tari:'TARI',condominio:'Condominio',acqua:'Acqua',luce:'Luce',internet:'Internet',altro:'Altro'};
+const tipoB=t=>TIPI_B[t]||({gas:'Gas'}[t])||t||'';
+const PAG_B={'':'—',addebito:'Addebito su conto (domiciliata)',mano:'Pagata a mano (bollettino, bonifico, app)'};
+function utDefault(i){const o={ut_tari:false,ut_condominio:false,ut_acqua:false,ut_luce:false,ut_internet:false,utIntestate:false};
+ if(i.tipo==='studenti')o.ut_luce=true;
+ else if(i.tipo==='lungo'){o.ut_tari=o.ut_acqua=o.ut_luce=o.ut_internet=true}
+ else if(i.tipo==='famiglia')o.utIntestate=true;
+ return o}
+function migraUt(x){(x.immobili||[]).forEach(i=>{if(UT.every(([k])=>i['ut_'+k]===undefined)&&i.utIntestate===undefined)Object.assign(i,utDefault(i))});return x}
+{const _n=normalize;normalize=x=>migraUt(_n(x))}
+migraUt(db);
+const utInq=(i,t)=>!!(i&&!i.utIntestate&&i['ut_'+t]);
+const addebitoDi=b=>b.addebito||(b.ripartire?'inquilino':'me');
+
+/* --- Quote della bolletta per contratto --- */
+function quoteBolletta(b){
+ if(addebitoDi(b)!=='inquilino')return[];
+ const i=imm(b.immobile);if(!i)return[];const qp=b.quotePagate||{};
+ let rows=[];
+ if(modalita(i)==='stanze'&&b.da&&b.a)rows=ripartizione(b).rows.map(r=>({c:r.c,g:r.g,quota:r.quota}));
+ else{const d=b.a||b.scadenza||today();const cs=db.contratti.filter(c=>c.immobile===b.immobile&&c.inizio&&c.inizio<=d&&(!fineC(c)||fineC(c)>=(b.da||d)));
+  const c=cs.find(c=>!c.chiuso)||cs[cs.length-1];if(c)rows=[{c,g:0,quota:num(b.importo)}]}
+ rows.forEach(r=>r.pagata=!!(qp[r.c.id]||(b.rimborsata&&qp[r.c.id]===undefined)));
+ return rows;
+}
+const daRecB=b=>quoteBolletta(b).filter(r=>!r.pagata).reduce((t,r)=>t+r.quota,0);
+quoteAperte=function(c){let t=0;db.bollette.filter(b=>b.immobile===c.immobile).forEach(b=>{const r=quoteBolletta(b).find(x=>x.c.id===c.id);if(r&&!r.pagata)t+=r.quota});return t};
+{const _md=meseData;meseData=function(m){const r=_md(m);r.daRec=db.bollette.reduce((t,b)=>t+daRecB(b),0);return r}}
+/* registra/aggiorna/annulla l'incasso legato a ogni quota pagata */
+function syncPagB(b){const rows=quoteBolletta(b),ids=new Set(rows.map(r=>r.c.id));
+ rows.forEach(r=>{const ex=db.pagamenti.find(p=>p.bolletta===b.id&&p.contratto===r.c.id);
+  if(r.pagata){const imp=+r.quota.toFixed(2);if(!ex)db.pagamenti.push({id:uid(),data:today(),immobile:b.immobile,contratto:r.c.id,tipo:'bolletta',mese:today().slice(0,7),importo:imp,bolletta:b.id,note:`Rimborso ${tipoB(b.tipo)}${b.da?' '+fd(b.da)+'–'+fd(b.a):''}`});else ex.importo=imp}
+  else if(ex)db.pagamenti=db.pagamenti.filter(p=>p!==ex)});
+ db.pagamenti=db.pagamenti.filter(p=>p.bolletta!==b.id||ids.has(p.contratto));
+ b.rimborsata=rows.length>0&&rows.every(r=>r.pagata);
+}
+
+/* --- Campi bolletta --- */
+ENT.bollette.fields=[['immobile','Immobile','select',optImm],['tipo','Tipo','select',TIPI_B],['fornitore','Fornitore','text'],['addebito','Addebitata a','select',{inquilino:'Inquilino/i (da recuperare)',me:'Me (a mio carico)'}],['da','Periodo dal','date'],['a','Periodo al','date'],['importo','Importo (€)','number'],['consumo','Consumo','number'],['unita','Unità consumo','select',{'':'—',kWh:'kWh',mc:'m³',Smc:'Smc'}],['scadenza','Scadenza pagamento','date'],['pagata','Pagata al fornitore','checkbox'],['pagamento','Come la pago','select',PAG_B],['conto','Conto di addebito (banca / IBAN)','text'],['note','Note','textarea']];
+ENT.bollette.defaults={tipo:'luce',addebito:'me'};
+ENT.bollette.validate=(o,it)=>{if(!o.immobile)throw new Error('Scegli l\'immobile');if(!(+o.importo))throw new Error('Inserisci l\'importo');
+ o.ripartire=o.addebito==='inquilino';const i=imm(o.immobile);
+ if(o.ripartire&&modalita(i)==='stanze'&&(!o.da||!o.a))throw new Error('Per dividerla tra gli inquilini servono le date del periodo');
+ if(o.da&&o.a&&o.a<o.da)throw new Error('Il periodo non è valido');
+ if(it&&it.quote&&(it.importo!=o.importo||it.da!==o.da||it.a!==o.a))delete it.quote};
+{const _e=A.edit;A.edit=function(ent,id,preset){const pf=preset&&preset._file;if(pf){preset={...preset};delete preset._file}
+ _e(ent,id,preset);if(ent!=='bollette')return;const f=$('#frm');if(!f)return;
+ const sI=f.querySelector('[name=immobile]'),sT=f.querySelector('[name=tipo]'),sA=f.querySelector('[name=addebito]'),sP=f.querySelector('[name=pagamento]'),cC=f.querySelector('[name=conto]')?.closest('label');
+ const def=()=>{if(id)return;const i=imm(sI.value);sA.value=utInq(i,sT.value)?'inquilino':'me'};
+ const vis=()=>{if(cC)cC.style.display=sP.value==='mano'?'none':''};
+ sI.addEventListener('change',def);sT.addEventListener('change',def);sP.addEventListener('change',vis);if(!(preset&&preset.addebito))def();vis();
+ if(pf){const n=document.createElement('p');n.className='note';n.innerHTML=`File allegato: <b>${esc(pf.name)}</b>${preset._letto?'<br>'+preset._letto:''}`;f.querySelector('h3').after(n);
+  const sub=f.onsubmit;f.onsubmit=async e=>{const k=db.bollette.length;await sub(e);if(db.bollette.length>k){const b=db.bollette[db.bollette.length-1];try{const up=await uploadFile(pf);db.documenti.push({id:uid(),nome:`Bolletta ${tipoB(b.tipo)} ${b.fornitore||''}`.trim(),categoria:'bolletta',immobile:b.immobile,contratto:'',rif:'bollette:'+b.id,note:'',...up});commit()}catch(err){toast('Bolletta salvata, ma il file non è stato caricato: '+err.message,true)}}}}
+}}
+
+/* --- Lettura del PDF della bolletta (solo PDF con testo; foto e scansioni vanno inserite a mano) --- */
+async function pdfTesto(buf){
+ const u8=new Uint8Array(buf),S=new TextDecoder('latin1').decode(u8),objs={},streams=[];
+ const inflate=async b=>{for(const fmt of['deflate','deflate-raw']){const ds=new DecompressionStream(fmt),w=ds.writable.getWriter();w.write(b).catch(()=>{});w.close().catch(()=>{});
+  const rd=ds.readable.getReader(),parts=[];let n=0;try{for(;;){const{value,done}=await rd.read();if(done)break;parts.push(value);n+=value.length}}catch(e){}
+  if(n){const o=new Uint8Array(n);let p=0;parts.forEach(x=>{o.set(x,p);p+=x.length});return o}}return null};
+ const re=/(\d+)\s+\d+\s+obj\b((?:(?!endobj)[\s\S]){0,4000}?)\bstream(\r\n|\n|\r)/g;let m;
+ while((m=re.exec(S))){const st=m.index+m[0].length,en=S.indexOf('endstream',st);if(en<0)break;const L=(m[2].match(/\/Length\s+(\d+)(?!\s+\d+\s+R)/)||[])[1];let e2=en;while(e2>st&&(S[e2-1]==='\n'||S[e2-1]==='\r'))e2--;if(L&&+L<=en-st)e2=st+ +L;let raw=u8.subarray(st,e2),dict=m[2];
+  if(/ASCII85Decode/.test(dict)){const a=new TextDecoder('latin1').decode(raw).replace(/\s/g,'').replace(/^<~/,'').replace(/~>.*$/,''),o=[];let g=[];for(const ch of a){if(ch==='z'&&!g.length){o.push(0,0,0,0);continue}g.push(ch.charCodeAt(0)-33);if(g.length===5){let v=g.reduce((x,y)=>x*85+y,0);o.push(v>>>24&255,v>>>16&255,v>>>8&255,v&255);g=[]}}
+   if(g.length){const n=g.length;while(g.length<5)g.push(84);let v=g.reduce((x,y)=>x*85+y,0);[v>>>24&255,v>>>16&255,v>>>8&255,v&255].slice(0,n-1).forEach(x=>o.push(x))}raw=new Uint8Array(o)}
+  if(/FlateDecode/.test(dict)){const d=await inflate(raw);if(!d){re.lastIndex=en;continue}raw=d}else if(/\/Filter/.test(dict)&&!/ASCII85Decode/.test(dict)){re.lastIndex=en;continue}
+  const txt=new TextDecoder('latin1').decode(raw);streams.push({n:+m[1],dict,txt});objs[+m[1]]=dict+'\n'+txt;re.lastIndex=en}
+ const ro=/(\d+)\s+\d+\s+obj\b([\s\S]*?)endobj/g;while((m=ro.exec(S)))if(!objs[+m[1]])objs[+m[1]]=m[2];
+ streams.filter(s=>/\/ObjStm/.test(s.dict)).forEach(s=>{const N=+(s.dict.match(/\/N\s+(\d+)/)||[])[1],F=+(s.dict.match(/\/First\s+(\d+)/)||[])[1];if(!N)return;const h=s.txt.slice(0,F).trim().split(/\s+/).map(Number);
+  for(let k=0;k<N;k++){const a=F+h[2*k+1],b=k+1<N?F+h[2*k+3]:s.txt.length;if(!objs[h[2*k]])objs[h[2*k]]=s.txt.slice(a,b)}});
+ const hex2s=h=>{let s='';for(let k=0;k+3<h.length+1;k+=4){const c=parseInt(h.substr(k,4),16);if(!isNaN(c))s+=String.fromCharCode(c)}return s};
+ const cmaps={};const cmapDi=n=>{if(cmaps[n])return cmaps[n];const t=objs[n]||'',map={};let len=1;
+  (t.match(/begincodespacerange([\s\S]*?)endcodespacerange/)||[,''])[1].replace(/<([0-9a-fA-F]+)>/,(_,a)=>{len=a.length/2});
+  t.replace(/beginbfchar([\s\S]*?)endbfchar/g,(_,b)=>b.replace(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g,(_,a,d)=>{map[parseInt(a,16)]=hex2s(d);len=a.length/2}));
+  t.replace(/beginbfrange([\s\S]*?)endbfrange/g,(_,b)=>b.replace(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(<[0-9a-fA-F]+>|\[[^\]]*\])/g,(_,a,z,d)=>{const lo=parseInt(a,16),hi=parseInt(z,16);len=a.length/2;
+   if(d[0]==='['){const l=d.match(/<([0-9a-fA-F]+)>/g)||[];for(let c=lo;c<=hi&&c-lo<l.length;c++)map[c]=hex2s(l[c-lo].slice(1,-1))}
+   else{const base=d.slice(1,-1),last=parseInt(base.slice(-4),16);for(let c=lo;c<=hi&&c-lo<5000;c++)map[c]=hex2s(base.slice(0,-4))+String.fromCharCode(last+c-lo)}}));
+  return cmaps[n]={map,len}};
+ const fontNames={};const addF=t=>t.replace(/\/([^\s\/<>\[\]()]+)\s+(\d+)\s+\d+\s+R/g,(_,nm,o)=>{fontNames[nm]=+o});
+ Object.values(objs).forEach(t=>{let f;const r1=/\/Font\s*<<([\s\S]*?)>>/g;while((f=r1.exec(t)))addF(f[1]);const r2=/\/Font\s+(\d+)\s+\d+\s+R/g;while((f=r2.exec(t)))addF(objs[+f[1]]||'')});
+ const fontCmap=nm=>{const fo=objs[fontNames[nm]]||'';const tu=fo.match(/\/ToUnicode\s+(\d+)\s+\d+\s+R/);return tu?cmapDi(+tu[1]):null};
+ const WIN={128:'€',130:'‚',132:'„',133:'…',145:'‘',146:'’',147:'“',148:'”',150:'–',151:'—'};
+ const dec=(bytes,cm)=>{if(cm&&Object.keys(cm.map).length){let s='';for(let k=0;k<bytes.length;k+=cm.len){let c=0;for(let j=0;j<cm.len;j++)c=(c<<8)|(bytes[k+j]||0);s+=cm.map[c]??''}return s}
+  return bytes.map(b=>WIN[b]||String.fromCharCode(b)).join('')};
+ let out='';
+ for(const s of streams){const t=s.txt;if(!/\bBT\b/.test(t)||!/T[jJ*'"]/.test(t))continue;let cm=null,k=0,ops=[],line='';
+  const lit=()=>{let d=1,b=[];k++;while(k<t.length&&d>0){let ch=t[k];if(ch==='\\'){k++;ch=t[k];const E={n:10,r:13,t:9,b:8,f:12};if(E[ch]!==undefined)b.push(E[ch]);else if(/[0-7]/.test(ch)){let o=ch;while(o.length<3&&/[0-7]/.test(t[k+1]))o+=t[++k];b.push(parseInt(o,8))}else if(ch==='\r'||ch==='\n'){}else b.push(ch.charCodeAt(0))}else{if(ch==='(')d++;else if(ch===')'){d--;if(!d)break}b.push(ch.charCodeAt(0))}k++}k++;return b};
+  const hx=()=>{const e=t.indexOf('>',k);const h=t.slice(k+1,e).replace(/\s/g,'');k=e+1;const b=[];for(let j=0;j<h.length;j+=2)b.push(parseInt((h.substr(j,2)+'0').slice(0,2),16));return b};
+  while(k<t.length){const ch=t[k];
+   if(ch==='('){ops.push({s:lit()});continue}
+   if(ch==='<'&&t[k+1]!=='<'){ops.push({s:hx()});continue}
+   if(ch==='['){ops.push({a:true});k++;continue}
+   if(ch===']'){const arr=[];while(ops.length&&!ops[ops.length-1].a)arr.unshift(ops.pop());ops.pop();ops.push({arr});k++;continue}
+   if(/\s/.test(ch)){k++;continue}
+   const w=t.slice(k).match(/^(\/[^\s\/\[\]()<>]+|[-+]?\d*\.?\d+|<<|>>|[A-Za-z'"*]+[0-9]?|.)/)[0];k+=w.length;
+   if(w[0]==='/'||/^[-+]?\d*\.?\d+$/.test(w)){ops.push({v:w});continue}
+   if(w==='Tf'){const nm=(ops[ops.length-2]||{}).v;cm=nm?fontCmap(nm.slice(1)):null}
+   else if(w==='Tj'||w==="'"||w==='"'){const o=ops[ops.length-1];if(w!=='Tj')line+='\n';if(o&&o.s)line+=dec(o.s,cm)}
+   else if(w==='TJ'){const o=ops[ops.length-1];if(o&&o.arr)o.arr.forEach(x=>{if(x.s)line+=dec(x.s,cm);else if(x.v&&+x.v<-180)line+=' '})}
+   else if(w==='Td'||w==='TD'){const ty=+(ops[ops.length-1]||{}).v||0,tx=+(ops[ops.length-2]||{}).v||0;line+=Math.abs(ty)>0.5?'\n':(tx>0.5?' ':'')}
+   else if(w==='T*'||w==='Tm'||w==='ET')line+='\n';
+   ops=[]}
+  out+=line+'\n'}
+ return out.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+const FORN=[['Servizio Elettrico Nazionale','luce'],['Enel Energia','luce'],['Enel','luce'],['A2A','luce'],['Edison','luce'],['Eni Plenitude','luce'],['Plenitude','luce'],['Sorgenia','luce'],['Hera','luce'],['Iren','luce'],['Acea','luce'],['Octopus','luce'],['Illumia','luce'],['E.ON','luce'],['Engie','luce'],['Abbanoa','acqua'],['TIM','internet'],['Telecom Italia','internet'],['Vodafone','internet'],['WindTre','internet'],['Wind Tre','internet'],['Fastweb','internet'],['Iliad','internet'],['Sky Wifi','internet'],['Tiscali','internet'],['Open Fiber','internet'],['Comune di Cagliari','tari']];
+function estraiBolletta(T){
+ const t=T.replace(/\u00a0/g,' '),o={};const N='(\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d+,\\d{2}|\\d+\\.\\d{2})',DT='(\\d{1,2}[\\/.\\-]\\d{1,2}[\\/.\\-]\\d{2,4})';
+ const eurN=s=>+String(s).replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');
+ const dIt=s=>{const p=s.split(/[\/.\-]/).map(Number);if(p.length<3)return'';let y=p[2];if(y<100)y+=2000;if(p[1]<1||p[1]>12||p[0]<1||p[0]>31)return'';return`${y}-${String(p[1]).padStart(2,'0')}-${String(p[0]).padStart(2,'0')}`};
+ const f=(rs)=>{for(const r of rs){const m=t.match(r);if(m)return m}return null};
+ let m=f([new RegExp('(?:totale\\s+da\\s+pagare|importo\\s+da\\s+pagare)[^€\\n]{0,60}€\\s*'+N,'i'),new RegExp('(?:totale\\s+(?:da\\s+pagare|bolletta|fattura)|importo\\s+da\\s+pagare)[^\\n]{0,60}?'+N+'\\s*(?:€|EUR|euro)','i'),new RegExp('(?:totale\\s+(?:da\\s+pagare|bolletta|fattura|documento|dovuto)|importo\\s+(?:da\\s+pagare|totale|a\\s+pagare|bolletta))[^\\d€]{0,40}(?:€|EUR|euro)?\\s*'+N,'i'),new RegExp('da\\s+pagare[^\\d€]{0,30}(?:€|EUR)?\\s*'+N,'i'),new RegExp('totale[^\\d€\\n]{0,30}€\\s*'+N,'i')]);
+ if(m)o.importo=eurN(m[1]);
+ m=f([new RegExp('(?:scadenza(?:\\s+(?:pagamento|fattura|bolletta))?|(?:da\\s+)?pagare\\s+entro(?:\\s+il)?|entro\\s+il)[^\\d\\n]{0,25}'+DT,'i')]);if(m)o.scadenza=dIt(m[1]);
+ m=f([new RegExp('(?:periodo|consumi|fatturazione|competenza|riferimento)[^\\d\\n]{0,50}?(?:dal\\s+)?'+DT+'\\s*(?:al|a|-|–)\\s*'+DT,'i'),new RegExp('\\bdal\\s+'+DT+'\\s+al\\s+'+DT,'i')]);if(m){o.da=dIt(m[1]);o.a=dIt(m[2])}
+ const U='(kwh|smc|mc|m3|m³|metri\\s+cubi)';
+ m=f([new RegExp('consum[oi][^\\d\\n]{0,50}?(\\d{1,3}(?:\\.\\d{3})*(?:,\\d+)?|\\d+(?:,\\d+)?)\\s*'+U,'i'),new RegExp('(\\d{1,3}(?:\\.\\d{3})*(?:,\\d+)?|\\d+(?:,\\d+)?)\\s*'+U,'i')]);
+ if(m){o.consumo=eurN(m[1]);const u=m[2].toLowerCase();o.unita=u==='kwh'?'kWh':u==='smc'?'Smc':'mc'}
+ const fo=FORN.find(([n])=>new RegExp('\\b'+n.replace(/[.]/g,'\\.')+'\\b',n.length<5?'':'i').test(t));if(fo)o.fornitore=fo[0];
+ const K1=[['tari',/\bTARI\b|tassa\s+(?:sui\s+)?rifiuti|tributo\s+rifiuti/i],['condominio',/condomin/i],['acqua',/servizio\s+idrico|acquedotto|Abbanoa|\bacqua\b/i]],K2=[['luce',/energia\s+elettrica|\bkWh\b|\bPOD\b/i],['internet',/fibra|internet|ADSL|FTTH|FTTC|linea\s+fissa|telefon/i]];
+ const kk=K1.find(([,r])=>r.test(t))||(fo?[fo[1]]:null)||K2.find(([,r])=>r.test(t));o.tipo=kk?kk[0]:'';
+ if(/addebito\s+(?:diretto|sul\s+(?:tuo\s+)?conto|in\s+conto)|domiciliazion|\bSDD\b|SEPA\s+Direct\s+Debit|\bRID\b|addebitat[oa]\s+sul\s+conto/i.test(t)){o.pagamento='addebito';const ib=t.match(/IBAN[:\s]*([A-Z]{2}\s?\d{2}[A-Z0-9\s*xX.]{8,30})/);if(ib)o.conto=ib[1].replace(/\s+/g,' ').trim()}
+ else if(/bollettino|pagoPA|\bCBILL\b|\bMAV\b|paga\s+con/i.test(t))o.pagamento='mano';
+ return o;
+}
+async function leggiBolletta(file){const ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(ext!=='pdf')return{testo:'',dati:{},motivo:'È una foto: i dati vanno inseriti a mano.'};
+ let testo='';try{testo=await pdfTesto(await file.arrayBuffer())}catch(e){return{testo:'',dati:{},motivo:'Non sono riuscito a leggere il PDF ('+e.message+').'}}
+ if(testo.replace(/\s/g,'').length<30)return{testo,dati:{},motivo:'Il PDF non contiene testo leggibile (probabilmente è una scansione): inserisci i dati a mano.'};
+ return{testo,dati:estraiBolletta(testo)}}
+A.bolUp=async(inp,iid)=>{const f=inp.files[0];inp.value='';if(!f)return;toast('Lettura della bolletta…');
+ const r=await leggiBolletta(f),d=r.dati,trov=['importo','scadenza','da','consumo','fornitore','tipo'].filter(k=>d[k]);
+ const i=imm(iid)||null,tipo=d.tipo||'luce',pre={immobile:iid||'',...d,tipo,_file:f};
+ if(i)pre.addebito=utInq(i,tipo)?'inquilino':'me';
+ pre._letto=r.motivo?`⚠️ ${r.motivo}`:trov.length?`Letti in automatico: <b>${trov.map(k=>({importo:'importo',scadenza:'scadenza',da:'periodo',consumo:'consumo',fornitore:'fornitore',tipo:'tipo'})[k]).join(', ')}</b>. Controlla prima di salvare.`:'⚠️ Testo letto, ma non ho riconosciuto i campi: inseriscili a mano (mandami il PDF per migliorare la lettura).';
+ A._bolTesto=r.testo;A.edit('bollette',null,pre)};
+
+/* --- Interruttori utenze dalla scheda --- */
+A.utSet=(iid,k,v)=>{const i=imm(iid);if(k==='int')i.utIntestate=!v;else i['ut_'+k]=v;commit()};
+function utCard(i){
+ if(['agenzia','incasso'].includes(i.tipo)&&!UT.some(([k])=>i['ut_'+k]))return'';
+ const sw=(k,l,on)=>`<label class="sw"><span>${l}</span><span class="swr"><small>${on?'Inquilino':'Io'}</small><input type="checkbox" role="switch"${on?' checked':''} onchange="A.utSet('${i.id}','${k}',this.checked)" aria-label="${l} a carico dell'inquilino"><i></i></span></label>`;
+ const att=modalita(i)!=='nessuno';
+ return`<div class="sec"><h2>Utenze: a carico di chi?</h2></div><div class="card">${att?sw('int','Utenze gestite da me (intestate a me)',!i.utIntestate).replace('>Inquilino<','>Sì<').replace('>Io<','>No<'):''}
+ ${i.utIntestate?`<p class="mut" style="margin:6px 0 0">Le utenze sono intestate all'occupante, che le paga direttamente: l'app non le registra.</p>`:UT.map(([k,l])=>sw(k,l,!!i['ut_'+k])).join('')+`<p class="mut" style="margin:8px 0 0">Con “Inquilino” le bollette di quel tipo vengono proposte come da recuperare: ${modalita(i)==='stanze'?'divise tra gli inquilini in base ai giorni (modificabili)':'per intero all\'inquilino del contratto'}, e il rimborso compare tra gli incassi da riscuotere.</p>`}</div>`;
+}
+ENT.immobili.fields.splice(ENT.immobili.fields.findIndex(f=>f[0]==='speseIncluse'),0,['utIntestate','Utenze intestate all\'occupante (non gestite da me)','checkbox'],...UT.map(([k,l])=>['ut_'+k,`${l} a carico dell'inquilino`,'checkbox']));
+
+/* --- Liste rapide: incassi, bollette, scadenze, documenti --- */
+let LK='incassi',LI='',LB='dashboard';
+const LTIT={incassi:'Incassi',bollette:'Bollette',scadenze:'Scadenze',documenti:'Documenti'};
+A.lista=(k,iid)=>{LB=view==='lista'?LB:view;LK=k;LI=iid||'';A.go('lista')};
+A.listaImm=v=>{LI=v;render()};
+A.listaBack=()=>A.go(LB==='lista'||!R[LB]?'dashboard':LB);
+const qaBar=(iid='')=>{const q=(k,cls,ic,l)=>`<button onclick="A.lista('${k}','${iid}')"><span class="ic ${cls}">${svg(ic,26)}</span>${l}</button>`;return`<div class="qa">${q('incassi','i1','euro','Incassi')}${q('bollette','i2','bolt','Bollette')}${q('scadenze','i4','cal','Scadenze')}${q('documenti','i3','file','Documenti')}</div>`};
+function bolRiga(b){const i=imm(b.immobile)||{},rows=quoteBolletta(b),np=rows.filter(r=>r.pagata).length,ad=addebitoDi(b)==='inquilino';
+ const pg=b.pagamento==='addebito'?`addebito su ${esc(b.conto||'conto')}`:b.pagamento==='mano'?'pagata a mano':'';
+ return`<button class="li bli" onclick="A.bolDett('${b.id}')"><div style="min-width:0"><div class="t">${tipoB(b.tipo)}${b.fornitore?' · '+esc(b.fornitore):''} · ${eur(b.importo)}</div><div class="mut">${LI?'':esc(i.nome||'')+' · '}${b.da?fd(b.da)+' – '+fd(b.a):''}${b.consumo!==''&&b.consumo!=null?' · '+esc(String(b.consumo).replace('.',','))+' '+esc(b.unita||''):''}${b.scadenza?' · scade '+fd(b.scadenza):''}${pg?' · '+pg:''}</div><div class="mut">${ad?`A carico inquilino${rows.length>1?` · ${np}/${rows.length} quote pagate`:''}`:'A mio carico'}</div></div><span>${b.pagata?'<span class="badge ok">pagata</span>':'<span class="badge warn">da pagare</span>'}${ad?(b.rimborsata?'<span class="badge ok">rimborsata</span>':`<span class="badge bad">da recuperare ${eur(daRecB(b))}</span>`):''}</span></button>`}
+R.lista=function(){
+ const fI=x=>!LI||x===LI,i=imm(LI),sel=`<select style="width:auto;margin:0;max-width:100%" onchange="A.listaImm(this.value)" aria-label="Filtra per immobile"><option value="">Tutti gli immobili</option>${db.immobili.map(x=>`<option value="${x.id}"${x.id===LI?' selected':''}>${esc(x.nome)}</option>`).join('')}</select>`;
+ const back=`<button class="back" onclick="A.listaBack()">‹ ${LB==='scheda'&&imm(schedaI)?esc(imm(schedaI).nome):LB==='dashboard'?'Home':'Indietro'}</button>`;
+ const top=(nuovo,extra='')=>`${back}<div class="bar"><h2>${LTIT[LK]}${i?' · '+esc(i.nome):''}</h2>${extra}<button class="pri" onclick="${nuovo}">+ Inserisci nuovo</button></div><div class="row" style="margin:-4px 0 10px">${sel}</div>`;
+ if(LK==='incassi'){const M=meseData(mese);
+  const can=M.rows.filter(r=>fI(r.c.immobile)&&r.st!=='ok');
+  const qb=[];db.bollette.filter(b=>fI(b.immobile)).forEach(b=>quoteBolletta(b).filter(r=>!r.pagata).forEach(r=>qb.push({b,r})));
+  const tot=can.reduce((t,r)=>t+r.att-r.paid,0)+qb.reduce((t,x)=>t+x.r.quota,0);
+  const pl=db.pagamenti.filter(p=>fI(p.immobile)&&(pagAll||p.mese===mese)).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  return top(`A.edit('pagamenti',null,{immobile:'${LI}',data:today(),mese:mese})`,`<input type="month" value="${mese}" style="width:auto;margin:0" onchange="A.setMese(this.value)" aria-label="Mese">`)+
+  `<div class="tiles"><div class="tile t1"><div class="k">Incassato</div><div class="v">${eur(pl.filter(p=>p.mese===mese).reduce((t,p)=>t+num(p.importo),0))}</div><div class="s">${mlabel(mese)}</div></div><div class="tile t2"><div class="k">Da riscuotere</div><div class="v">${eur(tot)}</div><div class="s">canoni e bollette</div></div></div>
+  <div class="sec"><h2>Da riscuotere</h2></div><div class="card">${can.map(r=>`<div class="li"><div style="min-width:0"><div class="t">${esc(r.c.inquilino)}</div><div class="mut">Canone ${mlabel(mese).toLowerCase()} · ${esc(imm(r.c.immobile)?.nome||'')}${r.c.stanza?' · '+esc(r.c.stanza):''} · ${r.paid>0?'pagato '+eur(r.paid)+' di '+eur(r.att):eur(r.att)} · entro ${fd(r.due)}</div></div><div class="acts"><span class="badge ${r.st}">${eur(r.att-r.paid)}</span><button class="pri" onclick="A.incSlot('${r.c.id}')">Incassato</button></div></div>`).join('')}
+  ${qb.map(({b,r})=>`<div class="li"><div style="min-width:0"><div class="t">${esc(r.c.inquilino)}</div><div class="mut">Rimborso ${tipoB(b.tipo)}${b.da?' '+fd(b.da)+'–'+fd(b.a):''} · ${esc(imm(b.immobile)?.nome||'')}</div></div><div class="acts"><span class="badge bad">${eur(r.quota)}</span><button class="pri" onclick="A.quotaPag('${b.id}','${r.c.id}')">Incassato</button></div></div>`).join('')}
+  ${!can.length&&!qb.length?'<p class="mut" style="margin:0">Niente da riscuotere. 👍</p>':''}</div>
+  <div class="sec"><h2>${pagAll?'Tutti gli incassi':'Incassi di '+mlabel(mese).toLowerCase()}</h2><button class="lnk" onclick="A.togglePag()">${pagAll?'Solo questo mese':'Tutti i mesi'}</button></div>`+(pl.map(p=>row('pagamenti',p,`<div class="t">${eur(p.importo)} <span class="badge">${p.tipo}</span></div><div class="mut">${fd(p.data)} · ${esc(imm(p.immobile)?.nome||'?')}${p.contratto?' · '+esc(con(p.contratto)?.inquilino||''):''} · mese ${esc(p.mese||'—')}</div>`)).join('')||empty)}
+ if(LK==='bollette'){const l=db.bollette.filter(b=>fI(b.immobile)).sort((a,b)=>(b.a||b.scadenza||'').localeCompare(a.a||a.scadenza||''));
+  const dp=l.filter(b=>!b.pagata).reduce((t,b)=>t+num(b.importo),0),dr=l.reduce((t,b)=>t+daRecB(b),0);
+  return top(`A.edit('bollette',null,{immobile:'${LI}'})`,`<label class="btnf">${svg('file',18)}&nbsp;Carica bolletta<input type="file" accept=".pdf,image/*" onchange="A.bolUp(this,'${LI}')"></label>`)+
+  `<div class="tiles"><div class="tile t3"><div class="k">Da pagare</div><div class="v">${eur(dp)}</div><div class="s">ai fornitori</div></div><div class="tile t1"><div class="k">Da recuperare</div><div class="v">${eur(dr)}</div><div class="s">dagli inquilini</div></div></div>
+  <p class="mut">Con “Carica bolletta” scegli il PDF: l'app prova a leggere importo, consumi, periodo, scadenza e fornitore, poi ti chiede conferma. Tocca una bolletta per vedere la divisione tra gli inquilini.</p>
+  <div class="card">${l.map(bolRiga).join('')||'<p class="mut" style="margin:0">Nessuna bolletta.</p>'}</div>`}
+ if(LK==='scadenze'){const l=allScad().filter(s=>fI(s.immobile)),ap=l.filter(s=>!s.fatta),ft=l.filter(s=>s.fatta);
+  const r=s=>`<div class="li"><div style="min-width:0"><div class="t">${esc(s.titolo)}</div><div class="mut">${fd(s.data)}${!LI&&s.immobile?' · '+esc(imm(s.immobile)?.nome||''):''}${s.src==='auto'?' · automatica':s.ricorrenza&&s.ricorrenza!=='none'?' · '+s.ricorrenza:''}</div></div><div class="acts">${s.fatta?'<span class="badge ok">fatta</span>':badgeData(s)}${s.src==='manual'?`<button onclick="A.fatta('${s.id}')">${s.fatta?'Riapri':'Fatta'}</button><button onclick="A.edit('scadenze','${s.id}')">Modifica</button>`:''}</div></div>`;
+  return top(`A.edit('scadenze',null,{immobile:'${LI}'})`)+`<div class="card">${ap.map(r).join('')||'<p class="mut" style="margin:0">Nessuna scadenza aperta.</p>'}</div>${ft.length?`<div class="sec"><h2>Già fatte</h2></div><div class="card">${ft.map(r).join('')}</div>`:''}`}
+ const l=db.documenti.filter(d=>fI(d.immobile)).slice().reverse();
+ return top(`A.edit('documenti',null,{immobile:'${LI}'})`)+(l.map(d=>`<div class="card item"><div style="min-width:0"><div class="t">${esc(d.nome)}<span class="badge">${esc(d.categoria)}</span></div><div class="mut">${LI?'':esc(imm(d.immobile)?.nome||'')+' · '}${d.contratto?esc(con(d.contratto)?.inquilino||'')+' · ':''}${d.rif&&!d.contratto?esc(rifLabel(d.rif))+' · ':''}${esc(d.filename||'')}</div></div><div class="acts"><button onclick="A.open('${d.id}')">Visualizza</button><button onclick="A.dlDoc('${d.id}')">Scarica</button><button class="danger" onclick="A.del('documenti','${d.id}')">Elimina</button></div></div>`).join('')||empty)};
+A.quotaPag=(bid,cid)=>{const b=db.bollette.find(x=>x.id===bid);b.quotePagate={...(b.quotePagate||{}),[cid]:true};syncPagB(b);commit();toast('Rimborso registrato tra gli incassi')};
+rifLabel=(r=>{const _f=rifLabel;return x=>{const[e,id]=String(x).split(':');if(e==='bollette'){const b=db.bollette.find(y=>y.id===id);return b?`bolletta ${tipoB(b.tipo)} ${fd(b.a||b.scadenza)}`:''}return _f(x)}})();
+
+/* --- Dettaglio bolletta: quote modificabili per le case a stanze, quota unica per le altre --- */
+A.bolDett=function(id){const b=db.bollette.find(x=>x.id===id),i=imm(b.immobile)||{},st=modalita(i)==='stanze',ad=addebitoDi(b)==='inquilino',rows=quoteBolletta(b);
+ const info=`<p class="mut">${b.fornitore?esc(b.fornitore)+' · ':''}${b.da?fd(b.da)+' – '+fd(b.a):''}${b.consumo!==''&&b.consumo!=null?' · consumo '+esc(String(b.consumo).replace('.',','))+' '+esc(b.unita||''):''}${b.scadenza?' · scade '+fd(b.scadenza):''}<br>${b.pagata?'Pagata al fornitore':'Da pagare al fornitore'}${b.pagamento==='addebito'?' · addebito su '+esc(b.conto||'conto'):b.pagamento==='mano'?' · pagata a mano':''}<br><b>Addebitata a: ${ad?'inquilino/i':'me'}</b></p>`;
+ let body='';
+ if(!ad)body='<p class="mut">A tuo carico: non genera rimborsi da incassare.</p>';
+ else if(!rows.length)body=`<p class="mut">${st&&(!b.da||!b.a)?'Inserisci le date del periodo per dividerla tra gli inquilini.':'Nessun contratto attivo nel periodo della bolletta.'}</p>`;
+ else if(st){const r=ripartizione(b);body=`<p class="mut">${r.manual?'Quote modificate a mano.':'Divisa in base ai giorni di presenza: puoi cambiare le quote come si sono accordati gli inquilini.'}</p><div class="tw"><table id="qt"><tr><th>Inquilino</th><th class="r">Giorni</th><th class="r">Quota €</th><th>Pagata</th></tr>${rows.map(x=>`<tr><td>${esc(x.c.inquilino)}${x.c.stanza?'<br><span class="mut">'+esc(x.c.stanza)+'</span>':''}</td><td class="r">${x.g}</td><td class="r"><input class="qin" data-c="${x.c.id}" type="number" step="0.01" inputmode="decimal" value="${x.quota.toFixed(2)}" oninput="A.bolSum(${num(b.importo)})" aria-label="Quota ${esc(x.c.inquilino)}"></td><td><input type="checkbox" data-p="${x.c.id}"${x.pagata?' checked':''} aria-label="Quota pagata da ${esc(x.c.inquilino)}"></td></tr>`).join('')}<tr class="tot"><td colspan="2">Totale</td><td class="r" id="qsum">${eur(rows.reduce((t,x)=>t+x.quota,0))}</td><td></td></tr></table></div>
+  <div class="row" style="margin-top:8px"><button class="pri" onclick="A.bolSave('${id}')">Salva quote</button>${r.manual?`<button onclick="A.bolReset('${id}')">Ripristina in base ai giorni</button>`:''}<button onclick="A.rip('${id}')">Riepilogo da inviare</button></div>`}
+ else{const x=rows[0];body=`<div class="li"><div><div class="t">${esc(x.c.inquilino)}</div><div class="mut">Rimborso dell'intera bolletta</div></div><div class="acts"><b>${eur(x.quota)}</b>${x.pagata?`<span class="badge ok">incassato</span><button onclick="A.quotaAnn('${id}','${x.c.id}')">Annulla</button>`:`<button class="pri" onclick="A.quotaPag('${id}','${x.c.id}');$('#dlg').close()">Incassato</button>`}</div></div>`}
+ showDialog(`<h3>${tipoB(b.tipo)} · ${esc(i.nome||'')} · ${eur(b.importo)}</h3>${info}${body}<div class="row" style="margin-top:8px">${attBtn('bollette',id)}<button onclick="A.edit('bollette','${id}')">Modifica bolletta</button>${b.pagata?'':`<button onclick="A.bolPagata('${id}')">Segna pagata al fornitore</button>`}</div>`)};
+A.quotaAnn=(bid,cid)=>{const b=db.bollette.find(x=>x.id===bid);b.quotePagate={...(b.quotePagate||{}),[cid]:false};syncPagB(b);$('#dlg').close();commit()};
+A.bolPagata=id=>{const b=db.bollette.find(x=>x.id===id);b.pagata=true;$('#dlg').close();commit();toast('Bolletta segnata come pagata')};
+A.bolSave=function(id){const b=db.bollette.find(x=>x.id===id),q={},p={};document.querySelectorAll('#qt .qin').forEach(e=>q[e.dataset.c]=+(parseFloat(e.value)||0).toFixed(2));document.querySelectorAll('#qt [data-p]').forEach(e=>p[e.dataset.p]=e.checked);
+ const s=Object.values(q).reduce((t,v)=>t+v,0);if(Math.abs(s-num(b.importo))>0.009&&!confirm(`La somma delle quote (${eur(s)}) è diversa dal totale (${eur(b.importo)}). Salvare comunque?`))return;
+ const def=ripartizione({...b,quote:null});if(def.rows.every(r=>Math.abs(r.quota-(q[r.c.id]??0))<0.01))delete b.quote;else b.quote=q;b.quotePagate=p;syncPagB(b);$('#dlg').close();commit();toast('Quote salvate')};
+{const _bp=A.bolReset;A.bolReset=id=>{_bp(id)}}
+
+/* --- Home e scheda: azioni rapide che aprono le liste --- */
+{const _d=R.dashboard;R.dashboard=function(){let h=_d();
+ if(h.includes('<h2>Azioni rapide</h2></div><div class="qa">'))h=h.replace(/(<h2>Azioni rapide<\/h2><\/div>)<div class="qa">[\s\S]*?<\/div>(\s*<div class="sec">)/,`$1${qaBar()}$2`);
+ else h=`<div class="sec" style="margin-top:4px"><h2>Azioni rapide</h2></div>${qaBar()}`+h;return h}}
+{const _s=R.scheda;R.scheda=function(){let h=_s();const i=imm(schedaI);if(!i)return h;
+ h=h.replace(/<div class="qa">[\s\S]*?<\/div>/,qaBar(i.id));
+ h=h.replace(/<div class="sec"><h2>Spese e utenze<\/h2><\/div><div class="card">[\s\S]*?<\/div><\/div><\/div>/,'');
+ const k=h.indexOf('<div class="sec"><h2>Prossime scadenze');return k>0?h.slice(0,k)+utCard(i)+h.slice(k):h+utCard(i)}}
+{const _sl=slotHtml;slotHtml=function(i,s){let h=_sl(i,s);const c=occSlot(i,s).find(x=>x.inizio<=today())||occSlot(i,s)[0];if(!c)return h;const q=quoteAperte(c);
+ return q>0.004?h.replace('<div class="acts" style="margin-top:6px">',`<div class="mut" style="margin-bottom:4px">Bollette da rimborsare: <b>${eur(q)}</b> <button class="lnk" onclick="A.lista('incassi','${i.id}')">Vedi</button></div><div class="acts" style="margin-top:6px">`):h}}
+{const _a=R.altro;R.altro=()=>_a().replace("A.go('bollette')","A.lista('bollette')").replace("A.go('documenti')","A.lista('documenti')")}
 
 /* ===== Render e avvio ===== */
 function render(){
