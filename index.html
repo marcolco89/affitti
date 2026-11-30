@@ -378,7 +378,7 @@ async function saveRemote(force){
   if(force){const m=await gh.get(dataPath());sha=m?m.sha:null}
   else if(sha===null){const m=await gh.get(dataPath());if(m){const e=new Error('Su GitHub esistono già dei dati: usa "Carica da GitHub" (o "Forza salvataggio" se vuoi sovrascriverli).');e.conflict=true;throw e}}
   const res=await gh.put(dataPath(),b64utf8(JSON.stringify(db,null,1)),'Aggiornamento dati '+new Date().toLocaleString('it-IT'),sha);
-  sha=res.content.sha;localStorage.setItem(LS_DIRTY,'0');toast('Salvato su GitHub ✓');
+  sha=res.content.sha;localStorage.setItem(LS_DIRTY,'0');toast('Salvato su GitHub ✓');pushAvvisi();
  }catch(e){
   if(e.status===409||e.status===422)e.conflict=true;
   setStatus(e.conflict?'Conflitto con i dati su GitHub':'Errore di salvataggio','bad');
@@ -684,6 +684,7 @@ impostazioni(){
  <label>Nome e cognome<input id="l_nome" value="${esc(L.nome)}"></label><label>Codice fiscale<input id="l_cf" value="${esc(L.cf)}"></label><label>Residenza<input id="l_indirizzo" value="${esc(L.indirizzo)}"></label><label>IBAN per i pagamenti<input id="l_iban" value="${esc(L.iban)}"></label>
  <button class="pri" onclick="A.saveLoc()">Salva</button></div>
  ${bkCard()}
+ ${waCard()}
  <div class="card"><h3>Backup manuale</h3><div class="row"><button onclick="A.exportJson()">Esporta backup JSON</button><label style="margin:0">Importa backup (sostituisce tutto)<input type="file" accept=".json" onchange="A.importJson(this)"></label></div>
  <label style="margin:10px 0 0">Unisci dati da file (aggiunge senza cancellare, salta i doppioni)<input type="file" accept=".json" onchange="A.mergeJson(this)"></label></div>`;
 }
@@ -1080,6 +1081,43 @@ A.setLayout=k=>{cfg.layout=k;localStorage.setItem(LS_CFG,JSON.stringify(cfg));ap
 function applyLayout(){document.body.className=document.body.className.replace(/\bL-\w+/g,'').trim()+' L-'+lay();const m=document.querySelector('meta[name=theme-color]');if(m)m.content=LAYOUTS[lay()].sw[0]}
 function layCard(){return`<div class="card"><h3>Aspetto dell'app</h3><p class="mut">Cambia grafica e impostazione di Home, Immobili, Incassi e Scadenze. La scelta vale solo su questo dispositivo: i dati non cambiano.</p><div class="lgrid">${Object.entries(LAYOUTS).map(([k,v])=>`<button class="lopt${k===lay()?' on':''}" onclick="A.setLayout('${k}')" aria-pressed="${k===lay()}"><span class="lsw">${v.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${v.n}${k===lay()?' ✓':''}</b><small>${v.d}</small></button>`).join('')}</div></div>`}
 
+/* ===== Avvisi WhatsApp: file delle scadenze per l'automazione su GitHub ===== */
+const AVV_PATH='dati/scadenze.json';let avvLast='',avvInfo=null;
+const waAttivi=()=>db.avvisiWhatsApp!==false;
+function avvisiPayload(){
+ if(!waAttivi())return{attivo:false,mesi:[],scadenze:[],canoni:[]};
+ const t=today(),lo=addDays(t,-60),hi=addDays(t,400);
+ const scadenze=allScad().filter(s=>!s.fatta&&s.data&&s.data>=lo&&s.data<=hi).map(s=>({titolo:s.titolo,data:s.data,immobile:imm(s.immobile)?.nome||'',pre:+s.pre||7}));
+ const m0=today().slice(0,7),mm=[-2,-1,0,1].map(k=>{const[y,m]=m0.split('-').map(Number);return iso(new Date(y,m-1+k,1)).slice(0,7)});
+ const canoni=db.contratti.filter(c=>!c.chiuso&&c.inizio&&(num(c.canone)+num(c.rimborso))>0).map(c=>{const pagato={};
+  mm.forEach(m=>{const v=db.pagamenti.filter(p=>p.contratto===c.id&&p.mese===m&&['canone','rimborso'].includes(p.tipo)).reduce((a,p)=>a+num(p.importo),0);if(v)pagato[m]=+v.toFixed(2)});
+  return{inquilino:c.inquilino,immobile:imm(c.immobile)?.nome||'',atteso:+(num(c.canone)+num(c.rimborso)).toFixed(2),giorno:+c.giorno||5,inizio:c.inizio,fine:c.fine||'',pagato}});
+ return{attivo:true,mesi:mm,scadenze,canoni};
+}
+async function pushAvvisi(force){
+ if(!gh.ok())return;
+ const p=avvisiPayload(),k=JSON.stringify(p);if(k===avvLast&&!force)return;
+ try{const m=await gh.get(AVV_PATH);
+  await gh.put(AVV_PATH,b64utf8(JSON.stringify({generato:new Date().toISOString(),...p},null,1)),p.attivo?'Aggiornamento scadenze per avvisi':'Reminder WhatsApp sospesi',m?m.sha:undefined);
+  avvLast=k;avvInfo={ok:true,quando:new Date(),n:p.scadenze.length};if(force)toast(p.attivo?'Elenco scadenze aggiornato ✓':'Reminder sospesi: domattina non arriverà nulla')}
+ catch(e){avvInfo={ok:false,err:e.message};if(force)toast(e.message,true)}
+ if(view==='impostazioni')render();
+}
+const AVV_YML="# Avvisi WhatsApp delle scadenze (Gestione Affitti)\n# Va messo nel repository PRIVATO dei dati, nel percorso .github/workflows/avvisi.yml\n# Secrets richiesti (Settings > Secrets and variables > Actions): WA_PHONE, WA_APIKEY\nname: Avvisi WhatsApp\non:\n  schedule:\n    - cron: \"0 6 * * *\"   # ogni giorno alle 7:00 in inverno (8:00 in estate)\n  workflow_dispatch:       # pulsante \"Run workflow\" per provarlo subito\npermissions:\n  contents: read\njobs:\n  avvisi:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Invia avvisi\n        env:\n          WA_PHONE: ${{ secrets.WA_PHONE }}\n          WA_APIKEY: ${{ secrets.WA_APIKEY }}\n        run: |\n          python3 - <<'PYEOF'\n          import json, os, sys, urllib.parse, urllib.request, datetime, calendar\n          from zoneinfo import ZoneInfo\n          oggi = datetime.datetime.now(ZoneInfo(\"Europe/Rome\")).date()\n          if os.environ.get(\"OGGI\"): oggi = datetime.date.fromisoformat(os.environ[\"OGGI\"])\n          d = json.load(open(os.environ.get(\"FILE\", \"dati/scadenze.json\"), encoding=\"utf-8\"))\n          if d.get(\"attivo\") is False:\n              print(\"Reminder sospesi dall'app\"); sys.exit(0)\n          D = datetime.date.fromisoformat\n          fmt = lambda x: x.strftime(\"%d/%m\")\n          eur = lambda v: f\"{v:,.2f} \u20ac\".replace(\",\", \"X\").replace(\".\", \",\").replace(\"X\", \".\")\n          righe_s, righe_c = [], []\n          for s in d.get(\"scadenze\", []):\n              try: dt = D(s[\"data\"])\n              except Exception: continue\n              n = (dt - oggi).days\n              pre = int(s.get(\"pre\") or 7)\n              if -60 <= n <= pre:\n                  icona = \"\ud83d\udd34\" if n < 0 else (\"\ud83d\udfe0\" if n == 0 else (\"\ud83d\udfe1\" if n <= 7 else \"\u26aa\"))\n                  quando = f\"scaduta da {-n} gg\" if n < 0 else (\"OGGI\" if n == 0 else f\"{fmt(dt)}, tra {n} gg\")\n                  dove = f\" ({s['immobile']})\" if s.get(\"immobile\") else \"\"\n                  righe_s.append((n, f\"{icona} {s['titolo']}{dove} \u2013 {quando}\"))\n          def mesi():\n              m = oggi.replace(day=1); p = (m - datetime.timedelta(days=1)).replace(day=1)\n              return [p, m]\n          coperti = set(d.get(\"mesi\") or [])\n          for c in d.get(\"canoni\", []):\n              for m in mesi():\n                  k = m.strftime(\"%Y-%m\")\n                  if coperti and k not in coperti: continue\n                  last = m.replace(day=calendar.monthrange(m.year, m.month)[1])\n                  if not c.get(\"inizio\") or c[\"inizio\"] > last.isoformat(): continue\n                  if c.get(\"fine\") and c[\"fine\"] < m.isoformat(): continue\n                  scad = m.replace(day=min(int(c.get(\"giorno\") or 5), last.day))\n                  resto = float(c.get(\"atteso\") or 0) - float((c.get(\"pagato\") or {}).get(k, 0))\n                  if resto > 0.005 and oggi > scad:\n                      righe_c.append((scad, f\"\ud83d\udcb6 {c['inquilino']} ({c.get('immobile','')}) \u2013 {eur(resto)} del {m.strftime('%m/%Y')}, scadeva il {fmt(scad)}\"))\n          if not righe_s and not righe_c:\n              print(\"Nessun avviso oggi\"); sys.exit(0)\n          parti = [f\"\ud83c\udfe0 *Affitti \u2013 {oggi.strftime('%d/%m/%Y')}*\"]\n          if righe_c: parti.append(\"*Canoni non pagati*\\n\" + \"\\n\".join(r for _, r in sorted(righe_c)))\n          if righe_s: parti.append(\"*Scadenze*\\n\" + \"\\n\".join(r for _, r in sorted(righe_s)))\n          testo = \"\\n\\n\".join(parti)\n          if len(testo) > 1500: testo = testo[:1450] + \"\\n\u2026 (apri l'app per il resto)\"\n          if d.get(\"generato\"):\n              eta = (oggi - D(d[\"generato\"][:10])).days\n              if eta > 30: testo += f\"\\n\\n\u2139\ufe0f Dati aggiornati al {d['generato'][:10]}: apri l'app per aggiornarli.\"\n          print(testo)\n          if os.environ.get(\"DRY\"): sys.exit(0)\n          phone, key = os.environ.get(\"WA_PHONE\"), os.environ.get(\"WA_APIKEY\")\n          if not phone or not key: sys.exit(\"Mancano i secrets WA_PHONE e WA_APIKEY\")\n          url = \"https://api.callmebot.com/whatsapp.php?\" + urllib.parse.urlencode({\"phone\": phone, \"text\": testo, \"apikey\": key})\n          with urllib.request.urlopen(url, timeout=60) as r:\n              body = r.read().decode(\"utf-8\", \"replace\")\n          print(\"Risposta CallMeBot:\", r.status, body[:300])\n          if r.status != 200 or \"error\" in body.lower(): sys.exit(\"Invio non riuscito\")\n          PYEOF\n";
+Object.assign(A,{
+ waNow:()=>pushAvvisi(true),
+ waYml:()=>dl(new Blob([AVV_YML],{type:'text/yaml'}),'avvisi.yml'),
+ waToggle:v=>{db.avvisiWhatsApp=!!v;commit();if(gh.ok())pushAvvisi(true);else toast(v?'Reminder attivati':'Reminder sospesi')}
+});
+function waCard(){const on=waAttivi();
+ return`<div class="card"><h3>Avvisi WhatsApp</h3>
+ <label class="chk" style="font-size:16px;font-weight:600"><input type="checkbox" id="wa_on"${on?' checked':''} onchange="A.waToggle(this.checked)" style="width:22px;height:22px"> Invio reminder WhatsApp attivo</label>
+ <p style="margin:4px 0 10px"><span class="badge ${on?'ok':'warn'}" style="margin:0">${on?'Reminder attivi':'Reminder sospesi'}</span></p>
+ <p class="mut">${on?'Ogni mattina l\'automazione su GitHub ti manda un messaggio con le scadenze vicine e i canoni non pagati (se non c\'è nulla, non arriva niente).':'Non arriverà nessun messaggio finché non riattivi la casella. La scelta vale per tutti i dispositivi.'}</p>
+ ${avvInfo?`<p class="mut" style="margin:6px 0">${avvInfo.ok?`Elenco su GitHub aggiornato alle ${avvInfo.quando.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}${on?` (${avvInfo.n} scadenze)`:' (vuoto)'}`:`<span class="tbad">Errore: ${esc(avvInfo.err)}</span>`}</p>`:''}
+ <div class="row">${gh.ok()?'<button onclick="A.waNow()">Aggiorna elenco ora</button>':''}<button onclick="A.waYml()">Scarica file automazione</button></div></div>`;
+}
+
 /* ===== Render e avvio ===== */
 function render(){
  applyLayout();
@@ -1098,6 +1136,7 @@ render();refreshStatus();
   if(localStorage.getItem(LS_DIRTY)==='1'){const m=await gh.get(dataPath());sha=m?m.sha:null;refreshStatus();toast('Hai modifiche locali non salvate: premi "Salva su GitHub"')}
   else await loadRemote();
   await autoBackup();
+  pushAvvisi();
  }catch(e){setStatus('Errore GitHub','bad');toast(e.message,true)}
 })();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')autoBackup()});
