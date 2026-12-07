@@ -445,6 +445,7 @@ details.dgrp[open]>summary .exar{transform:rotate(180deg)}details.dgrp .dbody{pa
  .tlw{flex-direction:column;align-items:stretch;gap:6px}.tlover{align-self:flex-start}.tlc{font-size:12px}
 }
 .L-notte .tlc{color:#1E2A4A}.L-notte .tldot{border-color:#121B2E}
+.dbol{border:1px solid #E6EEFC;border-radius:12px;margin:6px 0;padding:0 10px}.dbol>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700}.dbol>summary::-webkit-details-marker{display:none}.dbol>summary span:first-child{flex:1}.dbol[open]>summary .exar{transform:rotate(180deg)}.dbol>summary:focus-visible{outline:3px solid var(--pri);outline-offset:2px;border-radius:10px}.L-notte .dbol{border-color:#22304F}
 </style>
 </head>
 <body>
@@ -2567,7 +2568,14 @@ const catD=d=>d.categoria==='contratto'||d.categoria==='identita'||d.categoria==
 const DOC_OPEN={};
 function documentiView(){
  const docRow=d=>`<div class="li drow"><div style="min-width:0"><div class="t">${esc(d.nome)}</div><div class="mut">${esc(d.filename||'')}${d.rif&&!d.contratto?' · '+esc(rifLabel(d.rif)||''):''}</div></div><div class="acts">${docBtns(d,d.nome)}</div></div>`;
- const cats=l=>CATD.map(([k,n])=>{const x=l.filter(d=>catD(d)===k);return x.length?`<div class="rtipo">${n} (${x.length})</div>${x.map(docRow).join('')}`:''}).join('');
+ const bolOf=d=>{const id=(d.rif||'').startsWith('bollette:')?d.rif.slice(9):'';return id?db.bollette.find(b=>b.id===id):null};
+ const bolKey=d=>{const b=bolOf(d);if(b)return b.tipo;const t=(d.nome+' '+(d.filename||'')).toLowerCase();return Object.keys(TIPI_B).find(k=>t.includes(k)||t.includes(TIPI_B[k].toLowerCase()))||'altro'};
+ const bolDate=d=>{const b=bolOf(d);return b?(b.scadenza||b.a||b.da||''):''};
+ const bolRow=d=>{const b=bolOf(d),sc=bolDate(d);return`<div class="li drow"><div style="min-width:0"><div class="t">${b?`${sc?fd(sc)+' · ':''}${eur(b.importo)}${b.da?' · '+fd(b.da)+'–'+fd(b.a):''}`:esc(d.nome)}</div><div class="mut">${b?(b.fornitore?esc(b.fornitore)+' · ':'')+(b.pagata?'pagata':'da pagare')+' · ':''}${esc(d.filename||'')}</div></div><div class="acts">${docBtns(d,d.nome)}</div></div>`};
+ const bolGrp=x=>{const g={};x.forEach(d=>(g[bolKey(d)]=g[bolKey(d)]||[]).push(d));
+  return Object.keys(g).sort((a,b)=>(a==='altro')-(b==='altro')||(TIPI_B[a]||a).localeCompare(TIPI_B[b]||b)).map(k=>{const l=g[k].sort((a,b)=>(bolDate(b)||'').localeCompare(bolDate(a)||''));
+   return`<details class="dbol"><summary><span>${esc(TIPI_B[k]||'Altro')}</span><span class="badge">${l.length}</span><span class="exar" aria-hidden="true">▾</span></summary>${l.map(bolRow).join('')}</details>`}).join('')};
+ const cats=l=>CATD.map(([k,n])=>{const x=l.filter(d=>catD(d)===k);return x.length?`<div class="rtipo">${n} (${x.length})</div>${k==='bolletta'?bolGrp(x):x.map(docRow).join('')}`:''}).join('');
  const det=(key,title,sub,body,n)=>`<details class="card dgrp"${DOC_OPEN[key]?' open':''} ontoggle="DOC_OPEN['${key}']=this.open"><summary><span class="rn"><b>${title}</b><small>${sub}</small></span><span class="badge">${n}</span><span class="exar" aria-hidden="true">▾</span></summary><div class="dbody">${body}</div></details>`;
  let tot=0;
  const blocchi=perGruppo(immVis()).map(([g,l])=>{const im=l.map(i=>{const ds=db.documenti.filter(d=>d.immobile===i.id);if(!ds.length)return'';tot+=ds.length;
