@@ -348,6 +348,14 @@ td.cc.nd,span.cc.nd{color:#9AA3B5}
 .L-notte .prtot{border-color:#22304F}.L-notte .cc.open button,.L-notte span.cc.open,.L-notte .cc.fut button,.L-notte span.cc.fut{background:#0E1626;color:#E6EDF7;border-color:#2B3B5E}
 .L-notte .cc.ok button,.L-notte span.cc.ok{background:#14532D;color:#BBF7D0}.L-notte .cc.part button,.L-notte .cc.late button,.L-notte span.cc.part{background:#5A3A08;color:#FDE68A}.L-notte .cc.bad button,.L-notte span.cc.bad{background:#5F1A14;color:#FECACA}
 .L-notte .prow,.L-notte .prow:first-child+.prow{border-color:#22304F}
+.exf{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px 12px;margin-bottom:12px}.exf label{margin:0}
+@media(max-width:700px){.exf{grid-template-columns:1fr}}
+details.exc{padding:0;margin-bottom:10px}details.exc>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:14px 16px;min-height:44px}
+details.exc>summary::-webkit-details-marker{display:none}details.exc>summary:focus-visible{outline:3px solid var(--pri);outline-offset:2px;border-radius:16px}
+details.exc>summary .t{font-weight:700;font-size:17px}.exar{font-size:18px;color:var(--pri);transition:transform .15s}details.exc[open] .exar{transform:rotate(180deg)}
+.exb{padding:0 16px 14px;border-top:1px solid #E6EEFC}.exb h3{font-size:15px;margin:14px 0 4px}
+.exg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 18px}.exb table{width:100%}
+.L-notte .exb{border-color:#22304F}
 </style>
 </head>
 <body>
@@ -637,7 +645,7 @@ function meseData(m){
  const[y,mm]=m.split('-').map(Number);const first=m+'-01',last=iso(new Date(y,mm,0)),dim=new Date(y,mm,0).getDate();
  const rows=db.contratti.filter(c=>!c.chiuso&&c.inizio&&c.inizio<=last&&(!c.fine||c.fine>=first)&&((+c.canone)||(+c.rimborso))).map(c=>{
   const att=(+c.canone||0)+(+c.rimborso||0);
-  const paid=db.pagamenti.filter(p=>p.contratto===c.id&&p.mese===m&&['canone','rimborso'].includes(p.tipo)).reduce((t,p)=>t+(+p.importo||0),0);
+  const paid=db.pagamenti.filter(p=>p.contratto===c.id&&p.mese===m&&['canone','rimborso'].includes(p.tipo)).reduce((t,p)=>t+(+p.importo||0)+(+p.abbuono||0),0);
   const due=`${m}-${String(Math.min(+c.giorno||5,dim)).padStart(2,'0')}`;
   return{c,att,paid,due,st:paid>=att-.005?'ok':(today()>due?'bad':'warn')};
  });
@@ -696,7 +704,7 @@ pagamenti(){
  let acc=0;const stops=ent.map(([k,v],i)=>{const a=acc/tt*100;acc+=v;return`${PAL[i%PAL.length]} ${a}% ${acc/tt*100}%`}).join(',');
  const donut=tt?`<div class="donutw"><div class="donut" style="background:conic-gradient(${stops})"><div>Totale<b>${eur(tt)}</b></div></div><div class="leg">${ent.map(([k,v],i)=>`<div><i style="background:${PAL[i%PAL.length]}"></i><span>${esc(imm(k)?.nome||'?')}</span><b>${Math.round(v/tt*100)}%</b></div>`).join('')}</div></div>`:'<p class="mut" style="margin:0">Nessun incasso registrato in questo mese.</p>';
  const pct=M.atteso?Math.round(M.inc/M.atteso*100):0;
- const l=db.pagamenti.filter(p=>pagAll||p.mese===mese).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,200);
+ const l=db.pagamenti.filter(p=>!p.abbuono&&(pagAll||p.mese===mese)).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,200);
  return`<div class="bar"><h2>Incassi</h2><input type="month" value="${mese}" style="width:auto;margin:0" onchange="A.setMese(this.value)" aria-label="Mese"><button class="pri" onclick="A.edit('pagamenti',null,{data:today(),mese:mese})">+ Nuovo</button></div>
  <div class="tiles"><div class="tile t1"><div class="k">Incassato</div><div class="v">${eur(M.inc)}</div><div class="s">${pct}% dell'atteso</div></div><div class="tile t2"><div class="k">Atteso</div><div class="v">${eur(M.atteso)}</div><div class="s">${M.ritardo.length} in ritardo</div></div><div class="tile t3"><div class="k">Recuperare</div><div class="v">${eur(M.daRec)}</div><div class="s">bollette</div></div></div>
  <div class="card"><h3>Ultimi 6 mesi</h3><div class="bars">${bars}</div><div class="bl">${lab}</div></div>
@@ -1000,7 +1008,7 @@ R.scheda=function(){
  const ospiti=i.tipo==='turistico'?db.prenotazioni.filter(p=>p.immobile===i.id&&p.partenza>=today()).sort((a,b)=>a.arrivo.localeCompare(b.arrivo)).slice(0,5).map(p=>`<div class="li"><div><div class="t">${esc(p.ospite)}</div><div class="mut">${fd(p.arrivo)} → ${fd(p.partenza)} · ${nottiP(p)} notti · ${esc(p.persone||'')} pers.</div></div><button onclick="A.edit('prenotazioni','${p.id}')">Apri</button></div>`).join(''):'';
  const sca=allScad().filter(s=>s.immobile===i.id&&!s.fatta).slice(0,6);
  const bol=db.bollette.filter(b=>b.immobile===i.id&&(!b.pagata||(b.ripartire&&!b.rimborsata))).slice(0,5);
- const pag=db.pagamenti.filter(p=>p.immobile===i.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')).slice(0,5);
+ const pag=db.pagamenti.filter(p=>!p.abbuono&&p.immobile===i.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')).slice(0,5);
  const doc=db.documenti.filter(d=>d.immobile===i.id).slice(-5).reverse();
  const qa=(oc,cls,ic,l)=>`<button onclick="${oc}"><span class="ic ${cls}">${svg(ic,26)}</span>${l}</button>`;
  const card=(t,body,extra='')=>`<div class="sec"><h2>${t}</h2>${extra}</div><div class="card">${body}</div>`;
@@ -1128,7 +1136,7 @@ const LV={
    <div class="g2c"><div class="card tw"><h3>Canoni del mese</h3><table class="gt"><tr><th>Inquilino</th><th class="r">Pagato</th><th class="r">Dovuto</th><th>Entro</th><th></th></tr>${M.rows.map(r=>`<tr><td>${esc(r.c.inquilino)}</td><td class="r">${eur(r.paid)}</td><td class="r">${eur(r.att)}</td><td>${fd(r.due)}</td><td>${payBtn(r)}</td></tr>`).join('')}</table></div>
    <div class="card tw"><h3>Scadenze (30 gg)</h3><table class="gt"><tr><th>Data</th><th>Cosa</th></tr>${sc.filter(s=>diffDays(today(),s.data)<=30).map(s=>`<tr><td style="white-space:nowrap">${fd(s.data)}</td><td>${esc(s.titolo)}</td></tr>`).join('')}</table></div></div>`},
   immobili(){const M=meseData(mese);return head('immobili')+`<div class="card tw"><table class="gt"><tr><th>Immobile</th><th>Categoria</th><th>Tipo</th><th>Occupante / inquilini</th><th>Proprietario</th><th></th></tr>${perGruppo(db.immobili).map(([g,l])=>l.map(i=>{const n=db.contratti.filter(c=>c.immobile===i.id&&statoContratto(c)[0]==='Attivo').map(c=>c.inquilino);return`<tr onclick="A.scheda('${i.id}','immobili')"><td><b>${esc(i.nome)}</b></td><td>${GRUPPI[g][0]}</td><td>${esc(TIPI[i.tipo]||'')}</td><td>${esc(i.occupante||n.join(', ')||'—')}</td><td>${esc(ownerAt(i.id,today()).nome||'—')}</td><td><button onclick="event.stopPropagation();A.edit('immobili','${i.id}')">Modifica</button></td></tr>`}).join('')).join('')}</table></div>`},
-  pagamenti(){const M=meseData(mese),l=db.pagamenti.filter(p=>pagAll||p.mese===mese).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,300);
+  pagamenti(){const M=meseData(mese),l=db.pagamenti.filter(p=>!p.abbuono&&(pagAll||p.mese===mese)).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,300);
    return`<div class="bar"><h2>Incassi</h2>${mpick()}<button onclick="A.togglePag()">${pagAll?'Solo questo mese':'Tutti i mesi'}</button><button class="pri" onclick="A.edit('pagamenti',null,{data:today(),mese:mese})">+ Nuovo</button></div>
    <div class="gk"><div><small>Incassato</small><b>${eur(M.inc)}</b></div><div><small>Atteso</small><b>${eur(M.atteso)}</b></div><div><small>Totale righe</small><b>${l.length}</b></div></div>
    <div class="card tw"><table class="gt"><tr><th>Data</th><th>Immobile</th><th>Inquilino</th><th>Tipo</th><th>Mese</th><th class="r">Importo</th><th></th></tr>${l.map(p=>`<tr><td>${fd(p.data)}</td><td>${esc(imm(p.immobile)?.nome||'')}</td><td>${esc(con(p.contratto)?.inquilino||'')}</td><td>${p.tipo}</td><td>${esc(p.mese||'')}</td><td class="r">${eur(p.importo)}</td><td style="white-space:nowrap">${attBtn('pagamenti',p.id)}<button onclick="A.edit('pagamenti','${p.id}')">Modifica</button></td></tr>`).join('')}<tr class="tot"><td colspan="5">Totale</td><td class="r">${eur(l.reduce((t,p)=>t+num(p.importo),0))}</td><td></td></tr></table></div>`},
@@ -1161,7 +1169,7 @@ function avvisiPayload(){
  const scadenze=allScad().filter(s=>!s.fatta&&s.data&&s.data>=lo&&s.data<=hi).map(s=>({titolo:s.titolo,data:s.data,immobile:imm(s.immobile)?.nome||'',pre:+s.pre||7}));
  const m0=today().slice(0,7),mm=[-2,-1,0,1].map(k=>{const[y,m]=m0.split('-').map(Number);return iso(new Date(y,m-1+k,1)).slice(0,7)});
  const canoni=db.contratti.filter(c=>!c.chiuso&&c.inizio&&(num(c.canone)+num(c.rimborso))>0).map(c=>{const pagato={};
-  mm.forEach(m=>{const v=db.pagamenti.filter(p=>p.contratto===c.id&&p.mese===m&&['canone','rimborso'].includes(p.tipo)).reduce((a,p)=>a+num(p.importo),0);if(v)pagato[m]=+v.toFixed(2)});
+  mm.forEach(m=>{const v=db.pagamenti.filter(p=>p.contratto===c.id&&p.mese===m&&['canone','rimborso'].includes(p.tipo)).reduce((a,p)=>a+num(p.importo)+num(p.abbuono),0);if(v)pagato[m]=+v.toFixed(2)});
   return{inquilino:c.inquilino,immobile:imm(c.immobile)?.nome||'',atteso:+(num(c.canone)+num(c.rimborso)).toFixed(2),giorno:+c.giorno||5,inizio:c.inizio,fine:c.fine||'',pagato}});
  return{attivo:true,mesi:mm,scadenze,canoni};
 }
@@ -1382,7 +1390,7 @@ Object.assign(A,{
    ${res>0?`<label>Data incasso<input id="inc_d" type="date" value="${today()}"></label><button class="pri" style="width:100%;margin-bottom:12px" onclick="A.incReg('${cid}',${res})">Incassato tutto (${eur(res)})</button>
    <label>Incasso parziale (€)<input id="inc_p" type="number" step="any" inputmode="decimal" placeholder="es. 150"></label><button style="width:100%" onclick="A.incReg('${cid}',null)">Registra parziale</button><p class="mut">Con un incasso parziale il resto rimane “da incassare”.</p>`:''}`)},
  incReg(cid,amt){const c=con(cid),m=mese;let a=amt==null?parseFloat(String($('#inc_p').value||'').replace(',','.')):amt;if(!(a>0))return toast('Inserisci un importo',true);
-  const d=$('#inc_d')?.value||today(),pg=t=>db.pagamenti.filter(p=>p.contratto===cid&&p.mese===m&&p.tipo===t).reduce((s,p)=>s+num(p.importo),0);
+  const d=$('#inc_d')?.value||today(),pg=t=>db.pagamenti.filter(p=>p.contratto===cid&&p.mese===m&&p.tipo===t).reduce((s,p)=>s+num(p.importo)+num(p.abbuono),0);
   const resC=Math.max(0,num(c.canone)-pg('canone')),aC=Math.min(a,resC),aR=+(a-aC).toFixed(2);
   if(aC>0.004)db.pagamenti.push({id:uid(),data:d,immobile:c.immobile,contratto:cid,tipo:'canone',mese:m,importo:+aC.toFixed(2),note:''});
   if(aR>0.004)db.pagamenti.push({id:uid(),data:d,immobile:c.immobile,contratto:cid,tipo:'rimborso',mese:m,importo:aR,note:''});
@@ -1458,7 +1466,7 @@ R.scheda=function(){
   return`<button class="li bli" onclick="A.bolDett('${b.id}')"><div style="min-width:0"><div class="t">${esc(b.tipo)} · ${eur(b.importo)}</div><div class="mut">${b.da?fd(b.da)+' – '+fd(b.a):''}${b.scadenza?' · scade '+fd(b.scadenza):''}${r&&r.rows.length?` · ${r.manual?'quote a mano':'per giorni'} · ${np}/${r.rows.length} pagate`:''}</div></div><span>${b.pagata?'<span class="badge ok">pagata</span>':'<span class="badge warn">da pagare</span>'}${b.ripartire?(b.rimborsata?'<span class="badge ok">rimborsata</span>':'<span class="badge bad">da recuperare</span>'):''}</span></button>`}).join('');
  const sca=allScad().filter(s=>s.immobile===i.id&&!s.fatta).slice(0,4);
  const sto=db.contratti.filter(c=>c.immobile===i.id&&!attivoC(c)).sort((a,b)=>(fineC(b)).localeCompare(fineC(a)));
- const pag=db.pagamenti.filter(p=>p.immobile===i.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')).slice(0,5);
+ const pag=db.pagamenti.filter(p=>!p.abbuono&&p.immobile===i.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')).slice(0,5);
  const doc=db.documenti.filter(d=>d.immobile===i.id).slice(-5).reverse();
  const backL=schedaBack==='categoria'&&catG?GRUPPI[catG][0]:schedaBack==='immobili'?'Immobili':'Home';
  return`<button class="back" onclick="A.schedaBack()">‹ ${backL}</button>
@@ -1733,7 +1741,7 @@ R.lista=function(){
   const can=M.rows.filter(r=>fI(r.c.immobile)&&r.st!=='ok');
   const qb=[];db.bollette.filter(b=>fI(b.immobile)).forEach(b=>quoteBolletta(b).filter(r=>!r.pagata).forEach(r=>qb.push({b,r})));
   const tot=can.reduce((t,r)=>t+r.att-r.paid,0)+qb.reduce((t,x)=>t+(x.r.residuo??x.r.quota),0);
-  const pl=db.pagamenti.filter(p=>fI(p.immobile)&&(pagAll||p.mese===mese)).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  const pl=db.pagamenti.filter(p=>!p.abbuono&&fI(p.immobile)&&(pagAll||p.mese===mese)).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
   return top(`A.edit('pagamenti',null,{immobile:'${LI}',data:today(),mese:mese})`,`<input type="month" value="${mese}" style="width:auto;margin:0" onchange="A.setMese(this.value)" aria-label="Mese">`)+
   `<div class="tiles"><div class="tile t1"><div class="k">Incassato</div><div class="v">${eur(pl.filter(p=>p.mese===mese).reduce((t,p)=>t+num(p.importo),0))}</div><div class="s">${mlabel(mese)}</div></div><div class="tile t2"><div class="k">Da riscuotere</div><div class="v">${eur(tot)}</div><div class="s">canoni e bollette</div></div></div>
   <div class="sec"><h2>Da riscuotere</h2></div><div class="card">${can.map(r=>`<div class="li"><div style="min-width:0"><div class="t">${esc(r.c.inquilino)}</div><div class="mut">Canone ${mlabel(mese).toLowerCase()} · ${esc(imm(r.c.immobile)?.nome||'')}${r.c.stanza?' · '+esc(r.c.stanza):''} · ${r.paid>0?'pagato '+eur(r.paid)+' di '+eur(r.att):eur(r.att)} · entro ${fd(r.due)}</div></div><div class="acts"><span class="badge ${r.st}">${eur(r.att-r.paid)}</span><button class="pri" onclick="A.incSlot('${r.c.id}')">Incassato</button></div></div>`).join('')}
@@ -1919,24 +1927,25 @@ A.cal=iid=>A.scheda(iid,view);
 
 
 /* ===== Pagamento ricevuto (un pagamento salda più pendenze), incassi parziali, modalità, note, calendario annuale ===== */
-const MODP={bonifico:'Bonifico',contanti:'Contanti',caparra:'Dalla caparra',altro:'Altro'};
-const modL=k=>MODP[k]||'';
+let MODP_ALL;const MODP={bonifico:'Bonifico',contanti:'Contanti',caparra:'Dalla caparra',altro:'Altro'};
+let modL=k=>MODP[k]||'';
 {const _n=normalize;normalize=x=>{x=_n(x);x.versamenti=x.versamenti||[];return x}}
 db.versamenti=db.versamenti||[];
 const MESI_B=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+const val=p=>num(p.importo)+num(p.abbuono);
 const r2=n=>Math.round((+n||0)*100)/100;
 const parseE=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
 const linesV=vid=>db.pagamenti.filter(p=>p.versamento===vid);
 const allocV=v=>r2(linesV(v.id).reduce((t,p)=>t+num(p.importo),0));
 /* credito dell'inquilino = somma (ricevuto − assegnato alle pendenze) di tutti i suoi pagamenti */
-const creditoC=cid=>r2(db.versamenti.filter(v=>v.contratto===cid).reduce((t,v)=>t+num(v.importo)-allocV(v),0));
+let creditoC=cid=>r2(db.versamenti.filter(v=>v.contratto===cid).reduce((t,v)=>t+num(v.importo)-allocV(v),0));
 /* caparra (cauzione) usata per pagare */
 const caparraUsata=cid=>r2(db.versamenti.filter(v=>v.contratto===cid&&v.modalita==='caparra').reduce((t,v)=>t+num(v.importo),0));
 {const _cz=cauz;cauz=function(c){const z=_cz(c),u=caparraUsata(c.id);if(u>0.004){z.usata=u;z.ricLordo=z.ric;z.ric=Math.max(0,r2(z.ric-u));z.saldo=(c.chiusura||{}).restituitaIl?0:z.ric;if(z.ric<=0.004&&!(c.chiusura||{}).restituitaIl){z.st='usata per pagamenti';z.k=''}}return z}}
 
 /* --- quote bollette: pagato effettivo (anche parziale) --- */
 {const _qb=quoteBolletta;quoteBolletta=function(b){const rows=_qb(b);rows.forEach(r=>{const l=db.pagamenti.filter(p=>p.bolletta===b.id&&p.contratto===r.c.id);
- if(l.length){r.pagato=r2(l.reduce((t,p)=>t+num(p.importo),0));r.pagata=r.pagato>=r.quota-0.005}else r.pagato=r.pagata?r2(r.quota):0;
+ if(l.length){r.pagato=r2(l.reduce((t,p)=>t+val(p),0));r.pagata=r.pagato>=r.quota-0.005}else r.pagato=r.pagata?r2(r.quota):0;
  r.residuo=Math.max(0,r2(r.quota-r.pagato))});return rows}}
 syncPagB=function(b){const rows=quoteBolletta(b);b.rimborsata=rows.length>0&&rows.every(r=>r.pagata)};
 quoteAperte=function(c){let t=0;db.bollette.filter(b=>b.immobile===c.immobile).forEach(b=>{const r=quoteBolletta(b).find(x=>x.c.id===c.id);if(r)t+=r.residuo});return r2(t)};
@@ -1946,7 +1955,7 @@ const ymAdd=(m,n)=>{const[y,mm]=m.split('-').map(Number);return iso(new Date(y,m
 function rataInfo(c,m){const[y,mm]=m.split('-').map(Number),first=m+'-01',last=iso(new Date(y,mm,0)),dim=new Date(y,mm,0).getDate();
  const f=fineC(c),att=r2(num(c.canone)+num(c.rimborso));
  const dovuta=!!(c.inizio&&c.inizio<=last&&(!f||f>=first)&&att>0);
- const l=db.pagamenti.filter(p=>p.contratto===c.id&&p.mese===m&&['canone','rimborso'].includes(p.tipo)),paid=r2(l.reduce((t,p)=>t+num(p.importo),0));
+ const l=db.pagamenti.filter(p=>p.contratto===c.id&&p.mese===m&&['canone','rimborso'].includes(p.tipo)),paid=r2(l.reduce((t,p)=>t+val(p),0));
  const due=`${m}-${String(Math.min(+c.giorno||5,dim)).padStart(2,'0')}`;
  return{dovuta,att,paid,res:Math.max(0,r2(att-paid)),due,l}}
 function pendItem(c,key){
@@ -1955,7 +1964,7 @@ function pendItem(c,key){
  if(key.startsWith('b:')){const b=db.bollette.find(x=>x.id===key.slice(2));if(!b)return null;const q=quoteBolletta(b).find(x=>x.c.id===c.id);if(!q)return null;
   const multi=quoteBolletta(b).length>1;
   return{key,tipo:'bolletta',b,lab:`${tipoB(b.tipo)}${b.da?' '+fd(b.da)+'–'+fd(b.a):''}`,sub:`${multi?`quota ${eur(q.quota)} su ${eur(b.importo)}`:`bolletta ${eur(b.importo)}`}${b.scadenza?' · scade '+fd(b.scadenza):''}`,dov:r2(q.quota),paid:q.pagato,res:q.residuo,scad:b.scadenza||b.a||b.da||'',multi,l:db.pagamenti.filter(p=>p.bolletta===b.id&&p.contratto===c.id)}}
- if(key==='c'){const l=db.pagamenti.filter(p=>p.contratto===c.id&&p.tipo==='cauzione'),paid=r2(l.reduce((t,p)=>t+num(p.importo),0));if(!num(c.cauzione)&&!l.length)return null;
+ if(key==='c'){const l=db.pagamenti.filter(p=>p.contratto===c.id&&p.tipo==='cauzione'),paid=r2(l.reduce((t,p)=>t+val(p),0));if(!num(c.cauzione)&&!l.length)return null;
   const res=c.cauzioneIncassata&&!l.length?0:Math.max(0,r2(num(c.cauzione)-paid));
   return{key,tipo:'cauzione',lab:'Caparra / cauzione',sub:`importo ${eur(c.cauzione)}`,dov:num(c.cauzione),paid:c.cauzioneIncassata&&!l.length?num(c.cauzione):paid,res,scad:c.inizio||'',l}}
  return null}
@@ -1969,7 +1978,7 @@ const apertoC=c=>r2(pendenze(c,0).reduce((t,p)=>t+p.res,0));
 
 /* --- crea le righe di incasso per una pendenza --- */
 function righePend(c,key,a,V){const base={data:V.data,immobile:c.immobile,contratto:c.id,versamento:V.id,modalita:V.modalita};const out=[];
- if(key.startsWith('r:')){const m=key.slice(2),r=rataInfo(c,m),pc=r.l.filter(p=>p.tipo==='canone').reduce((t,p)=>t+num(p.importo),0);
+ if(key.startsWith('r:')){const m=key.slice(2),r=rataInfo(c,m),pc=r.l.filter(p=>p.tipo==='canone').reduce((t,p)=>t+val(p),0);
   const aC=Math.min(a,Math.max(0,r2(num(c.canone)-pc))),aR=r2(a-aC);
   if(aC>0.004)out.push({id:uid(),...base,tipo:'canone',mese:m,importo:r2(aC),note:''});
   if(aR>0.004)out.push({id:uid(),...base,tipo:'rimborso',mese:m,importo:aR,note:''})}
@@ -1995,14 +2004,14 @@ A.pagRic=function(cid,opt={}){const c=con(cid);if(!c)return;
   <span><b>${esc(p.lab)}</b>${p.fut?' <span class="badge">anticipo</span>':''}${p.scad&&p.scad<today()&&p.res>0.004&&p.tipo!=='cauzione'?' <span class="badge bad">scaduta</span>':''}<br><span class="mut">${p.sub}${p.paid>0.004?' · già pagato '+eur(p.paid):''}</span>
   ${p.tipo==='bolletta'&&p.multi?`<br><button type="button" class="lnk" onclick="A.bolDett('${p.b.id}')">Modifica ripartizione tra inquilini</button>`:''}</span></label>
   <div class="pra"><span class="mut">residuo ${eur(p.res)}</span><input class="pin" data-i="${k}" type="number" step="0.01" min="0" inputmode="decimal" value="${p.res.toFixed(2)}" oninput="A.prCalc(this)" aria-label="Importo pagato per ${esc(p.lab)}"${p.res<=0.004?' disabled':''}></div>
-  ${solo&&p.l.length?`<div class="prh">${p.l.map(x=>{const v=db.versamenti.find(y=>y.id===x.versamento);return`<div class="li"><div class="mut">${fd(x.data)} · ${x.tipo} · <b>${eur(x.importo)}</b>${(x.modalita||v?.modalita)?' · '+modL(x.modalita||v?.modalita):''}${v&&v.note?' · '+esc(v.note):x.note&&x.tipo!=='bolletta'?' · '+esc(x.note):''}</div><button type="button" class="danger" onclick="A.prAnnulla('${x.id}')">Annulla</button></div>`}).join('')}</div>`:''}
+  ${solo&&p.l.length?`<div class="prh">${p.l.map(x=>{const v=db.versamenti.find(y=>y.id===x.versamento);return`<div class="li"><div class="mut">${fd(x.data)} · ${x.tipo} · <b>${amtL(x)}</b>${(x.modalita||v?.modalita)?' · '+modL(x.modalita||v?.modalita):''}${v&&v.note?' · '+esc(v.note):x.note&&x.tipo!=='bolletta'?' · '+esc(x.note):''}</div><button type="button" class="danger" onclick="A.prAnnulla('${x.id}')">Annulla</button></div>`}).join('')}</div>`:''}
  </div>`;
  const tot=items.reduce((t,p)=>t+p.res,0);
  _showPR(`<h3>${solo?'Incasso':'Pagamento ricevuto'} · ${esc(c.inquilino)}</h3>
  <p class="mut">${esc(imm(c.immobile)?.nome||'')}${c.stanza?' · '+esc(c.stanza):''}${!solo?` · da saldare <b>${eur(tot)}</b>`:''}${cr>0.004?` · credito <b>${eur(cr)}</b>`:''}${cz.ric>0.004?` · caparra disponibile <b>${eur(cz.ric)}</b>`:''}
  <button type="button" class="lnk" onclick="A.calInq('${cid}')">Calendario pagamenti</button></p>
  <div class="row"><label>Data pagamento<input id="pr_d" type="date" value="${today()}"></label><label>Modalità<select id="pr_m" onchange="A.prMod()">${Object.entries(MODP).map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select></label></div>
- <label>Importo ricevuto (€)<input id="pr_i" type="number" step="0.01" min="0" inputmode="decimal" placeholder="es. 450" oninput="A.prCalc()"></label>
+ <label><span id="pr_il">Importo ricevuto (€)</span><input id="pr_i" type="number" step="0.01" min="0" inputmode="decimal" placeholder="es. 450" oninput="A.prCalc()"></label>
  ${cr>0.004?`<label class="chk"><input type="checkbox" id="pr_cr" onchange="A.prCalc()"> Usa anche il credito disponibile (${eur(cr)})</label>`:''}
  <div class="sec" style="margin-top:6px"><h2 style="font-size:16px">${solo?'Pendenza':'Pendenze da saldare'}</h2>${solo?'':`<button type="button" class="lnk" onclick="A.prAnt()">${PR.ant>1?'Meno mesi in anticipo':'Mostra più mesi in anticipo'}</button>`}</div>
  <div class="card plist">${items.length?items.map(riga).join(''):'<p class="mut" style="margin:0">Nessuna pendenza aperta. 👍 Se registri comunque un importo, resta come credito dell\'inquilino.</p>'}</div>
@@ -2125,7 +2134,7 @@ const nS=n=>(+n||0).toLocaleString('it-IT',{maximumFractionDigits:2});
 const CALST={ok:'pagato',part:'parziale',late:'parziale e scaduto',bad:'scaduto',open:'da pagare',fut:'futuro',nd:'non dovuto'};
 A.calCell=function(cid,ri,k){const c=con(cid),x=window._calRows[ri].cells[k],r=window._calRows[ri];
  const items=x.keys.map(key=>pendItem(c,key)).filter(Boolean);
- $('#calx').innerHTML=`<div class="card" style="margin-top:8px"><h3 style="margin:0 0 4px">${esc(r.lab)} · ${mlabel(x.m)}</h3>${items.map(p=>`<div class="li"><div style="min-width:0"><div class="t">${esc(p.lab)}</div><div class="mut">${p.sub} · pagato ${eur(p.paid)} su ${eur(p.dov)}</div>${p.l.map(l=>{const v=db.versamenti.find(y=>y.id===l.versamento);return`<div class="mut">↳ ${fd(l.data)} · ${eur(l.importo)}${(l.modalita||v?.modalita)?' · '+modL(l.modalita||v?.modalita):''}${v&&v.note?' · '+esc(v.note):''}</div>`}).join('')}</div><button type="button" class="${p.res>0.004?'pri':''}" onclick="A.pagRic('${cid}',{solo:'${p.key}'})">${p.res>0.004?'Incassa '+eur(p.res):'Dettaglio'}</button></div>`).join('')}</div>`;
+ $('#calx').innerHTML=`<div class="card" style="margin-top:8px"><h3 style="margin:0 0 4px">${esc(r.lab)} · ${mlabel(x.m)}</h3>${items.map(p=>`<div class="li"><div style="min-width:0"><div class="t">${esc(p.lab)}</div><div class="mut">${p.sub} · pagato ${eur(p.paid)} su ${eur(p.dov)}</div>${p.l.map(l=>{const v=db.versamenti.find(y=>y.id===l.versamento);return`<div class="mut">↳ ${fd(l.data)} · ${amtL(l)}${(l.modalita||v?.modalita)?' · '+modL(l.modalita||v?.modalita):''}${v&&v.note?' · '+esc(v.note):''}</div>`}).join('')}</div><button type="button" class="${p.res>0.004?'pri':''}" onclick="A.pagRic('${cid}',{solo:'${p.key}'})">${p.res>0.004?'Incassa '+eur(p.res):'Dettaglio'}</button></div>`).join('')}</div>`;
  $('#calx').scrollIntoView({block:'nearest'})};
 
 /* --- Scheda immobile: sezione "Pagamento ricevuto" --- */
@@ -2138,13 +2147,114 @@ function pagCard(i){const m=modalita(i);if(m==='nessuno'||isVac(i))return'';cons
  return`<div class="sec"><h2>Pagamento ricevuto</h2></div><div class="card">${m==='singolo'&&att.length===1&&!ex.length?'<p class="mut" style="margin:0 0 6px">Registra un pagamento e scegli quali pendenze salda.</p>':`<p class="mut" style="margin:0 0 6px">Scegli chi ha pagato:</p>`}
  <div class="pinqs">${att.map(c=>btn(c)).join('')}${ex.map(c=>btn(c,true)).join('')}</div>
  <div class="row" style="margin-top:6px">${att.map(c=>`<button class="lnk" onclick="A.calInq('${c.id}')">Calendario ${esc(c.inquilino)}</button>`).join('')}</div>
- ${vs.length?`<h3 style="margin:12px 0 2px;font-size:15px">Ultimi pagamenti ricevuti</h3>${vs.map(v=>`<button class="li bli" onclick="A.versDett('${v.id}')"><div style="min-width:0"><div class="t">${eur(v.importo)} · ${esc(con(v.contratto)?.inquilino||'')}</div><div class="mut">${fd(v.data)} · ${modL(v.modalita)} · ${linesV(v.id).length} pendenze${v.note?' · '+esc(v.note.slice(0,60)):''}</div></div><span class="badge">${modL(v.modalita)}</span></button>`).join('')}`:''}</div>`}
-{const _s=R.scheda;R.scheda=function(){let h=_s();const i=imm(schedaI);if(!i||isVac(i))return h;const pc=pagCard(i);if(!pc)return h;
- const q=qaBar(i.id),k=h.indexOf(q);return k>=0?h.slice(0,k+q.length)+pc+h.slice(k+q.length):pc+h}}
+ ${vs.length?`<h3 style="margin:12px 0 2px;font-size:15px">Ultimi pagamenti ricevuti</h3>${vs.map(v=>`<button class="li bli" onclick="A.versDett('${v.id}')"><div style="min-width:0"><div class="t">${v.modalita==='abbuono'?'Abbuono '+eur(v.abbuono):eur(v.importo)} · ${esc(con(v.contratto)?.inquilino||'')}</div><div class="mut">${fd(v.data)} · ${modL(v.modalita)} · ${linesV(v.id).length} pendenze${v.note?' · '+esc(v.note.slice(0,60)):''}</div></div><span class="badge">${v.modalita==='abbuono'?'−'+eur(v.abbuono):modL(v.modalita)}</span></button>`).join('')}`:''}</div>`}
+/* v19: sezione "Pagamento ricevuto" rimossa dalla scheda immobile: il pulsante è sulla card di ogni inquilino */
 /* card della stanza/inquilino: pagamento e calendario */
 {const _sl=slotHtml;slotHtml=function(i,s){let h=_sl(i,s);const c=occSlot(i,s).find(x=>x.inizio<=today())||occSlot(i,s)[0];if(!c)return h;
  return h.replace('<div class="acts" style="margin-top:6px">',`<div class="acts" style="margin-top:6px"><button class="pri" onclick="A.pagRic('${c.id}')">Pagamento ricevuto</button><button onclick="A.calInq('${c.id}')">Calendario</button>`).replace(/<button class="pri" onclick="A.incSlot\('[^']+'\)">Incassato<\/button>/,`<button onclick="A.incSlot('${c.id}')">Incassa mese</button>`)}}
 {const _cd=A.cDett;A.cDett=function(cid){_cd(cid);const r=$('#dlg .row');if(r)r.insertAdjacentHTML('afterbegin',`<button class="pri" onclick="A.pagRic('${cid}')">Pagamento ricevuto</button><button onclick="A.calInq('${cid}')">Calendario pagamenti</button>`)}}
+
+
+/* ===== v18: abbuoni, arrotondamenti, proroga contratti ===== */
+MODP_ALL={...MODP,abbuono:'Abbuonato'};
+modL=k=>MODP_ALL[k]||'';
+const amtL=p=>p.abbuono?`${eur(p.abbuono)} abbuonati`:eur(p.importo);
+creditoC=cid=>r2(db.versamenti.filter(v=>v.contratto===cid).reduce((t,v)=>t+num(v.importo)-allocV(v)-num(v.arrotondamento),0));
+/* Pagamento: con "Abbuonato" la pendenza si chiude senza incasso (non conta nei redditi) */
+{const _pr=A.pagRic;A.pagRic=function(cid,opt={}){_pr(cid,opt);if(!opt.solo)return;const s=$('#pr_m');if(s&&!s.querySelector('option[value="abbuono"]'))s.insertAdjacentHTML('beforeend','<option value="abbuono">Abbuonato (nessun incasso)</option>')}}
+{const _pm=A.prMod;A.prMod=function(){const m=$('#pr_m').value,lab=$('#pr_il');if(lab)lab.textContent=m==='abbuono'?'Importo abbuonato (€)':'Importo ricevuto (€)';
+ if(m==='abbuono'){const t=A.prSel().tot;$('#pr_i').value=(t||PR.items[0]?.res||0).toFixed(2);A.prCalc();return}return _pm()}}
+{const _pc=A.prCalc;A.prCalc=function(src){_pc(src);if($('#pr_m')?.value!=='abbuono')return;const s=A.prSel(),a=Math.max(0,parseE($('#pr_i').value)),d=r2(a-s.tot);
+ $('#pr_tot').innerHTML=`<div class="prg"><span>Totale selezionato</span><b>${eur(s.tot)}</b><span>Importo abbuonato</span><b>${eur(a)}</b></div><div style="margin-top:6px">${Math.abs(d)<0.005&&a>0?'<span class="tok">✓ La pendenza verrà chiusa senza incasso (l\'abbuono non conta tra gli incassi).</span>':d>0?'<span class="tbad">L\'abbuono non può superare il residuo.</span>':`<span class="twarn">Resteranno da pagare ${eur(-d)}.</span>`}</div>`}}
+{const _ps=A.prSave;A.prSave=async function(){if($('#pr_m')?.value!=='abbuono')return _ps();
+ const c=con(PR.cid),s=A.prSel(),d=$('#pr_d').value,a=r2(Math.max(0,parseE($('#pr_i').value))),note=$('#pr_n').value.trim();
+ if(!d)return toast('Inserisci la data',true);if(!a)return toast('Inserisci l\'importo abbuonato',true);if(!s.l.length)return toast('Seleziona la pendenza',true);
+ if(a>s.tot+0.005||s.l.some(x=>x.a>x.p.res+0.005))return toast('L\'abbuono non può superare il residuo',true);
+ const V={id:uid(),contratto:c.id,immobile:c.immobile,data:d,modalita:'abbuono',importo:0,abbuono:a,note,creato:today()};let rest=a;const nuove=[];
+ s.l.forEach(x=>{const q=r2(Math.min(x.a,rest));rest=r2(rest-q);if(q>0.004)righePend(c,x.p.key,q,V).forEach(p=>{p.abbuono=p.importo;p.importo=0;nuove.push(p)})});
+ db.versamenti.push(V);db.pagamenti.push(...nuove);dopoModifica();$('#dlg').close();commit();toast(`Abbuonati ${eur(a)}`)}}
+{const _vd=A.versDett;A.versDett=function(vid){_vd(vid);const v=db.versamenti.find(x=>x.id===vid);if(!v)return;const t=$('#dlg table');if(!t)return;
+ const l=linesV(vid);t.querySelectorAll('tr').forEach((tr,k)=>{const p=l[k-1];if(p&&p.abbuono&&tr.cells[1])tr.cells[1].textContent=amtL(p)});
+ if(v.modalita==='abbuono'){const tot=t.querySelector('tr.tot td.r');if(tot)tot.textContent=eur(v.abbuono)+' abbuonati';const h=$('#dlg h3');if(h)h.textContent=`Abbuono del ${fd(v.data)} · ${eur(v.abbuono)}`}
+ if(num(v.arrotondamento)){t.querySelectorAll('tr').forEach(tr=>{if(/Rimasto come credito/.test(tr.textContent))tr.remove()});t.insertAdjacentHTML('beforeend',`<tr><td>Arrotondamento (differenza saldata)</td><td class="r">${eur(v.arrotondamento)}</td></tr>`)}}}
+
+/* --- Proroga del contratto --- */
+A.proroga=function(cid){const c=con(cid);const base=c.fine||c.inizio||today();
+ openForm('Proroga contratto · '+esc(c.inquilino),`<p class="mut">Fine attuale: <b>${c.fine?fd(c.fine):'senza fine'}</b>. Le rate d'affitto verranno generate fino alla nuova data.</p>
+ <label>Nuova data di fine<input name="fine" type="date" required min="${esc(addDays(base,1))}"></label>
+ <label>Decorrenza proroga<input name="dal" type="date" value="${esc(c.fine?addDays(c.fine,1):'')}"></label>
+ <div class="row"><label>Nuovo canone mensile (facoltativo)<input name="canone" type="number" step="0.01" placeholder="${esc(c.canone)}"></label><label>Nuove spese mensili (facoltativo)<input name="rimborso" type="number" step="0.01" placeholder="${esc(c.rimborso||0)}"></label></div>
+ <label>Contratto / accordo di proroga (facoltativo)<input name="file" type="file" accept=".pdf,image/*,.doc,.docx"></label>
+ <label>Note<textarea name="note" placeholder="es. proroga concordata via email, registrata il…"></textarea></label>
+ <p class="mut">Se cambi canone o spese, il nuovo importo vale per tutte le rate non ancora incassate.</p>`,async fd=>{
+  const fine=fd.get('fine');if(!fine)throw new Error('Inserisci la nuova data di fine');if(c.fine&&fine<=c.fine)throw new Error('La nuova fine deve essere successiva a quella attuale');
+  const P={id:uid(),data:today(),dal:fd.get('dal')||'',fineVecchia:c.fine||'',fine,note:fd.get('note')||''};
+  const cn=fd.get('canone'),rb=fd.get('rimborso');if(cn!==''&&cn!=null){P.canoneVecchio=c.canone;P.canone=+cn;c.canone=+cn}if(rb!==''&&rb!=null){P.rimborsoVecchio=c.rimborso;P.rimborso=+rb;c.rimborso=+rb}
+  const f=fd.get('file');if(f&&f.size){const up=await uploadFile(f);const D={id:uid(),nome:'Proroga '+c.inquilino+' fino al '+fd2(fine),categoria:'contratto',immobile:c.immobile,contratto:c.id,rif:'contratti:'+c.id,note:'Proroga',...up};db.documenti.push(D);P.doc=D.id}
+  c.proroghe=[...(c.proroghe||[]),P];c.fine=fine;if(c.chiuso&&fine>=today())c.chiuso=false;commit();toast('Contratto prorogato al '+fd2(fine))})};
+const fd2=d=>fd(d);
+A.prorogaAnn=function(cid){const c=con(cid),P=(c.proroghe||[]).at(-1);if(!P)return;
+ if(!confirm(`Annullare la proroga al ${fd(P.fine)}? La fine torna al ${P.fineVecchia?fd(P.fineVecchia):'—'}${P.canone!=null?' e il canone a '+eur(P.canoneVecchio):''}.${P.doc?'\nIl documento allegato resta in Documenti.':''}`))return;
+ c.fine=P.fineVecchia;if(P.canone!=null)c.canone=P.canoneVecchio;if(P.rimborso!=null)c.rimborso=P.rimborsoVecchio;c.proroghe=c.proroghe.slice(0,-1);$('#dlg').close();commit();toast('Proroga annullata')};
+{const _cd=A.cDett;A.cDett=function(cid){_cd(cid);const c=con(cid),r=$('#dlg .row');if(!r)return;
+ r.insertAdjacentHTML('beforeend',`<button onclick="A.proroga('${cid}')">Proroga contratto</button>`);
+ const pr=c.proroghe||[];if(pr.length){const h=[...$('#dlg').querySelectorAll('h3')].find(x=>x.textContent==='Documenti');
+  (h||r).insertAdjacentHTML('beforebegin',`<h3 style="margin-top:12px">Proroghe</h3>${pr.map((p,k)=>`<div class="li"><div style="min-width:0"><div class="t">dal ${p.fineVecchia?fd(p.fineVecchia):'—'} al ${fd(p.fine)}</div><div class="mut">${p.dal?'decorrenza '+fd(p.dal)+' · ':''}inserita il ${fd(p.data)}${p.canone!=null?' · canone '+eur(p.canoneVecchio)+' → '+eur(p.canone):''}${p.rimborso!=null?' · spese '+eur(p.rimborsoVecchio)+' → '+eur(p.rimborso):''}${p.note?' · '+esc(p.note):''}</div></div><div class="acts">${p.doc&&db.documenti.some(d=>d.id===p.doc)?`<button onclick="A.open('${p.doc}')">Documento</button>`:''}${k===pr.length-1?`<button class="danger" onclick="A.prorogaAnn('${cid}')">Annulla</button>`:''}</div></div>`).join('')}`)}}}
+/* bolletta: allegare il PDF in qualsiasi momento */
+{const _bd=A.bolDett;A.bolDett=function(id){_bd(id);const r=[...$('#dlg').querySelectorAll('.row')].find(x=>/Modifica bolletta/.test(x.textContent));if(r)r.insertAdjacentHTML('afterbegin',`<button onclick="A.edit('bollette','${id}')">📎 Allega PDF</button>`)}}
+
+
+/* ===== v20: sezione Ex inquilini ===== */
+SUB.push('exinq');
+let EX={q:'',imm:'',f:''};
+const isEx=c=>!attivoC(c)&&!isVac(imm(c.immobile)||{});
+function exInfo(c){const z=cauz(c),ch=c.chiusura||{},pg=db.pagamenti.filter(p=>p.contratto===c.id),inc=r2(pg.reduce((t,p)=>t+num(p.importo),0)),abb=r2(pg.reduce((t,p)=>t+num(p.abbuono),0));
+ const vs=db.versamenti.filter(v=>v.contratto===c.id).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+ const sciolti=pg.filter(p=>!p.versamento&&num(p.importo)).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+ const ult=[vs[0]?.data,sciolti[0]?.data].filter(Boolean).sort().at(-1)||'';
+ const f=fineC(c),mesi=c.inizio&&f?Math.max(0,Math.round(diffDays(c.inizio,f)/30.44)):0;
+ return{z,ch,inc,abb,vs,sciolti,ult,aperto:apertoC(c),cred:creditoC(c.id),pend:pendenze(c,0),f,mesi,docs:docsFor('contratti',c.id)}}
+function exList(){const q=EX.q.trim().toLowerCase();
+ let l=db.contratti.filter(isEx).map(c=>({c,x:exInfo(c)}));
+ if(EX.imm)l=l.filter(o=>o.c.immobile===EX.imm);
+ if(q)l=l.filter(({c})=>[c.inquilino,c.cf,c.stanza,c.email,c.telefono,imm(c.immobile)?.nome,...(c.persone||[]).flatMap(p=>[p.nome,p.cf])].some(v=>String(v||'').toLowerCase().includes(q)));
+ if(EX.f==='pend')l=l.filter(o=>o.x.aperto>0.004);
+ if(EX.f==='cauz')l=l.filter(o=>o.x.z.st==='da restituire');
+ if(EX.f==='cred')l=l.filter(o=>o.x.cred>0.004);
+ l.sort((a,b)=>(b.x.f||'').localeCompare(a.x.f||''));
+ if(!l.length)return'<p class="mut">Nessun ex inquilino corrisponde ai filtri.</p>';
+ const tr=(k,v)=>v===''||v==null?'':`<tr><td>${k}</td><td class="r">${v}</td></tr>`;
+ return l.map(({c,x})=>{const i=imm(c.immobile)||{},ch=x.ch,z=x.z,pers=c.persone&&c.persone.length?c.persone:[{nome:c.inquilino,cf:c.cf}];
+  const bad=[x.aperto>0.004?`<span class="badge bad">da incassare ${eur(x.aperto)}</span>`:'<span class="badge ok">saldato</span>',z.st==='da restituire'?`<span class="badge bad">cauzione da restituire ${eur(z.ric)}</span>`:z.st==='chiusa'?'<span class="badge ok">cauzione chiusa</span>':z.st!=='nessuna'?`<span class="badge">${esc(z.st)}</span>`:'',x.cred>0.004?`<span class="badge warn">credito ${eur(x.cred)}</span>`:'',c.chiuso?'':'<span class="badge warn">scaduto, non archiviato</span>'].join(' ');
+  return`<details class="card exc"><summary><div style="min-width:0"><div class="t">${esc(c.inquilino)}</div><div class="mut">${esc(i.nome||'')}${c.stanza?' · '+esc(c.stanza):''} · ${fd(c.inizio)} → ${fd(x.f)}${c.fineEffettiva?' (uscita anticipata)':''}</div><div style="margin-top:4px">${bad}</div></div><span class="exar" aria-hidden="true">▾</span></summary>
+  <div class="exb">
+   <h3>Anagrafica</h3>${pers.map(p=>`<div class="li"><div style="min-width:0"><div class="t">${esc(p.nome||'')}</div><div class="mut">C.F. ${esc(p.cf||'—')}${p.nascita?' · nato/a a '+esc(p.nascita):''}${p.residenza?' · residenza '+esc(p.residenza):''}</div></div></div>`).join('')}
+   ${c.telefono||c.email?`<p class="mut" style="margin:4px 0">${c.telefono?`Tel. <a href="tel:${esc(c.telefono)}">${esc(c.telefono)}</a>`:''}${c.telefono&&c.email?' · ':''}${c.email?`Email <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:''}</p>`:''}
+   <div class="exg"><div><h3>Contratto</h3><table>${tr('Tipo',esc(TIPI_C[c.tipo]||''))}${tr('Periodo',`${fd(c.inizio)} → ${fd(x.f)}`)}${c.fineEffettiva&&c.fine?tr('Fine prevista',fd(c.fine)):''}${tr('Durata',x.mesi?x.mesi+' mesi':'')}${tr('Canone + spese',`${eur(c.canone)} + ${eur(c.rimborso||0)}`)}${tr('Regime',c.cedolare?'Cedolare secca':'Ordinario')}${c.registrazione?tr('Registrazione',esc(c.registrazione)):''}${(c.proroghe||[]).length?tr('Proroghe',c.proroghe.map(p=>'al '+fd(p.fine)).join(', ')):''}${c.chiusoIl?tr('Archiviato il',fd(c.chiusoIl)):''}</table></div>
+   <div><h3>Pagamenti</h3><table>${tr('Totale incassato',eur(x.inc))}${x.abb?tr('Abbuonato',eur(x.abb)):''}${tr('Pagamenti registrati',x.vs.length+x.sciolti.length)}${tr('Ultimo pagamento',x.ult?fd(x.ult):'—')}${tr('Da incassare',`<b>${eur(x.aperto)}</b>`)}${x.cred>0.004?tr('Credito non usato',eur(x.cred)):''}</table></div>
+   <div><h3>Cauzione</h3><table>${tr('Prevista',eur(c.cauzione||0))}${tr('Ricevuta',eur(z.ricLordo??z.ric))}${z.usata?tr('Usata per pagamenti',eur(z.usata)):''}${ch.restituitaIl?tr('Restituita',`${eur(ch.restituita)} il ${fd(ch.restituitaIl)}`):''}${num(ch.trattenute)?tr('Trattenute',`${eur(ch.trattenute)}${ch.motivo?' ('+esc(ch.motivo)+')':''}`):''}${tr('Stato',esc(z.st))}</table></div>
+   <div><h3>Riconsegna</h3><table>${ch.data?tr('Data',fd(ch.data)):tr('Data','non registrata')}${ch.luce!==undefined&&ch.luce!==''?tr('Lettura luce',esc(ch.luce)+' kWh'):''}${ch.acqua!==undefined&&ch.acqua!==''?tr('Lettura acqua',esc(ch.acqua)+' m³'):''}${ch.gas!==undefined&&ch.gas!==''?tr('Lettura gas',esc(ch.gas)+' m³'):''}${tr('Checklist',['chiavi','stato','utenze'].filter(k=>ch[k]).length+'/3')}${ch.note?tr('Note',esc(ch.note)):''}</table></div></div>
+   ${x.pend.length?`<h3>Pendenze aperte</h3>${x.pend.map(p=>`<div class="li"><div style="min-width:0"><div class="t">${esc(p.lab)}</div><div class="mut">${p.sub}</div></div><div class="acts"><b>${eur(p.res)}</b><button onclick="A.pagRic('${c.id}',{solo:'${p.key}'})">Incassa</button></div></div>`).join('')}`:''}
+   ${x.vs.length||x.sciolti.length?`<h3>Storico pagamenti</h3>${x.vs.slice(0,12).map(v=>`<button class="li bli" onclick="A.versDett('${v.id}')"><div style="min-width:0"><div class="t">${v.modalita==='abbuono'?'Abbuono '+eur(v.abbuono):eur(v.importo)}</div><div class="mut">${fd(v.data)} · ${modL(v.modalita)} · ${linesV(v.id).length} pendenze${v.note?' · '+esc(v.note.slice(0,70)):''}</div></div></button>`).join('')}${x.sciolti.slice(0,12).map(p=>`<div class="li"><div><div class="t">${eur(p.importo)} <span class="badge">${esc(p.tipo)}</span></div><div class="mut">${fd(p.data)}${p.note?' · '+esc(p.note):''}</div></div></div>`).join('')}${x.vs.length>12?`<p class="mut">…altri ${x.vs.length-12}: apri il calendario per lo storico completo.</p>`:''}`:''}
+   <h3>Documenti (${x.docs.length})</h3>${x.docs.map(d=>`<div class="li"><div style="min-width:0"><div class="t">${esc(d.nome)}</div><div class="mut">${esc(d.categoria)} · ${esc(d.filename||'')}</div></div><div class="acts"><button onclick="A.open('${d.id}')">Visualizza</button><button onclick="A.dlDoc('${d.id}')">Scarica</button></div></div>`).join('')||'<p class="mut" style="margin:0">Nessun documento.</p>'}
+   ${c.note?`<h3>Note</h3><p class="note" style="white-space:pre-wrap">${esc(c.note)}</p>`:''}
+   <div class="row" style="margin-top:10px">${x.aperto>0.004?`<button class="pri" onclick="A.pagRic('${c.id}')">Pagamento ricevuto</button>`:''}<button onclick="A.calInq('${c.id}',${(x.f||today()).slice(0,4)})">Calendario pagamenti</button><button onclick="A.chiusura('${c.id}')">Fine contratto e cauzione</button><button onclick="A.cDett('${c.id}')">Dettagli</button><button onclick="A.edit('documenti',null,{immobile:'${c.immobile}',contratto:'${c.id}',categoria:'contratto'})">Allega documento</button>${c.chiuso?`<button onclick="A.riapri('${c.id}')">Riapri contratto</button>`:`<button onclick="A.libera('${c.id}')">Archivia</button>`}</div>
+  </div></details>`}).join('')}
+R.exinq=function(){const all=db.contratti.filter(isEx),da=r2(all.reduce((t,c)=>t+apertoC(c),0)),cz=all.map(cauz).filter(z=>z.st==='da restituire');
+ const ims=[...new Set(all.map(c=>c.immobile))].map(imm).filter(Boolean).sort((a,b)=>a.nome.localeCompare(b.nome));
+ return`<div class="bar"><h2>Ex inquilini</h2></div>
+ <div class="tiles"><div class="tile t1"><div class="k">Ex inquilini</div><div class="v">${all.length}</div><div class="s">contratti chiusi o scaduti</div></div><div class="tile t2"><div class="k">Da incassare</div><div class="v">${eur(da)}</div><div class="s">${all.filter(c=>apertoC(c)>0.004).length} con pendenze</div></div><div class="tile t3"><div class="k">Cauzioni da restituire</div><div class="v">${eur(cz.reduce((t,z)=>t+z.ric,0))}</div><div class="s">${cz.length} contratti</div></div></div>
+ <div class="card exf"><label>Cerca<input type="search" value="${esc(EX.q)}" placeholder="nome, codice fiscale, stanza…" oninput="EX.q=this.value;A.exR()"></label>
+ <label>Immobile<select onchange="EX.imm=this.value;A.exR()"><option value="">Tutti</option>${ims.map(i=>`<option value="${i.id}"${EX.imm===i.id?' selected':''}>${esc(i.nome)}</option>`).join('')}</select></label>
+ <label>Mostra<select onchange="EX.f=this.value;A.exR()">${Object.entries({'':'Tutti',pend:'Con pendenze da incassare',cauz:'Con cauzione da restituire',cred:'Con credito non usato'}).map(([a,b])=>`<option value="${a}"${EX.f===a?' selected':''}>${b}</option>`).join('')}</select></label></div>
+ <div id="exl" aria-live="polite">${exList()}</div>`};
+A.exR=()=>{const e=$('#exl');if(e)e.innerHTML=exList()};
+A.exImm=iid=>{EX={q:'',imm:iid,f:''};A.go('exinq')};
+{const _a=R.altro;R.altro=()=>{const h=_a(),n=db.contratti.filter(isEx).length,da=db.contratti.filter(isEx).filter(c=>apertoC(c)>0.004).length;
+ const t=`<button class="tl g3" onclick="A.go('exinq')">${svg('doc',26)}<span><b>Ex inquilini</b><br><small>${n} in archivio${da?' · '+da+' con pendenze':''}</small></span></button>`;
+ const k=h.indexOf(`<button class="tl g1" onclick="A.go('cauzioni')">`);return k>=0?h.slice(0,k)+t+h.slice(k):h.replace('<div class="tiles2">','<div class="tiles2">'+t)}}
+{const _s=R.scheda;R.scheda=function(){let h=_s();const i=imm(schedaI);if(!i)return h;const n=db.contratti.filter(c=>c.immobile===i.id&&isEx(c)).length;if(!n)return h;
+ return h.replace(/(Storico contratti \(\d+\)<\/h2>)/,`$1<button class="lnk" onclick="A.exImm('${i.id}')">Ex inquilini</button>`)}}
 
 /* ===== Render e avvio ===== */
 function render(){
