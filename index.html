@@ -323,6 +323,31 @@ label.btnf:focus-within{outline:3px solid var(--pri);outline-offset:2px}
 .L-notte .sw{color:#E6EDF7;border-color:#22304F}.L-notte .sw input:checked+i{background:#C6F432}
 .L-facile .sw{font-size:18px}
 .vbars{display:flex;align-items:flex-end;gap:4px;height:110px;padding-top:6px}.vbars>div{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;position:relative;padding-bottom:16px}.vbars i{display:block;width:40%;max-width:12px;border-radius:3px 3px 0 0;min-height:1px}.vbars small{position:absolute;bottom:0;font-size:11px;color:var(--mut)}
+/* Pagamento ricevuto e calendario */
+dialog.wide{width:min(760px,96vw)}
+.plist{padding:4px 12px}
+.prow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #E6EEFC}.prow:first-child{border-top:0}
+.prow.fut{opacity:.85}
+.prc{flex:1 1 260px;align-items:flex-start;margin:0}.prc input{margin-top:4px;width:22px;height:22px;flex:none}
+.pra{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.pin{width:120px;margin:0;text-align:right}
+.prh{flex-basis:100%;padding-left:30px}.prh .li{padding:4px 0}
+.prtot{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.prg{display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.pinqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.pinq{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:10px 12px;min-height:56px;font-weight:400}
+.pinq .r{text-align:right}
+table.calg{width:100%;font-size:13px;table-layout:fixed}table.calg tr.cur th.rl{color:var(--pri)}.calnav{display:flex;align-items:center;justify-content:space-between;gap:8px}.calnav button{flex:none}table.calg th{text-align:center;padding:4px 2px}table.calg th.rl{text-align:left;white-space:nowrap;padding-right:8px}
+td.cc{padding:2px;text-align:center}
+td.cc button{width:100%;min-height:44px;padding:2px 4px;border-radius:10px;border:1px solid transparent;font-weight:700;display:flex;flex-direction:column;gap:0;align-items:center;justify-content:center;line-height:1.1;box-shadow:none}
+td.cc button small{font-weight:500;font-size:11px;overflow-wrap:anywhere}table.calg th.rl{width:44px}
+.cc.ok button,span.cc.ok{background:#E7F5EC;color:#166534}.cc.part button,span.cc.part,.cc.late button{background:#FDF1DC;color:#92400E}
+.cc.late button{border-color:#B42318}.cc.bad button,span.cc.bad{background:#FDEBE9;color:#B42318}
+.cc.open button,span.cc.open{background:#fff;color:var(--ink);border-color:#C5D6F5}.cc.fut button,span.cc.fut{background:#F4F6FA;color:#6B7690;border-color:#E2E8F3}
+td.cc.nd,span.cc.nd{color:#9AA3B5}
+.calleg{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.calleg span.cc{display:inline-block;min-width:22px;text-align:center;border-radius:6px;padding:1px 4px;font-weight:700;border:1px solid #E2E8F3}
+.L-notte .prtot{border-color:#22304F}.L-notte .cc.open button,.L-notte span.cc.open,.L-notte .cc.fut button,.L-notte span.cc.fut{background:#0E1626;color:#E6EDF7;border-color:#2B3B5E}
+.L-notte .cc.ok button,.L-notte span.cc.ok{background:#14532D;color:#BBF7D0}.L-notte .cc.part button,.L-notte .cc.late button,.L-notte span.cc.part{background:#5A3A08;color:#FDE68A}.L-notte .cc.bad button,.L-notte span.cc.bad{background:#5F1A14;color:#FECACA}
+.L-notte .prow,.L-notte .prow:first-child+.prow{border-color:#22304F}
 </style>
 </head>
 <body>
@@ -879,7 +904,7 @@ Object.assign(A,{
    const x=JSON.parse(t),n={imm:0,agg:0,skip:0};const byName=s=>db.immobili.find(i=>i.nome.trim().toLowerCase()===String(s||'').trim().toLowerCase());
    (x.immobiliPatch||[]).forEach(p=>{let i=byName(p.nome);if(!i){i={id:uid(),nome:p.nome,tipo:p.tipo||'lungo',indirizzo:'',note:''};db.immobili.push(i);n.imm++}
     Object.entries(p).forEach(([k,v])=>{if(k==='nome'||v===''||v==null)return;if(Array.isArray(v)&&Array.isArray(i[k])){v.forEach(o=>{if(!i[k].some(y=>y.nome===o.nome&&y.dal===o.dal))i[k].push({id:uid(),...o})})}else if(!i[k]||(Array.isArray(i[k])&&!i[k].length))i[k]=Array.isArray(v)?v.map(o=>({id:uid(),...o})):v})});
-   ['immobili','contratti','pagamenti','bollette','scadenze','documenti','prenotazioni','rendiconti'].forEach(k=>(x[k]||[]).forEach(o=>{o={...o};
+   ['immobili','contratti','pagamenti','bollette','scadenze','documenti','prenotazioni','rendiconti','versamenti'].forEach(k=>(x[k]||[]).forEach(o=>{o={...o};
     if(o.immobileNome){const i=byName(o.immobileNome);if(!i)throw new Error('Immobile non trovato: '+o.immobileNome);o.immobile=i.id;delete o.immobileNome}
     const dup=db[k].some(y=>(o.id&&y.id===o.id)||(k==='contratti'&&y.immobile===o.immobile&&y.inizio===o.inizio&&String(y.inquilino).toLowerCase()===String(o.inquilino).toLowerCase()));
     if(dup){n.skip++;return}if(!o.id)o.id=uid();db[k].push(o);n.agg++}));
@@ -1525,7 +1550,7 @@ function quoteBolletta(b){
  rows.forEach(r=>r.pagata=!!(qp[r.c.id]||(b.rimborsata&&qp[r.c.id]===undefined)));
  return rows;
 }
-const daRecB=b=>quoteBolletta(b).filter(r=>!r.pagata).reduce((t,r)=>t+r.quota,0);
+const daRecB=b=>quoteBolletta(b).filter(r=>!r.pagata).reduce((t,r)=>t+(r.residuo??r.quota),0);
 quoteAperte=function(c){let t=0;db.bollette.filter(b=>b.immobile===c.immobile).forEach(b=>{const r=quoteBolletta(b).find(x=>x.c.id===c.id);if(r&&!r.pagata)t+=r.quota});return t};
 {const _md=meseData;meseData=function(m){const r=_md(m);r.daRec=db.bollette.reduce((t,b)=>t+daRecB(b),0);return r}}
 /* registra/aggiorna/annulla l'incasso legato a ogni quota pagata */
@@ -1707,12 +1732,12 @@ R.lista=function(){
  if(LK==='incassi'){const M=meseData(mese);
   const can=M.rows.filter(r=>fI(r.c.immobile)&&r.st!=='ok');
   const qb=[];db.bollette.filter(b=>fI(b.immobile)).forEach(b=>quoteBolletta(b).filter(r=>!r.pagata).forEach(r=>qb.push({b,r})));
-  const tot=can.reduce((t,r)=>t+r.att-r.paid,0)+qb.reduce((t,x)=>t+x.r.quota,0);
+  const tot=can.reduce((t,r)=>t+r.att-r.paid,0)+qb.reduce((t,x)=>t+(x.r.residuo??x.r.quota),0);
   const pl=db.pagamenti.filter(p=>fI(p.immobile)&&(pagAll||p.mese===mese)).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
   return top(`A.edit('pagamenti',null,{immobile:'${LI}',data:today(),mese:mese})`,`<input type="month" value="${mese}" style="width:auto;margin:0" onchange="A.setMese(this.value)" aria-label="Mese">`)+
   `<div class="tiles"><div class="tile t1"><div class="k">Incassato</div><div class="v">${eur(pl.filter(p=>p.mese===mese).reduce((t,p)=>t+num(p.importo),0))}</div><div class="s">${mlabel(mese)}</div></div><div class="tile t2"><div class="k">Da riscuotere</div><div class="v">${eur(tot)}</div><div class="s">canoni e bollette</div></div></div>
   <div class="sec"><h2>Da riscuotere</h2></div><div class="card">${can.map(r=>`<div class="li"><div style="min-width:0"><div class="t">${esc(r.c.inquilino)}</div><div class="mut">Canone ${mlabel(mese).toLowerCase()} · ${esc(imm(r.c.immobile)?.nome||'')}${r.c.stanza?' · '+esc(r.c.stanza):''} · ${r.paid>0?'pagato '+eur(r.paid)+' di '+eur(r.att):eur(r.att)} · entro ${fd(r.due)}</div></div><div class="acts"><span class="badge ${r.st}">${eur(r.att-r.paid)}</span><button class="pri" onclick="A.incSlot('${r.c.id}')">Incassato</button></div></div>`).join('')}
-  ${qb.map(({b,r})=>`<div class="li"><div style="min-width:0"><div class="t">${esc(r.c.inquilino)}</div><div class="mut">Rimborso ${tipoB(b.tipo)}${b.da?' '+fd(b.da)+'–'+fd(b.a):''} · ${esc(imm(b.immobile)?.nome||'')}</div></div><div class="acts"><span class="badge bad">${eur(r.quota)}</span><button class="pri" onclick="A.quotaPag('${b.id}','${r.c.id}')">Incassato</button></div></div>`).join('')}
+  ${qb.map(({b,r})=>`<div class="li"><div style="min-width:0"><div class="t">${esc(r.c.inquilino)}</div><div class="mut">Rimborso ${tipoB(b.tipo)}${b.da?' '+fd(b.da)+'–'+fd(b.a):''} · ${esc(imm(b.immobile)?.nome||'')}</div></div><div class="acts"><span class="badge bad">${eur(r.residuo??r.quota)}</span><button class="pri" onclick="A.quotaPag('${b.id}','${r.c.id}')">Incassato</button></div></div>`).join('')}
   ${!can.length&&!qb.length?'<p class="mut" style="margin:0">Niente da riscuotere. 👍</p>':''}</div>
   <div class="sec"><h2>${pagAll?'Tutti gli incassi':'Incassi di '+mlabel(mese).toLowerCase()}</h2><button class="lnk" onclick="A.togglePag()">${pagAll?'Solo questo mese':'Tutti i mesi'}</button></div>`+(pl.map(p=>row('pagamenti',p,`<div class="t">${eur(p.importo)} <span class="badge">${p.tipo}</span></div><div class="mut">${fd(p.data)} · ${esc(imm(p.immobile)?.nome||'?')}${p.contratto?' · '+esc(con(p.contratto)?.inquilino||''):''} · mese ${esc(p.mese||'—')}</div>`)).join('')||empty)}
  if(LK==='bollette'){const l=db.bollette.filter(b=>fI(b.immobile)).sort((a,b)=>(b.a||b.scadenza||'').localeCompare(a.a||a.scadenza||''));
@@ -1891,6 +1916,235 @@ A.cal=iid=>A.scheda(iid,view);
  const rows=_f(y).filter(r=>!(vi.has(r.iid)&&/^(Incassi turistici|Locazioni brevi)/.test(r.voce)));
  vi.forEach(iid=>{const t=rendVac(iid,y).t;if(!t.lordo)return;rows.push({prop:ownerAt(iid,y+'-12-31').nome||'Proprietario non indicato',reg:'Cedolare secca',iid,voce:'Locazioni brevi (dal rendiconto)',lordo:t.lordo,rit:t.rit,nota:`netto ricevuto ${eur(t.netLoc)}${t.comm?' · commissioni '+eur(t.comm):''}${t.rit?' · ritenuta da scomputare':''}`})});
  return rows}}
+
+
+/* ===== Pagamento ricevuto (un pagamento salda più pendenze), incassi parziali, modalità, note, calendario annuale ===== */
+const MODP={bonifico:'Bonifico',contanti:'Contanti',caparra:'Dalla caparra',altro:'Altro'};
+const modL=k=>MODP[k]||'';
+{const _n=normalize;normalize=x=>{x=_n(x);x.versamenti=x.versamenti||[];return x}}
+db.versamenti=db.versamenti||[];
+const MESI_B=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+const r2=n=>Math.round((+n||0)*100)/100;
+const parseE=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const linesV=vid=>db.pagamenti.filter(p=>p.versamento===vid);
+const allocV=v=>r2(linesV(v.id).reduce((t,p)=>t+num(p.importo),0));
+/* credito dell'inquilino = somma (ricevuto − assegnato alle pendenze) di tutti i suoi pagamenti */
+const creditoC=cid=>r2(db.versamenti.filter(v=>v.contratto===cid).reduce((t,v)=>t+num(v.importo)-allocV(v),0));
+/* caparra (cauzione) usata per pagare */
+const caparraUsata=cid=>r2(db.versamenti.filter(v=>v.contratto===cid&&v.modalita==='caparra').reduce((t,v)=>t+num(v.importo),0));
+{const _cz=cauz;cauz=function(c){const z=_cz(c),u=caparraUsata(c.id);if(u>0.004){z.usata=u;z.ricLordo=z.ric;z.ric=Math.max(0,r2(z.ric-u));z.saldo=(c.chiusura||{}).restituitaIl?0:z.ric;if(z.ric<=0.004&&!(c.chiusura||{}).restituitaIl){z.st='usata per pagamenti';z.k=''}}return z}}
+
+/* --- quote bollette: pagato effettivo (anche parziale) --- */
+{const _qb=quoteBolletta;quoteBolletta=function(b){const rows=_qb(b);rows.forEach(r=>{const l=db.pagamenti.filter(p=>p.bolletta===b.id&&p.contratto===r.c.id);
+ if(l.length){r.pagato=r2(l.reduce((t,p)=>t+num(p.importo),0));r.pagata=r.pagato>=r.quota-0.005}else r.pagato=r.pagata?r2(r.quota):0;
+ r.residuo=Math.max(0,r2(r.quota-r.pagato))});return rows}}
+syncPagB=function(b){const rows=quoteBolletta(b);b.rimborsata=rows.length>0&&rows.every(r=>r.pagata)};
+quoteAperte=function(c){let t=0;db.bollette.filter(b=>b.immobile===c.immobile).forEach(b=>{const r=quoteBolletta(b).find(x=>x.c.id===c.id);if(r)t+=r.residuo});return r2(t)};
+
+/* --- pendenze del contratto --- */
+const ymAdd=(m,n)=>{const[y,mm]=m.split('-').map(Number);return iso(new Date(y,mm-1+n,1)).slice(0,7)};
+function rataInfo(c,m){const[y,mm]=m.split('-').map(Number),first=m+'-01',last=iso(new Date(y,mm,0)),dim=new Date(y,mm,0).getDate();
+ const f=fineC(c),att=r2(num(c.canone)+num(c.rimborso));
+ const dovuta=!!(c.inizio&&c.inizio<=last&&(!f||f>=first)&&att>0);
+ const l=db.pagamenti.filter(p=>p.contratto===c.id&&p.mese===m&&['canone','rimborso'].includes(p.tipo)),paid=r2(l.reduce((t,p)=>t+num(p.importo),0));
+ const due=`${m}-${String(Math.min(+c.giorno||5,dim)).padStart(2,'0')}`;
+ return{dovuta,att,paid,res:Math.max(0,r2(att-paid)),due,l}}
+function pendItem(c,key){
+ if(key.startsWith('r:')){const m=key.slice(2),r=rataInfo(c,m);if(!r.dovuta&&!r.l.length)return null;
+  return{key,tipo:'rata',lab:'Affitto '+mlabel(m).toLowerCase(),sub:`canone ${eur(c.canone)}${num(c.rimborso)?' + spese '+eur(c.rimborso):''} · entro ${fd(r.due)}`,dov:r.att,paid:r.paid,res:r.res,scad:r.due,fut:m>today().slice(0,7),l:r.l}}
+ if(key.startsWith('b:')){const b=db.bollette.find(x=>x.id===key.slice(2));if(!b)return null;const q=quoteBolletta(b).find(x=>x.c.id===c.id);if(!q)return null;
+  const multi=quoteBolletta(b).length>1;
+  return{key,tipo:'bolletta',b,lab:`${tipoB(b.tipo)}${b.da?' '+fd(b.da)+'–'+fd(b.a):''}`,sub:`${multi?`quota ${eur(q.quota)} su ${eur(b.importo)}`:`bolletta ${eur(b.importo)}`}${b.scadenza?' · scade '+fd(b.scadenza):''}`,dov:r2(q.quota),paid:q.pagato,res:q.residuo,scad:b.scadenza||b.a||b.da||'',multi,l:db.pagamenti.filter(p=>p.bolletta===b.id&&p.contratto===c.id)}}
+ if(key==='c'){const l=db.pagamenti.filter(p=>p.contratto===c.id&&p.tipo==='cauzione'),paid=r2(l.reduce((t,p)=>t+num(p.importo),0));if(!num(c.cauzione)&&!l.length)return null;
+  const res=c.cauzioneIncassata&&!l.length?0:Math.max(0,r2(num(c.cauzione)-paid));
+  return{key,tipo:'cauzione',lab:'Caparra / cauzione',sub:`importo ${eur(c.cauzione)}`,dov:num(c.cauzione),paid:c.cauzioneIncassata&&!l.length?num(c.cauzione):paid,res,scad:c.inizio||'',l}}
+ return null}
+function pendenze(c,anticipo=1){const out=[];
+ if(c.inizio&&(num(c.canone)||num(c.rimborso))){const f=fineC(c),stop=ymAdd(today().slice(0,7),anticipo),end=f&&f.slice(0,7)<stop?f.slice(0,7):stop;
+  for(let m=c.inizio.slice(0,7),k=0;m<=end&&k<240;m=ymAdd(m,1),k++){const p=pendItem(c,'r:'+m);if(p&&p.res>0.004)out.push(p)}}
+ db.bollette.filter(b=>b.immobile===c.immobile).forEach(b=>{const p=pendItem(c,'b:'+b.id);if(p&&p.res>0.004)out.push(p)});
+ const cz=pendItem(c,'c');if(cz&&cz.res>0.004)out.push(cz);
+ return out.sort((a,b)=>(a.scad||'').localeCompare(b.scad||''))}
+const apertoC=c=>r2(pendenze(c,0).reduce((t,p)=>t+p.res,0));
+
+/* --- crea le righe di incasso per una pendenza --- */
+function righePend(c,key,a,V){const base={data:V.data,immobile:c.immobile,contratto:c.id,versamento:V.id,modalita:V.modalita};const out=[];
+ if(key.startsWith('r:')){const m=key.slice(2),r=rataInfo(c,m),pc=r.l.filter(p=>p.tipo==='canone').reduce((t,p)=>t+num(p.importo),0);
+  const aC=Math.min(a,Math.max(0,r2(num(c.canone)-pc))),aR=r2(a-aC);
+  if(aC>0.004)out.push({id:uid(),...base,tipo:'canone',mese:m,importo:r2(aC),note:''});
+  if(aR>0.004)out.push({id:uid(),...base,tipo:'rimborso',mese:m,importo:aR,note:''})}
+ else if(key.startsWith('b:')){const b=db.bollette.find(x=>x.id===key.slice(2));out.push({id:uid(),...base,tipo:'bolletta',bolletta:b.id,mese:V.data.slice(0,7),importo:r2(a),note:`Rimborso ${tipoB(b.tipo)}${b.da?' '+fd(b.da)+'–'+fd(b.a):''}`})}
+ else if(key==='c')out.push({id:uid(),...base,tipo:'cauzione',mese:V.data.slice(0,7),importo:r2(a),note:''});
+ return out}
+function togliRighe(f){db.pagamenti.filter(f).forEach(p=>{if(p.bolletta){const b=db.bollette.find(x=>x.id===p.bolletta);if(b)b.quotePagate={...(b.quotePagate||{}),[p.contratto]:false}}});db.pagamenti=db.pagamenti.filter(p=>!f(p))}
+function dopoModifica(){db.bollette.forEach(b=>{if(addebitoDi(b)==='inquilino'){const rows=quoteBolletta(b),qp={...(b.quotePagate||{})};rows.forEach(r=>{if(db.pagamenti.some(p=>p.bolletta===b.id&&p.contratto===r.c.id))qp[r.c.id]=r.pagata});b.quotePagate=qp;syncPagB(b)}})}
+
+/* --- Dialog "Pagamento ricevuto" --- */
+let PR=null;
+function dlgWide(on){$('#dlg').classList.toggle('wide',!!on)}
+{const _sd=showDialog;showDialog=function(h){dlgWide(false);_sd(h)}}
+{const _of=openForm;openForm=function(t,h,s){dlgWide(false);_of(t,h,s)}}
+A.pagRic=function(cid,opt={}){const c=con(cid);if(!c)return;
+ const solo=opt.solo||'';let items;
+ if(solo){const p=pendItem(c,solo);if(!p)return toast('Pendenza non trovata',true);items=[p]}
+ else{items=pendenze(c,PR&&PR.cid===cid?PR.ant:1)}
+ PR={cid,solo,ant:PR&&PR.cid===cid?PR.ant:1,items};
+ const cr=creditoC(cid),cz=cauz(c);
+ const riga=(p,k)=>`<div class="prow${p.fut?' fut':''}">
+  <label class="chk prc"><input type="checkbox" data-k="${k}"${solo&&p.res>0.004?' checked':''} onchange="A.prCalc()"${p.res<=0.004?' disabled':''}>
+  <span><b>${esc(p.lab)}</b>${p.fut?' <span class="badge">anticipo</span>':''}${p.scad&&p.scad<today()&&p.res>0.004&&p.tipo!=='cauzione'?' <span class="badge bad">scaduta</span>':''}<br><span class="mut">${p.sub}${p.paid>0.004?' · già pagato '+eur(p.paid):''}</span>
+  ${p.tipo==='bolletta'&&p.multi?`<br><button type="button" class="lnk" onclick="A.bolDett('${p.b.id}')">Modifica ripartizione tra inquilini</button>`:''}</span></label>
+  <div class="pra"><span class="mut">residuo ${eur(p.res)}</span><input class="pin" data-i="${k}" type="number" step="0.01" min="0" inputmode="decimal" value="${p.res.toFixed(2)}" oninput="A.prCalc(this)" aria-label="Importo pagato per ${esc(p.lab)}"${p.res<=0.004?' disabled':''}></div>
+  ${solo&&p.l.length?`<div class="prh">${p.l.map(x=>{const v=db.versamenti.find(y=>y.id===x.versamento);return`<div class="li"><div class="mut">${fd(x.data)} · ${x.tipo} · <b>${eur(x.importo)}</b>${(x.modalita||v?.modalita)?' · '+modL(x.modalita||v?.modalita):''}${v&&v.note?' · '+esc(v.note):x.note&&x.tipo!=='bolletta'?' · '+esc(x.note):''}</div><button type="button" class="danger" onclick="A.prAnnulla('${x.id}')">Annulla</button></div>`}).join('')}</div>`:''}
+ </div>`;
+ const tot=items.reduce((t,p)=>t+p.res,0);
+ _showPR(`<h3>${solo?'Incasso':'Pagamento ricevuto'} · ${esc(c.inquilino)}</h3>
+ <p class="mut">${esc(imm(c.immobile)?.nome||'')}${c.stanza?' · '+esc(c.stanza):''}${!solo?` · da saldare <b>${eur(tot)}</b>`:''}${cr>0.004?` · credito <b>${eur(cr)}</b>`:''}${cz.ric>0.004?` · caparra disponibile <b>${eur(cz.ric)}</b>`:''}
+ <button type="button" class="lnk" onclick="A.calInq('${cid}')">Calendario pagamenti</button></p>
+ <div class="row"><label>Data pagamento<input id="pr_d" type="date" value="${today()}"></label><label>Modalità<select id="pr_m" onchange="A.prMod()">${Object.entries(MODP).map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select></label></div>
+ <label>Importo ricevuto (€)<input id="pr_i" type="number" step="0.01" min="0" inputmode="decimal" placeholder="es. 450" oninput="A.prCalc()"></label>
+ ${cr>0.004?`<label class="chk"><input type="checkbox" id="pr_cr" onchange="A.prCalc()"> Usa anche il credito disponibile (${eur(cr)})</label>`:''}
+ <div class="sec" style="margin-top:6px"><h2 style="font-size:16px">${solo?'Pendenza':'Pendenze da saldare'}</h2>${solo?'':`<button type="button" class="lnk" onclick="A.prAnt()">${PR.ant>1?'Meno mesi in anticipo':'Mostra più mesi in anticipo'}</button>`}</div>
+ <div class="card plist">${items.length?items.map(riga).join(''):'<p class="mut" style="margin:0">Nessuna pendenza aperta. 👍 Se registri comunque un importo, resta come credito dell\'inquilino.</p>'}</div>
+ <div class="prtot" aria-live="polite" id="pr_tot"></div>
+ <label>Note<textarea id="pr_n" placeholder="es. pagato in due bonifici, accordo diverso sulla bolletta…"></textarea></label>
+ <label>Allega ricevuta (facoltativo)<input id="pr_f" type="file" accept=".pdf,image/*"></label>
+ <div class="row end" style="margin-top:8px"><button type="button" onclick="$('#dlg').close()">Annulla</button><button type="button" class="pri" id="pr_ok" onclick="A.prSave()">Registra pagamento</button></div>`);
+ if(solo&&items[0].res>0.004)$('#pr_i').value=items[0].res.toFixed(2);
+ A.prCalc()};
+function _showPR(h){const d=$('#dlg');d.innerHTML=h;dlgWide(true);if(!d.open)d.showModal()}
+A.prAnt=()=>{PR.ant=PR.ant>1?1:6;A.pagRic(PR.cid)};
+A.prMod=()=>{const c=con(PR.cid),cz=cauz(c),m=$('#pr_m').value,i=$('#pr_i');if(m==='caparra'){if(cz.ric<=0.004){toast('Nessuna caparra disponibile per questo inquilino',true);$('#pr_m').value='bonifico'}else{const sel=A.prSel().tot;i.value=Math.min(cz.ric,sel||cz.ric).toFixed(2)}}A.prCalc()};
+A.prSel=()=>{let tot=0;const l=[];document.querySelectorAll('#dlg [data-k]').forEach(e=>{if(!e.checked)return;const k=+e.dataset.k,inp=document.querySelector(`#dlg .pin[data-i="${k}"]`);const v=Math.max(0,parseE(inp.value));l.push({p:PR.items[k],a:r2(v)});tot+=v});return{l,tot:r2(tot)}};
+A.prCalc=function(src){
+ if(src&&src.dataset&&src.dataset.i!==undefined){const cb=document.querySelector(`#dlg [data-k="${src.dataset.i}"]`);if(cb&&parseE(src.value)>0)cb.checked=true}
+ const s=A.prSel(),ric=Math.max(0,parseE($('#pr_i').value)),cr=$('#pr_cr')?.checked?creditoC(PR.cid):0,disp=r2(ric+cr),diff=r2(disp-s.tot),m=$('#pr_m').value;
+ let over='';s.l.forEach(x=>{if(x.a>x.p.res+0.005)over=x.p.lab});
+ let msg;
+ if(!s.l.length&&!ric)msg='<span class="mut">Seleziona le pendenze saldate con questo pagamento e inserisci l\'importo ricevuto.</span>';
+ else if(Math.abs(diff)<0.005)msg='<span class="tok">✓ Il pagamento copre esattamente le pendenze selezionate.</span>';
+ else if(diff>0)msg=m==='caparra'?`<span class="tbad">L'importo preso dalla caparra supera le pendenze di ${eur(diff)}: riducilo.</span>`:`<span class="twarn">Eccedenza ${eur(diff)}: resterà come <b>credito</b> dell'inquilino, da usare nei prossimi pagamenti.</span>`;
+ else msg=`<span class="tbad">Mancano ${eur(-diff)}: ${ric||cr?'le ultime pendenze selezionate resteranno parzialmente aperte.':'inserisci l\'importo ricevuto.'}</span>`;
+ $('#pr_tot').innerHTML=`<div class="prg"><span>Totale selezionato</span><b>${eur(s.tot)}</b><span>Importo ricevuto${cr?' + credito':''}</span><b>${eur(disp)}</b><span>Differenza</span><b>${eur(diff)}</b></div><div style="margin-top:6px">${msg}</div>${over?`<div class="tbad" style="margin-top:4px">“${esc(over)}”: importo superiore al residuo.</div>`:''}`};
+A.prSave=async function(){
+ const c=con(PR.cid),s=A.prSel(),d=$('#pr_d').value,m=$('#pr_m').value,note=$('#pr_n').value.trim(),f=$('#pr_f').files[0];
+ let ric=r2(Math.max(0,parseE($('#pr_i').value)));const cr=$('#pr_cr')?.checked?creditoC(PR.cid):0;
+ if(!d)return toast('Inserisci la data del pagamento',true);
+ if(!ric&&!cr)return toast('Inserisci l\'importo ricevuto',true);
+ if(s.l.some(x=>x.a>x.p.res+0.005))return toast('Un importo supera il residuo della pendenza',true);
+ if(m==='caparra'&&s.l.some(x=>x.p.tipo==='cauzione'))return toast('La caparra non può pagare sé stessa: togli la riga “Caparra / cauzione”',true);
+ if(m==='caparra'){const z=cauz(c);if(ric>z.ric+0.005)return toast(`La caparra disponibile è ${eur(z.ric)}`,true);if(ric>s.tot+0.005)return toast('Con la caparra registra solo quanto serve a saldare le pendenze',true)}
+ let disp=r2(ric+cr);const l=s.l.filter(x=>x.a>0.004);
+ if(s.tot>disp+0.005){if(!confirm(`Le pendenze selezionate (${eur(s.tot)}) superano l'importo disponibile (${eur(disp)}).\nRegistro ${eur(disp)} partendo dalla prima pendenza: le ultime resteranno parzialmente aperte. Continuare?`))return;
+  let rest=disp;l.forEach(x=>{x.a=r2(Math.min(x.a,rest));rest=r2(rest-x.a)})}
+ else if(!l.length&&!confirm(`Nessuna pendenza selezionata: ${eur(ric)} verranno registrati come credito dell'inquilino. Continuare?`))return;
+ const V={id:uid(),contratto:c.id,immobile:c.immobile,data:d,modalita:m,importo:ric,note,creato:today()};
+ const nuove=[];l.filter(x=>x.a>0.004).forEach(x=>nuove.push(...righePend(c,x.p.key,x.a,V)));
+ V.creditoUsato=Math.max(0,r2(nuove.reduce((t,p)=>t+num(p.importo),0)-ric));
+ $('#pr_ok').disabled=true;
+ if(f&&f.size){try{const up=await uploadFile(f);db.documenti.push({id:uid(),nome:'Ricevuta '+c.inquilino+' '+fd(d),categoria:'ricevuta',immobile:c.immobile,contratto:'',rif:'versamenti:'+V.id,note:'',...up})}catch(e){toast('Pagamento registrato, ma la ricevuta non è stata caricata: '+e.message,true)}}
+ db.versamenti.push(V);db.pagamenti.push(...nuove);dopoModifica();$('#dlg').close();commit();
+ const ex=r2(ric+cr-nuove.reduce((t,p)=>t+num(p.importo),0));toast(`Pagamento registrato: ${eur(ric)}${ex>0.004?' · credito '+eur(ex):''}`)};
+A.prAnnulla=function(pid){const p=db.pagamenti.find(x=>x.id===pid);if(!p)return;const v=db.versamenti.find(x=>x.id===p.versamento),altre=v?linesV(v.id).filter(x=>x.id!==pid):[];
+ if(v&&altre.length){if(!confirm(`Questa riga fa parte del pagamento del ${fd(v.data)} (${eur(v.importo)}, ${modL(v.modalita)}).\nTolgo solo questa riga: i ${eur(p.importo)} diventano credito dell'inquilino. Per annullare tutto il pagamento usa “Pagamenti ricevuti”. Continuare?`))return}
+ else if(!confirm(`Annullare l'incasso di ${eur(p.importo)} del ${fd(p.data)}?`))return;
+ togliRighe(x=>x===p);if(v&&!altre.length)db.versamenti=db.versamenti.filter(x=>x!==v);
+ dopoModifica();commit();A.pagRic(PR.cid,{solo:PR.solo})};
+
+/* --- dettaglio / modifica / eliminazione di un pagamento ricevuto --- */
+A.versDett=function(vid){const v=db.versamenti.find(x=>x.id===vid);if(!v)return;const c=con(v.contratto),l=linesV(vid),al=allocV(v),ex=r2(num(v.importo)-al);
+ const lab=p=>p.tipo==='bolletta'?esc(p.note||'Rimborso bolletta'):p.tipo==='cauzione'?'Caparra / cauzione':`${p.tipo==='canone'?'Canone':'Spese'} ${mlabel(p.mese).toLowerCase()}`;
+ showDialog(`<h3>Pagamento del ${fd(v.data)} · ${eur(v.importo)}</h3><p class="mut">${esc(c?.inquilino||'')} · ${esc(imm(v.immobile)?.nome||'')} · <b>${modL(v.modalita)}</b></p>${v.note?`<p class="note" style="white-space:pre-wrap">${esc(v.note)}</p>`:''}
+ <table><tr><th>Pendenza saldata</th><th class="r">Importo</th></tr>${l.map(p=>`<tr><td>${lab(p)}</td><td class="r">${eur(p.importo)}</td></tr>`).join('')||'<tr><td colspan="2" class="mut">Nessuna pendenza</td></tr>'}
+ <tr class="tot"><td>Totale assegnato</td><td class="r">${eur(al)}</td></tr>${ex>0.004?`<tr><td>Rimasto come credito</td><td class="r">${eur(ex)}</td></tr>`:''}${ex<-0.004?`<tr><td>Coperto con credito precedente</td><td class="r">${eur(-ex)}</td></tr>`:''}</table>
+ <div class="row" style="margin-top:10px">${attBtn('versamenti',vid)}<button onclick="A.versEdit('${vid}')">Modifica data, modalità, note</button><button class="danger" onclick="A.versDel('${vid}')">Elimina pagamento</button></div>`)};
+A.versEdit=function(vid){const v=db.versamenti.find(x=>x.id===vid);
+ openForm('Modifica pagamento',`<label>Data<input name="data" type="date" value="${esc(v.data)}"></label><label>Modalità<select name="modalita">${Object.entries(MODP).map(([a,b])=>`<option value="${a}"${a===v.modalita?' selected':''}>${b}</option>`).join('')}</select></label><label>Note<textarea name="note">${esc(v.note)}</textarea></label><p class="mut">Per cambiare importi o pendenze elimina il pagamento e registralo di nuovo.</p>`,fd=>{
+  if(!fd.get('data'))throw new Error('Inserisci la data');v.data=fd.get('data');v.modalita=fd.get('modalita');v.note=fd.get('note')||'';
+  linesV(vid).forEach(p=>{p.data=v.data;p.modalita=v.modalita;if(p.tipo==='bolletta'||p.tipo==='cauzione')p.mese=v.data.slice(0,7)});commit()})};
+A.versDel=function(vid){const v=db.versamenti.find(x=>x.id===vid),neg=creditoC(v.contratto)-(num(v.importo)-allocV(v))<-0.004;if(!confirm(`Eliminare il pagamento del ${fd(v.data)} (${eur(v.importo)})?\nLe pendenze collegate torneranno aperte.${neg?'\n\nAttenzione: parte del credito generato da questo pagamento è già stato usato in un pagamento successivo; dopo l\'eliminazione conviene eliminare e registrare di nuovo anche quello.':''}`))return;
+ togliRighe(p=>p.versamento===vid);db.versamenti=db.versamenti.filter(x=>x.id!==vid);dopoModifica();$('#dlg').close();commit();toast('Pagamento eliminato')};
+rifLabel=(r=>{const _f=rifLabel;return x=>{const[e,id]=String(x).split(':');if(e==='versamenti'){const v=db.versamenti.find(y=>y.id===id);return v?`pagamento ${fd(v.data)} ${eur(v.importo)}`:''}return _f(x)}})();
+/* le righe che fanno parte di un pagamento si gestiscono dal pagamento */
+{const _e=A.edit;A.edit=function(ent,id,preset){if(ent==='pagamenti'&&id){const p=db.pagamenti.find(x=>x.id===id);if(p&&p.versamento)return A.versDett(p.versamento)}return _e(ent,id,preset)}}
+{const _d=A.del;A.del=function(ent,id){if(ent==='pagamenti'){const p=db.pagamenti.find(x=>x.id===id);if(p&&p.versamento)return A.versDett(p.versamento);if(p&&p.bolletta){const b=db.bollette.find(x=>x.id===p.bolletta);if(b&&confirm('Eliminare definitivamente?')){togliRighe(x=>x===p);dopoModifica();commit()}return}const r=_d(ent,id);setTimeout(()=>{dopoModifica()},0);return r}return _d(ent,id)}}
+ENT.pagamenti.fields.splice(ENT.pagamenti.fields.findIndex(f=>f[0]==='note'),0,['modalita','Modalità di incasso','select',{'':'—',...MODP}]);
+
+/* --- incasso dalle singole pendenze (con data, modalità e note) --- */
+A.incSlot=cid=>A.pagRic(cid,{solo:'r:'+mese});
+A.quotaPag=(bid,cid)=>A.pagRic(cid,{solo:'b:'+bid});
+A.quotaAnn=(bid,cid)=>A.pagRic(cid,{solo:'b:'+bid});
+A.pay=(cid,m)=>A.pagRic(cid,{solo:'r:'+m});
+
+/* --- dettaglio bolletta: quote modificabili, stato pagamento per inquilino --- */
+A.bolDett=function(id){const b=db.bollette.find(x=>x.id===id),i=imm(b.immobile)||{},st=modalita(i)==='stanze',ad=addebitoDi(b)==='inquilino',rows=quoteBolletta(b);
+ const info=`<p class="mut">${b.fornitore?esc(b.fornitore)+' · ':''}${b.da?fd(b.da)+' – '+fd(b.a):''}${b.consumo!==''&&b.consumo!=null?' · consumo '+esc(String(b.consumo).replace('.',','))+' '+esc(b.unita||''):''}${b.scadenza?' · scade '+fd(b.scadenza):''}<br>${b.pagata?'Pagata al fornitore':'Da pagare al fornitore'}${b.pagamento==='addebito'?' · addebito su '+esc(b.conto||'conto'):b.pagamento==='mano'?' · pagata a mano':''}<br><b>Addebitata a: ${ad?'inquilino/i':'me'}</b></p>`;
+ const stato=x=>x.pagata?'<span class="badge ok">pagata</span>':x.pagato>0.004?`<span class="badge warn">pagati ${eur(x.pagato)}</span>`:'<span class="badge bad">da pagare</span>';
+ let body='';
+ if(!ad)body='<p class="mut">A tuo carico: non genera rimborsi da incassare.</p>';
+ else if(!rows.length)body=`<p class="mut">${st&&(!b.da||!b.a)?'Inserisci le date del periodo per dividerla tra gli inquilini.':'Nessun contratto attivo nel periodo della bolletta.'}</p>`;
+ else if(st){const r=ripartizione(b);body=`<p class="mut">${r.manual?'Quote modificate a mano.':'Divisa in base ai giorni di presenza.'} Se gli inquilini si sono accordati diversamente, cambia le quote e premi “Salva quote”.</p><div class="tw"><table id="qt"><tr><th>Inquilino</th><th class="r">Giorni</th><th class="r">Quota €</th><th>Stato</th></tr>${rows.map(x=>`<tr><td>${esc(x.c.inquilino)}${x.c.stanza?'<br><span class="mut">'+esc(x.c.stanza)+'</span>':''}</td><td class="r">${x.g}</td><td class="r"><input class="qin" data-c="${x.c.id}" type="number" step="0.01" inputmode="decimal" value="${x.quota.toFixed(2)}" oninput="A.bolSum(${num(b.importo)})" aria-label="Quota ${esc(x.c.inquilino)}"></td><td>${stato(x)}<br><button type="button" class="lnk" onclick="A.pagRic('${x.c.id}',{solo:'b:${b.id}'})">${x.pagata?'Dettaglio':'Incassa'}</button></td></tr>`).join('')}<tr class="tot"><td colspan="2">Totale</td><td class="r" id="qsum">${eur(rows.reduce((t,x)=>t+x.quota,0))}</td><td></td></tr></table></div>
+  <div class="row" style="margin-top:8px"><button class="pri" onclick="A.bolSave('${id}')">Salva quote</button>${r.manual?`<button onclick="A.bolReset('${id}')">Ripristina in base ai giorni</button>`:''}<button onclick="A.rip('${id}')">Riepilogo da inviare</button></div>`}
+ else{const x=rows[0];body=`<div class="li"><div><div class="t">${esc(x.c.inquilino)}</div><div class="mut">Rimborso dell'intera bolletta</div></div><div class="acts"><b>${eur(x.quota)}</b>${stato(x)}<button class="${x.pagata?'':'pri'}" onclick="A.pagRic('${x.c.id}',{solo:'b:${id}'})">${x.pagata?'Dettaglio':'Incassa'}</button></div></div>`}
+ showDialog(`<h3>${tipoB(b.tipo)} · ${esc(i.nome||'')} · ${eur(b.importo)}</h3>${info}${body}<div class="row" style="margin-top:8px">${attBtn('bollette',id)}<button onclick="A.edit('bollette','${id}')">Modifica bolletta</button>${b.pagata?'':`<button onclick="A.bolPagata('${id}')">Segna pagata al fornitore</button>`}</div>`)};
+A.bolSave=function(id){const b=db.bollette.find(x=>x.id===id),q={};document.querySelectorAll('#qt .qin').forEach(e=>q[e.dataset.c]=r2(parseE(e.value)));
+ const s=Object.values(q).reduce((t,v)=>t+v,0);if(Math.abs(s-num(b.importo))>0.009&&!confirm(`La somma delle quote (${eur(s)}) è diversa dal totale (${eur(b.importo)}). Salvare comunque?`))return;
+ const def=ripartizione({...b,quote:null});if(def.rows.every(r=>Math.abs(r.quota-(q[r.c.id]??0))<0.01))delete b.quote;else b.quote=q;dopoModifica();$('#dlg').close();commit();toast('Quote salvate')};
+
+/* --- Calendario annuale dei pagamenti dell'inquilino --- */
+let CY={};
+const bolMese=b=>(b.scadenza||b.a||b.da||'').slice(0,7);
+function calDati(c,y){const t=today(),rows=[];
+ const aff={lab:'Affitto',cells:[]};
+ for(let k=1;k<=12;k++){const m=`${y}-${String(k).padStart(2,'0')}`,r=rataInfo(c,m);let s;
+  if(!r.dovuta&&!r.l.length)s='nd';else if(r.res<=0.004)s='ok';else if(m>t.slice(0,7))s=r.paid>0.004?'part':'fut';else if(r.due<t)s=r.paid>0.004?'late':'bad';else s=r.paid>0.004?'part':'open';
+  aff.cells.push({m,s,dov:r.dovuta?r.att:0,paid:r.paid,keys:r.dovuta||r.l.length?['r:'+m]:[]})}
+ rows.push(aff);
+ const tipi={};db.bollette.filter(b=>b.immobile===c.immobile&&bolMese(b).startsWith(y)).forEach(b=>{const q=quoteBolletta(b).find(x=>x.c.id===c.id);if(!q)return;(tipi[tipoB(b.tipo)]=tipi[tipoB(b.tipo)]||[]).push({b,q})});
+ Object.keys(tipi).sort().forEach(n=>{const row={lab:n,cells:[]};
+  for(let k=1;k<=12;k++){const m=`${y}-${String(k).padStart(2,'0')}`,l=tipi[n].filter(x=>bolMese(x.b)===m);let s='nd';
+   const dov=r2(l.reduce((a,x)=>a+x.q.quota,0)),paid=r2(l.reduce((a,x)=>a+x.q.pagato,0));
+   if(l.length){const res=r2(dov-paid),sc=l.map(x=>x.b.scadenza||x.b.a||'').sort()[0]||'';s=res<=0.004?'ok':sc&&sc<t?(paid>0.004?'late':'bad'):(paid>0.004?'part':'open')}
+   row.cells.push({m,s,dov,paid,keys:l.map(x=>'b:'+x.b.id)})}
+  rows.push(row)});
+ return rows}
+A.calInq=function(cid,y){const c=con(cid);if(!c)return;y=String(y||CY[cid]||today().slice(0,4));CY[cid]=y;const rows=calDati(c,y);
+ const dov=rows.reduce((t,r)=>t+r.cells.reduce((a,x)=>a+x.dov,0),0),paid=rows.reduce((t,r)=>t+r.cells.reduce((a,x)=>a+x.paid,0),0);
+ const scad=rows.reduce((t,r)=>t+r.cells.filter(x=>['bad','late'].includes(x.s)).reduce((a,x)=>a+Math.max(0,x.dov-x.paid),0),0);
+ const cr=creditoC(cid),cz=cauz(c);
+ const cell=(r,ri,x,k)=>x.s==='nd'?`<td class="cc nd" aria-label="${MESI_B[k]}: non dovuto">—</td>`:`<td class="cc ${x.s}"><button type="button" onclick="A.calCell('${cid}',${ri},${k})" aria-label="${esc(r.lab)} ${MESI_B[k]}: ${CALST[x.s]} ${eur(x.paid)} su ${eur(x.dov)}"><span>${x.s==='ok'?'✓':x.s==='part'||x.s==='late'?'½':x.s==='bad'?'!':'·'}</span><small>${x.paid>0.004&&x.s!=='ok'?nS(x.paid)+'/':''}${nS(x.dov)}</small></button></td>`;
+ window._calRows=rows;
+ _showPR(`<h3>Calendario ${y} · ${esc(c.inquilino)}</h3><p class="mut">${esc(imm(c.immobile)?.nome||'')}${c.stanza?' · '+esc(c.stanza):''} · bollette nel mese di scadenza</p>
+ <div class="calnav"><button type="button" onclick="A.calInq('${cid}',${+y-1})" aria-label="Anno precedente">‹ ${+y-1}</button><b style="font-size:18px">${y}</b><button type="button" onclick="A.calInq('${cid}',${+y+1})" aria-label="Anno successivo">${+y+1} ›</button></div>
+ <div class="tiles" style="margin:8px 0"><div class="tile t1"><div class="k">Dovuto ${y}</div><div class="v">${eur(dov)}</div></div><div class="tile t2"><div class="k">Pagato</div><div class="v">${eur(paid)}</div></div><div class="tile t3"><div class="k">Scaduto</div><div class="v">${eur(scad)}</div><div class="s">${cr>0.004?'credito '+eur(cr):''}${cz.ric>0.004?(cr>0.004?' · ':'')+'caparra '+eur(cz.ric):''}</div></div></div>
+ <div class="tw"><table class="calg"><tr><th></th>${rows.map(r=>`<th>${esc(r.lab)}</th>`).join('')}</tr>${MESI_B.map((mn,k)=>`<tr${`${y}-${String(k+1).padStart(2,'0')}`===today().slice(0,7)?' class="cur"':''}><th class="rl">${mn}</th>${rows.map((r,ri)=>cell(r,ri,r.cells[k],k)).join('')}</tr>`).join('')}</table></div>
+ <p class="calleg"><span class="cc ok">✓</span> pagato <span class="cc part">½</span> parziale <span class="cc bad">!</span> scaduto <span class="cc open">·</span> da pagare <span class="cc fut">·</span> futuro <span class="cc nd">—</span> non dovuto</p>
+ <div id="calx"></div>
+ <div class="row end" style="margin-top:8px"><button type="button" class="pri" onclick="A.pagRic('${cid}')">Pagamento ricevuto</button><button type="button" onclick="$('#dlg').close()">Chiudi</button></div>`)};
+const nS=n=>(+n||0).toLocaleString('it-IT',{maximumFractionDigits:2});
+const CALST={ok:'pagato',part:'parziale',late:'parziale e scaduto',bad:'scaduto',open:'da pagare',fut:'futuro',nd:'non dovuto'};
+A.calCell=function(cid,ri,k){const c=con(cid),x=window._calRows[ri].cells[k],r=window._calRows[ri];
+ const items=x.keys.map(key=>pendItem(c,key)).filter(Boolean);
+ $('#calx').innerHTML=`<div class="card" style="margin-top:8px"><h3 style="margin:0 0 4px">${esc(r.lab)} · ${mlabel(x.m)}</h3>${items.map(p=>`<div class="li"><div style="min-width:0"><div class="t">${esc(p.lab)}</div><div class="mut">${p.sub} · pagato ${eur(p.paid)} su ${eur(p.dov)}</div>${p.l.map(l=>{const v=db.versamenti.find(y=>y.id===l.versamento);return`<div class="mut">↳ ${fd(l.data)} · ${eur(l.importo)}${(l.modalita||v?.modalita)?' · '+modL(l.modalita||v?.modalita):''}${v&&v.note?' · '+esc(v.note):''}</div>`}).join('')}</div><button type="button" class="${p.res>0.004?'pri':''}" onclick="A.pagRic('${cid}',{solo:'${p.key}'})">${p.res>0.004?'Incassa '+eur(p.res):'Dettaglio'}</button></div>`).join('')}</div>`;
+ $('#calx').scrollIntoView({block:'nearest'})};
+
+/* --- Scheda immobile: sezione "Pagamento ricevuto" --- */
+const inqImm=i=>{const att=db.contratti.filter(c=>c.immobile===i.id&&attivoC(c)&&c.inizio<=addDays(today(),31));
+ const ex=db.contratti.filter(c=>c.immobile===i.id&&!att.includes(c)&&apertoC(c)>0.004);
+ return{att:att.sort((a,b)=>(a.stanza||'').localeCompare(b.stanza||'')),ex}};
+function pagCard(i){const m=modalita(i);if(m==='nessuno'||isVac(i))return'';const{att,ex}=inqImm(i);if(!att.length&&!ex.length)return'';
+ const btn=(c,old)=>{const a=apertoC(c),cr=creditoC(c.id);return`<button class="pinq" onclick="A.pagRic('${c.id}')"><span><b>${esc(c.inquilino)}</b>${c.stanza&&m==='stanze'?'<br><span class="mut">'+esc(c.stanza)+'</span>':''}${old?'<br><span class="mut">contratto chiuso</span>':''}</span><span class="r">${a>0.004?`<span class="badge bad">da saldare ${eur(a)}</span>`:'<span class="badge ok">in regola</span>'}${cr>0.004?`<br><span class="badge">credito ${eur(cr)}</span>`:''}</span></button>`};
+ const vs=db.versamenti.filter(v=>v.immobile===i.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')).slice(0,6);
+ return`<div class="sec"><h2>Pagamento ricevuto</h2></div><div class="card">${m==='singolo'&&att.length===1&&!ex.length?'<p class="mut" style="margin:0 0 6px">Registra un pagamento e scegli quali pendenze salda.</p>':`<p class="mut" style="margin:0 0 6px">Scegli chi ha pagato:</p>`}
+ <div class="pinqs">${att.map(c=>btn(c)).join('')}${ex.map(c=>btn(c,true)).join('')}</div>
+ <div class="row" style="margin-top:6px">${att.map(c=>`<button class="lnk" onclick="A.calInq('${c.id}')">Calendario ${esc(c.inquilino)}</button>`).join('')}</div>
+ ${vs.length?`<h3 style="margin:12px 0 2px;font-size:15px">Ultimi pagamenti ricevuti</h3>${vs.map(v=>`<button class="li bli" onclick="A.versDett('${v.id}')"><div style="min-width:0"><div class="t">${eur(v.importo)} · ${esc(con(v.contratto)?.inquilino||'')}</div><div class="mut">${fd(v.data)} · ${modL(v.modalita)} · ${linesV(v.id).length} pendenze${v.note?' · '+esc(v.note.slice(0,60)):''}</div></div><span class="badge">${modL(v.modalita)}</span></button>`).join('')}`:''}</div>`}
+{const _s=R.scheda;R.scheda=function(){let h=_s();const i=imm(schedaI);if(!i||isVac(i))return h;const pc=pagCard(i);if(!pc)return h;
+ const q=qaBar(i.id),k=h.indexOf(q);return k>=0?h.slice(0,k+q.length)+pc+h.slice(k+q.length):pc+h}}
+/* card della stanza/inquilino: pagamento e calendario */
+{const _sl=slotHtml;slotHtml=function(i,s){let h=_sl(i,s);const c=occSlot(i,s).find(x=>x.inizio<=today())||occSlot(i,s)[0];if(!c)return h;
+ return h.replace('<div class="acts" style="margin-top:6px">',`<div class="acts" style="margin-top:6px"><button class="pri" onclick="A.pagRic('${c.id}')">Pagamento ricevuto</button><button onclick="A.calInq('${c.id}')">Calendario</button>`).replace(/<button class="pri" onclick="A.incSlot\('[^']+'\)">Incassato<\/button>/,`<button onclick="A.incSlot('${c.id}')">Incassa mese</button>`)}}
+{const _cd=A.cDett;A.cDett=function(cid){_cd(cid);const r=$('#dlg .row');if(r)r.insertAdjacentHTML('afterbegin',`<button class="pri" onclick="A.pagRic('${cid}')">Pagamento ricevuto</button><button onclick="A.calInq('${cid}')">Calendario pagamenti</button>`)}}
 
 /* ===== Render e avvio ===== */
 function render(){
