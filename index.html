@@ -378,6 +378,41 @@ button.wa{color:#0B7A3B;border-color:#9AD8B1}
 .utn{font-weight:700;align-self:center}.utc{margin:0;font-size:13px}.utc select,.utc input{margin-top:2px}
 @media(max-width:520px){.utr{grid-template-columns:1fr 1fr}.utn{grid-column:1/-1}}
 .L-notte .utr{border-color:#22304F}.L-notte .tile.t4{background:#5A3A08;color:#FDE68A}
+.flash{animation:flash 2.2s ease}@keyframes flash{0%,60%{box-shadow:0 0 0 4px var(--pri)}100%{box-shadow:none}}
+.lflt{margin:-4px 0 12px;gap:8px;align-items:center}.lsel{width:auto;max-width:100%;margin:0}
+.rgrp{margin-top:14px}.rgrp>.grh{margin-bottom:6px}
+.rcard{padding:6px 14px 10px;margin-bottom:10px}div.rcard:not(.card){background:var(--card,#fff);border:1px solid var(--line);border-radius:18px}
+.rhead,.rrow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:0;box-shadow:none;text-align:left;font:inherit;color:var(--ink);padding:10px 0;min-height:48px;font-weight:400}
+.rhead{border-bottom:1px solid #E6EEFC}.rhead>b{flex:1;font-size:16px}
+.rrow{border-top:1px solid #EEF3FC}.rhead+.rrow,.rtipo+.rrow{border-top:0}
+button.rrow:hover,button.rhead:hover{background:rgba(61,132,240,.06)}button.rrow:focus-visible,button.rhead:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}
+.rn{flex:1;min-width:0;display:flex;flex-direction:column}.rn small{color:var(--mut);font-size:12.5px;overflow-wrap:anywhere}
+.rnum{display:grid;grid-template-columns:repeat(2,minmax(78px,auto));gap:8px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rnum small{color:var(--mut);font-weight:400}
+.rleg{display:flex;gap:10px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);padding:2px 14px 0}.rleg>span:first-child{flex:1}.rcard .rleg{padding:4px 0}
+.chv{width:12px;flex:none;color:var(--pri);font-weight:700;font-size:18px}
+.rd{flex:none;width:86px;font-variant-numeric:tabular-nums;font-size:14px}
+.rtipo{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 0}
+details.dgrp{padding:0;margin-bottom:8px}details.dgrp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:52px}details.dgrp>summary::-webkit-details-marker{display:none}
+details.dgrp[open]>summary .exar{transform:rotate(180deg)}details.dgrp .dbody{padding:0 12px 10px}details.dgrp details.dgrp{box-shadow:none;border:1px solid #E6EEFC}
+.drow{flex-wrap:wrap}.drow .acts{flex-wrap:wrap}
+.rsub{display:block;font-size:11px}.hk{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}@media(max-width:480px){.hk{grid-template-columns:1fr 1fr}.hk .tile .v{font-size:18px}}@media(max-width:480px){.tiles4{grid-template-columns:1fr 1fr}.tiles4 .tile .v{font-size:18px}}.qa.qa3{grid-template-columns:repeat(3,1fr)}.qa button small{display:block;font-size:11px;color:var(--mut);font-weight:400}
+@media(max-width:480px){.rnum{grid-template-columns:repeat(2,minmax(64px,auto));gap:6px;font-size:13.5px}.rd{width:74px;font-size:13px}.rcard{padding:4px 10px 8px}.rrow .badge{display:none}}
+/* popup su mobile */
+@media(max-width:640px){
+ dialog,dialog.wide{width:100vw;max-width:100vw;max-height:100dvh;height:auto;margin:auto 0 0;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-left:0;border-right:0;border-bottom:0}
+ dialog h3{font-size:17px;overflow-wrap:anywhere}
+ dialog .row{gap:8px}dialog .row>label{min-width:0;flex:1 1 140px}
+ dialog .row.end{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:inherit;padding:10px 0 4px;margin-bottom:0;z-index:2;border-top:1px solid var(--line)}
+ dialog .tiles4{grid-template-columns:1fr 1fr;gap:8px}dialog .tile{padding:10px}dialog .tile .v{font-size:18px}
+ dialog table{font-size:13.5px}dialog td,dialog th{padding:6px 4px}
+ dialog .bmq td:first-child{width:auto}dialog .bmq td:nth-child(4){width:auto}dialog .bmq td:nth-child(4) button{width:auto;min-width:76px;padding:6px 10px}
+ dialog .bmq,dialog .bmq tbody{display:block}dialog .bmq tr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}dialog .bmq tr{padding:6px 0;border-bottom:1px solid #EEF3FC}dialog .bmq td{border:0;padding:0}dialog .bmq td:nth-child(3){text-align:left}
+ dialog .acts{flex-wrap:wrap}dialog .acts button,dialog .row button{flex:1 1 auto}
+ dialog .prow{flex-direction:column;align-items:stretch}dialog .prc{flex:none}dialog table.calg{display:table;width:100%}dialog table.calg tr{display:table-row}dialog table.calg td,dialog table.calg th{display:table-cell}dialog table.calg tbody{display:table-row-group}dialog .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}dialog .tile .v{font-size:15px;white-space:normal;overflow-wrap:anywhere}dialog .tile .k{font-size:10.5px}dialog .pra{flex-direction:row;justify-content:space-between;align-items:center}dialog .pin{width:130px}
+ dialog .prh{padding-left:0}
+ dialog .calg{font-size:12px}dialog td.cc button{min-height:40px;padding:2px}dialog td.cc button small{font-size:10px}
+ dialog .exg{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -2223,7 +2258,7 @@ A.prorogaAnn=function(cid){const c=con(cid),P=(c.proroghe||[]).at(-1);if(!P)retu
  const pr=c.proroghe||[];if(pr.length){const h=[...$('#dlg').querySelectorAll('h3')].find(x=>x.textContent==='Documenti');
   (h||r).insertAdjacentHTML('beforebegin',`<h3 style="margin-top:12px">Proroghe</h3>${pr.map((p,k)=>`<div class="li"><div style="min-width:0"><div class="t">dal ${p.fineVecchia?fd(p.fineVecchia):'—'} al ${fd(p.fine)}</div><div class="mut">${p.dal?'decorrenza '+fd(p.dal)+' · ':''}inserita il ${fd(p.data)}${p.canone!=null?' · canone '+eur(p.canoneVecchio)+' → '+eur(p.canone):''}${p.rimborso!=null?' · spese '+eur(p.rimborsoVecchio)+' → '+eur(p.rimborso):''}${p.note?' · '+esc(p.note):''}</div></div><div class="acts">${p.doc&&db.documenti.some(d=>d.id===p.doc)?`<button onclick="A.open('${p.doc}')">Documento</button>`:''}${k===pr.length-1?`<button class="danger" onclick="A.prorogaAnn('${cid}')">Annulla</button>`:''}</div></div>`).join('')}`)}}}
 /* bolletta: allegare il PDF in qualsiasi momento */
-{const _bd=A.bolDett;A.bolDett=function(id){_bd(id);const r=[...$('#dlg').querySelectorAll('.row')].find(x=>/Modifica bolletta/.test(x.textContent));if(r)r.insertAdjacentHTML('afterbegin',`<button onclick="A.edit('bollette','${id}')">📎 Allega PDF</button>`)}}
+{const _bd=A.bolDett;A.bolDett=function(id){_bd(id);const r=[...$('#dlg').querySelectorAll('.row')].find(x=>/Modifica bolletta/.test(x.textContent));if(r)r.insertAdjacentHTML('afterbegin',`<button onclick="A.edit('bollette','${id}')">${svg('clip',16)} Allega PDF</button>`)}}
 
 
 /* ===== v20: sezione Ex inquilini ===== */
@@ -2433,6 +2468,116 @@ A.contoSet=(iid,k,v)=>{const i=imm(iid);i['conto_'+k]=v.trim();commitQuiet()};
   const add=`<label class="utc">Pagamento<select onchange="A.pagSet('${i.id}','${k}',this.value)"><option value=""${p?'':' selected'}>—</option><option value="addebito"${p==='addebito'?' selected':''}>Addebito in conto</option><option value="mano"${p==='mano'?' selected':''}>Pago io a mano</option></select></label>${p==='addebito'?`<label class="utc">Conto di addebito<input type="text" value="${esc(i['conto_'+k]||'')}" placeholder="es. Intesa, BBVA" onchange="A.contoSet('${i.id}','${k}',this.value)"></label>`:''}`;
   const mk=`onchange="A.intSet('${i.id}','${k}',this.value)"`,a=h.indexOf(mk);if(a<0)return;const e=h.indexOf('</label>',a)+8;h=h.slice(0,e)+add+h.slice(e)});
  return h.replace(/(<p class="mut" style="margin:8px 0 0">)/,'$1Con “Addebito in conto” le bollette di quell\'utenza risultano pagate al fornitore in automatico alla data di scadenza e non compaiono tra le scadenze. ')}}
+
+
+/* ===== v26: Home di riepilogo, Incassi / Scadenze / Documenti in sola consultazione ===== */
+const conDaScad=s=>{if(!s||s.src!=='auto')return null;const k=s.id.slice(1);return con(k)||con(k.replace(/x$/,''))||null};
+/* vai al dettaglio: scheda immobile, evidenziando la card dell'affittuario */
+A.vaiImm=(iid,cid,dopo)=>{const c=cid?con(cid):null;
+ if(c&&isEx(c)){EX={q:c.inquilino,imm:c.immobile,f:''};A.go('exinq');setTimeout(()=>{const d=document.querySelector('details.exc');if(d)d.open=true},50);return}
+ A.scheda(iid,'lista');
+ setTimeout(()=>{if(cid){const b=document.querySelector(`#main [onclick="A.pagRic('${cid}')"]`),card=b&&(b.closest('.slot')||b.closest('.card'));
+  if(card){card.scrollIntoView({behavior:'smooth',block:'center'});card.classList.add('flash');setTimeout(()=>card.classList.remove('flash'),2200)}}
+  if(dopo)dopo()},60)};
+A.vaiScad=id=>{const s=allScad().find(x=>x.id===id);if(!s)return;const c=conDaScad(s);
+ if(s.src==='auto'&&s.id[0]==='b'){const b=db.bollette.find(x=>'b'+x.id===s.id);if(b)return A.vaiImm(b.immobile,'',()=>A.bolMese(b.immobile,bolMese(b)))}
+ if(s.src==='auto'&&s.id[0]==='p')return A.vaiImm(s.immobile);
+ if(c)return A.vaiImm(c.immobile,c.id);
+ if(s.immobile)return A.vaiImm(s.immobile,'',()=>A.scadImm(s.immobile));
+ A.go('scadenze')};
+const backBtn=()=>`<button class="back" onclick="A.listaBack()">‹ ${LB==='scheda'&&imm(schedaI)?esc(imm(schedaI).nome):LB==='dashboard'?'Home':'Indietro'}</button>`;
+const selImm=()=>`<select class="lsel" onchange="A.listaImm(this.value)" aria-label="Filtra per immobile"><option value="">Tutti gli immobili</option>${db.immobili.map(x=>`<option value="${x.id}"${x.id===LI?' selected':''}>${esc(x.nome)}</option>`).join('')}</select>`;
+const immVis=()=>db.immobili.filter(i=>!LI||i.id===LI);
+const chev='<span class="chv" aria-hidden="true">›</span>';
+
+/* --- Incassi: da riscuotere e incassato, per categoria → immobile → affittuario --- */
+let INC_P='mese';
+A.incP=v=>{INC_P=v;render()};
+function incassiView(){
+ const inP=p=>INC_P==='anno'?(p.mese||p.data||'').startsWith(mese.slice(0,4)):p.mese===mese;
+ const per=INC_P==='anno'?'anno '+mese.slice(0,4):mlabel(mese).toLowerCase();
+ let TD=0,TI=0;
+ const blocchi=perGruppo(immVis()).map(([g,l])=>{let gd=0,gi=0;
+  const im=l.map(i=>{const cs=db.contratti.filter(c=>c.immobile===i.id&&(attivoC(c)||apertoC(c)>0.004||db.pagamenti.some(p=>p.contratto===c.id&&inP(p))));
+   const rows=cs.map(c=>{const pend=pendenze(c,0),d=r2(pend.reduce((t,p)=>t+p.res,0)),inc=r2(db.pagamenti.filter(p=>p.contratto===c.id&&inP(p)).reduce((t,p)=>t+num(p.importo),0));
+    const cosa=pend.length?pend.slice(0,3).map(p=>p.lab.replace(/ \d{4}$/,'')).join(', ')+(pend.length>3?` e altre ${pend.length-3}`:''):'in regola';
+    return{c,d,inc,cosa,ex:!attivoC(c)}});
+   const senza=r2(db.pagamenti.filter(p=>p.immobile===i.id&&!p.contratto&&inP(p)).reduce((t,p)=>t+num(p.importo),0));
+   const d=r2(rows.reduce((t,r)=>t+r.d,0)),inc=r2(rows.reduce((t,r)=>t+r.inc,0)+senza);gd+=d;gi+=inc;if(!rows.length&&senza<=0.004&&!LI)return'';
+   return`<div class="rcard"><button class="rhead" onclick="A.vaiImm('${i.id}')"><b>${esc(i.nome)}</b><span class="rnum"><span class="${d>0.004?'tbad':'tok'}">${eur(d)}</span><span>${eur(inc)}</span></span>${chev}</button>
+    ${rows.map(r=>`<button class="rrow" onclick="A.vaiImm('${i.id}','${r.c.id}')"><span class="rn"><b>${esc(r.c.inquilino)}</b><small>${r.c.stanza?esc(r.c.stanza)+' · ':''}${r.ex?'ex inquilino · ':''}${esc(r.cosa)}</small></span><span class="rnum"><span class="${r.d>0.004?'tbad':'mut'}">${r.d>0.004?eur(r.d):'—'}</span><span>${r.inc>0.004?eur(r.inc):'—'}</span></span>${chev}</button>`).join('')}
+    ${senza>0.004?`<div class="rrow st"><span class="rn"><b>Altri incassi</b><small>senza contratto (es. affitti brevi, rendiconti)</small></span><span class="rnum"><span class="mut">—</span><span>${eur(senza)}</span></span><span class="chv"></span></div>`:''}
+    ${!rows.length&&senza<=0.004?'<p class="mut" style="margin:6px 0 0">Nessun affittuario.</p>':''}</div>`}).join('');
+  TD+=gd;TI+=gi;if(!im)return'';
+  return`<div class="rgrp"><div class="grh"><span class="gdot ${GRUPPI[g][1]}"></span><b>${GRUPPI[g][0]}</b><span class="mut">da riscuotere ${eur(gd)} · incassato ${eur(gi)}</span></div>${im}</div>`}).join('');
+ return`${backBtn()}<div class="bar"><h2>Incassi${LI?' · '+esc(imm(LI)?.nome||''):''}</h2></div>
+ <div class="row lflt">${selImm()}<input type="month" value="${mese}" class="lsel" onchange="A.setMese(this.value)" aria-label="Mese"><div class="seg" role="group" aria-label="Periodo incassato"><button type="button" class="${INC_P==='mese'?'on':''}" aria-pressed="${INC_P==='mese'}" onclick="A.incP('mese')">Mese</button><button type="button" class="${INC_P==='anno'?'on':''}" aria-pressed="${INC_P==='anno'}" onclick="A.incP('anno')">Anno</button></div></div>
+ <div class="tiles tiles4"><div class="tile t1">${tk('cal','Da riscuotere')}<div class="v">${eur(TD)}</div><div class="s">ad oggi (affitti, bollette, cauzioni)</div></div><div class="tile t2">${tk('euro','Incassato')}<div class="v">${eur(TI)}</div><div class="s">${per}</div></div></div>
+ <div class="rleg"><span></span><span class="rnum"><span>Da riscuotere</span><span>Incassato</span></span><span class="chv"></span></div>
+ ${blocchi||'<p class="mut">Nessun immobile.</p>'}
+ <p class="mut" style="margin-top:12px">Tocca un affittuario per aprirne la scheda: incassi, solleciti e dettagli si gestiscono da lì.</p>`}
+
+/* --- Scadenze: schema per categoria → immobile → tipologia --- */
+function scadenzeView(){const t=today(),all=allScad().filter(s=>!s.fatta&&(!LI||s.immobile===LI));
+ const cell=s=>{const n=diffDays(t,s.data);return`<button class="rrow" onclick="A.vaiScad('${s.id}')"><span class="rd ${n<0?'tbad':n<=7?'twarn':''}">${fd(s.data)}</span><span class="rn"><b>${esc(s.titolo.replace(/ – [^–]+$/,''))}</b><small>${(()=>{const c=conDaScad(s);return c?esc(c.inquilino):s.src==='manual'?'inserita da te':''})()}</small></span>${badgeData(s)}${chev}</button>`};
+ const immBlock=(nome,l,iid)=>{const sc=l.filter(s=>s.data<t).length;
+  return`<div class="rcard">${iid?`<button class="rhead" onclick="A.vaiImm('${iid}')">`:'<div class="rhead">'}<b>${nome}</b><span class="mut">${l.length} aperte${sc?` · <span class="tbad">${sc} scadute</span>`:''}</span>${iid?chev+'</button>':'</div>'}
+  ${SC_TIPI.map(T=>{const x=l.filter(s=>scTipo(s)===T);return x.length?`<div class="rtipo">${T[1]}</div>${x.map(cell).join('')}`:''}).join('')}</div>`};
+ const blocchi=perGruppo(immVis()).map(([g,l])=>{const bl=l.map(i=>{const x=all.filter(s=>s.immobile===i.id);return x.length?immBlock(esc(i.nome),x,i.id):''}).join('');
+  return bl?`<div class="rgrp"><div class="grh"><span class="gdot ${GRUPPI[g][1]}"></span><b>${GRUPPI[g][0]}</b><span class="mut">${l.reduce((n,i)=>n+all.filter(s=>s.immobile===i.id).length,0)} scadenze</span></div>${bl}</div>`:''}).join('');
+ const gen=all.filter(s=>!s.immobile);
+ const sc=all.filter(s=>s.data<t).length,s7=all.filter(s=>s.data>=t&&diffDays(t,s.data)<=7).length,s30=all.filter(s=>s.data>=t&&diffDays(t,s.data)<=30).length;
+ return`${backBtn()}<div class="bar"><h2>Scadenze${LI?' · '+esc(imm(LI)?.nome||''):''}</h2></div><div class="row lflt">${selImm()}</div>
+ <div class="tiles tiles4"><div class="tile t1">${tk('cal','Scadute')}<div class="v">${sc}</div><div class="s">da sistemare</div></div><div class="tile t2">${tk('cal','Entro 7 giorni')}<div class="v">${s7}</div><div class="s">in arrivo</div></div><div class="tile t3">${tk('cal','Entro 30 giorni')}<div class="v">${s30}</div><div class="s">su ${all.length} aperte</div></div></div>
+ ${blocchi}${gen.length&&!LI?`<div class="rgrp"><div class="grh"><span class="gdot g5"></span><b>Generali</b><span class="mut">non legate a un immobile</span></div>${immBlock('Tutti gli immobili',gen,'')}</div>`:''}
+ ${!all.length?'<p class="mut">Nessuna scadenza aperta. 👍</p>':''}
+ <p class="mut" style="margin-top:12px">Tocca una voce per aprire il dettaglio dell'immobile o dell'affittuario. Per segnarle come fatte o modificarle usa la sezione Scadenze del menu in basso.</p>`}
+
+/* --- Documenti: immobile → affittuario → categoria --- */
+const CATD=[['contratto','Contratto'],['bolletta','Bollette'],['identita','Documenti d\'identità'],['altro','Altro']];
+const catD=d=>d.categoria==='contratto'||d.categoria==='identita'||d.categoria==='bolletta'?d.categoria:(d.rif||'').startsWith('bollette:')?'bolletta':'altro';
+const DOC_OPEN={};
+function documentiView(){
+ const docRow=d=>`<div class="li drow"><div style="min-width:0"><div class="t">${esc(d.nome)}</div><div class="mut">${esc(d.filename||'')}${d.rif&&!d.contratto?' · '+esc(rifLabel(d.rif)||''):''}</div></div><div class="acts">${docBtns(d,d.nome)}</div></div>`;
+ const cats=l=>CATD.map(([k,n])=>{const x=l.filter(d=>catD(d)===k);return x.length?`<div class="rtipo">${n} (${x.length})</div>${x.map(docRow).join('')}`:''}).join('');
+ const det=(key,title,sub,body,n)=>`<details class="card dgrp"${DOC_OPEN[key]?' open':''} ontoggle="DOC_OPEN['${key}']=this.open"><summary><span class="rn"><b>${title}</b><small>${sub}</small></span><span class="badge">${n}</span><span class="exar" aria-hidden="true">▾</span></summary><div class="dbody">${body}</div></details>`;
+ let tot=0;
+ const blocchi=perGruppo(immVis()).map(([g,l])=>{const im=l.map(i=>{const ds=db.documenti.filter(d=>d.immobile===i.id);if(!ds.length)return'';tot+=ds.length;
+   const cs=db.contratti.filter(c=>c.immobile===i.id&&ds.some(d=>d.contratto===c.id)).sort((a,b)=>(attivoC(b)-attivoC(a))||(a.stanza||'').localeCompare(b.stanza||''));
+   const casa=ds.filter(d=>!d.contratto||!con(d.contratto));
+   const body=cs.map(c=>{const x=ds.filter(d=>d.contratto===c.id);return det('c'+c.id,esc(c.inquilino),`${c.stanza?esc(c.stanza)+' · ':''}${attivoC(c)?'affittuario attuale':'ex inquilino'}`,cats(x),x.length)}).join('')+
+    (casa.length?det('h'+i.id,'Documenti dell\'immobile','bollette, catasto, assicurazione…',cats(casa),casa.length):'');
+   return det('i'+i.id,esc(i.nome),`${cs.length} affittuari con documenti`,body,ds.length)}).join('');
+  return im?`<div class="rgrp"><div class="grh"><span class="gdot ${GRUPPI[g][1]}"></span><b>${GRUPPI[g][0]}</b></div>${im}</div>`:''}).join('');
+ return`${backBtn()}<div class="bar"><h2>Documenti${LI?' · '+esc(imm(LI)?.nome||''):''}</h2></div><div class="row lflt">${selImm()}</div>
+ <p class="mut">${tot} documenti. Per caricarne di nuovi usa la scheda dell'immobile (Carica bolletta) o il pulsante Documenti dell'affittuario.</p>${blocchi||'<p class="mut">Nessun documento.</p>'}`}
+{const _l=R.lista;R.lista=function(){if(LK==='incassi')return incassiView();if(LK==='scadenze')return scadenzeView();if(LK==='documenti')return documentiView();return _l()}}
+
+/* --- Home di riepilogo --- */
+function homeView(){const M=meseData(mese),pct=M.atteso?Math.round(M.inc/M.atteso*100):0,t=today();
+ const att=db.contratti.filter(c=>attivoC(c)&&c.inizio<=t),tutti=db.contratti.filter(c=>attivoC(c)||apertoC(c)>0.004);
+ const daR=r2(tutti.reduce((s,c)=>s+apertoC(c),0)),nR=tutti.filter(c=>apertoC(c)>0.004).length;
+ const bF=db.bollette.filter(b=>!b.pagata),bFtot=r2(bF.reduce((s,b)=>s+num(b.importo),0)),bAuto=r2(bF.filter(isAddebito).reduce((s,b)=>s+num(b.importo),0));
+ const sc=allScad().filter(s=>!s.fatta),scS=sc.filter(s=>s.data<t).length,sc30=sc.filter(s=>s.data>=t&&diffDays(t,s.data)<=30).length;
+ const cz=cauzStat?cauzStat():null;
+ const qa=(k,cls,ic,l,s)=>`<button onclick="A.lista('${k}')"><span class="ic ${cls}">${svg(ic,26)}</span>${l}${s?`<small>${s}</small>`:''}</button>`;
+ const righe=perGruppo(db.immobili.filter(i=>!isVac(i)||true)).map(([g,l])=>`<div class="grh" style="margin-top:10px"><span class="gdot ${GRUPPI[g][1]}"></span><b>${GRUPPI[g][0]}</b></div>`+l.map(i=>{
+   const cs=db.contratti.filter(c=>c.immobile===i.id&&(attivoC(c)||apertoC(c)>0.004)),d=r2(cs.reduce((s,c)=>s+apertoC(c),0));
+   const at=M.rows.filter(r=>r.c.immobile===i.id).reduce((s,r)=>s+r.att,0),inc=incImm(i);
+   const nsc=sc.filter(s=>s.immobile===i.id&&s.data<t).length;
+   const occ=cs.filter(attivoC).length;
+   return`<button class="rrow hrow" onclick="A.vaiImm('${i.id}')"><span class="rn"><b>${esc(i.nome)}</b><small>${isVac(i)?'casa vacanze':occ?occ+(occ===1?' affittuario':' affittuari'):i.occupante?esc(i.occupante):'libero'}${nsc?` · <span class="tbad">${nsc} scadenze scadute</span>`:''}</small></span><span class="rnum"><span>${eur(inc)}${at?`<small class="rsub">su ${eur(at)}</small>`:''}</span><span class="${d>0.004?'tbad':'tok'}">${d>0.004?eur(d):'✓'}</span></span>${chev}</button>`}).join('')).join('');
+ return`<section class="hero"><div class="lb"><span>INCASSATO NEL MESE</span><input class="mpick" type="month" value="${mese}" onchange="A.setMese(this.value)" aria-label="Mese"></div><div class="am">${eur(M.inc)}</div><div class="tg"><span class="pill">${pct}% dell'atteso</span><span>${mlabel(mese)} · atteso ${eur(M.atteso)}</span></div></section>
+ <div class="tiles tiles4 hk">
+  <button type="button" class="tile t1 tbtn" onclick="A.lista('incassi')">${tk('cal','Da riscuotere')}<div class="v">${eur(daR)}</div><div class="s">${nR?nR+(nR===1?' affittuario':' affittuari'):'tutti in regola'} ›</div></button>
+  <button type="button" class="tile t4 tbtn" onclick="A.lista('scadenze')">${tk('bolt','Bollette da pagare')}<div class="v">${eur(bFtot)}</div><div class="s">${bAuto?'di cui '+eur(bAuto)+' in addebito':bF.length+' ai fornitori'} ›</div></button>
+  <button type="button" class="tile t3 tbtn" onclick="A.lista('scadenze')">${tk('cal','Scadenze')}<div class="v">${sc30}</div><div class="s">entro 30 gg${scS?` · ${scS} scadute`:''} ›</div></button>
+  <div class="tile t2">${tk('home','Affittuari')}<div class="v">${att.length}</div><div class="s">${cz?'cauzioni in deposito '+cz.inMano:'contratti attivi'}</div></div>
+ </div>
+ <div class="sec"><h2>Azioni rapide</h2></div><div class="qa qa3">${qa('incassi','i1','euro','Incassi')}${qa('scadenze','i4','cal','Scadenze')}${qa('documenti','i3','file','Documenti')}</div>
+ <div class="sec"><h2>Le tue categorie</h2><button class="lnk" onclick="A.go('immobili')">Tutti gli immobili</button></div>${catTiles()}
+ <div class="sec"><h2>Riepilogo immobili</h2></div><div class="card rcard"><div class="rleg"><span></span><span class="rnum"><span>Incassato mese</span><span>Da riscuotere</span></span><span class="chv"></span></div>${righe}</div>`}
+R.dashboard=homeView;
 
 /* ===== Render e avvio ===== */
 function render(){
