@@ -410,6 +410,41 @@ details.dgrp[open]>summary .exar{transform:rotate(180deg)}details.dgrp .dbody{pa
  dialog table.calg{display:table;width:100%;font-size:12px}dialog td.cc button{min-height:40px;padding:2px}dialog td.cc button small{font-size:10px}
  dialog .exg{grid-template-columns:1fr}
 }
+.ramt{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rrow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.rrow .acts button{min-height:40px;padding:6px 10px}
+.rrow[aria-disabled="true"] b{opacity:.6}
+.tlcard{padding:6px 14px 12px;margin-bottom:10px}
+.tlw{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+.tlover{flex:none;background:#FDEBE9;color:#B42318;border:1px solid #F5C2BC;border-radius:12px;font-weight:700;font-size:13px;min-height:40px;padding:6px 10px;box-shadow:none}
+.tlx{flex:1;min-width:0;position:relative}
+.tlbar{position:relative;height:30px;margin:0 6px}
+.tlbar::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:4px;background:linear-gradient(90deg,#C5D6F5,#E6EEFC)}
+.tltk{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}.tltk i{width:2px;height:16px;background:#C5D6F5;margin-top:3px}.tltk small{font-size:10.5px;color:var(--mut);white-space:nowrap}
+.tltk:first-child{transform:none;align-items:flex-start}.tltk:last-child{transform:translateX(-100%);align-items:flex-end}
+.tldot{position:absolute;top:4px;width:14px;height:14px;border-radius:50%;transform:translateX(-50%);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.rrow .tldot,.tlleg .tldot{position:static;transform:none;display:inline-block;flex:none;width:12px;height:12px}
+.tlch{position:relative;margin:4px 6px 0}
+.tlc{position:absolute;display:block;max-width:min(240px,100%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:500;text-align:left;min-height:30px;padding:4px 8px;border-radius:9px;border:1px solid transparent;box-shadow:none;color:#1E2A4A}
+.tlc b{font-weight:700}.tlc:focus-visible{outline:3px solid var(--pri);outline-offset:1px}
+.tlnone{position:absolute;left:0;top:6px;font-size:13px}
+.k1{background:#FDF1DC;border-color:#F4C77A}.tldot.k1{background:#E08A10}
+.k2{background:#FDEBE9;border-color:#F5B4AC}.tldot.k2{background:#B42318}
+.k3{background:#E8F0FE;border-color:#B5CBF7}.tldot.k3{background:#2F6FE0}
+.k4{background:#E3F5F2;border-color:#9ED9CC}.tldot.k4{background:#14806B}
+.k5{background:#E7F5EC;border-color:#A7DDB9}.tldot.k5{background:#1F8A4C}
+.k6{background:#FBE7F3;border-color:#EFB3D6}.tldot.k6{background:#B13B8C}
+.k7{background:#EEF1F6;border-color:#CBD3E1}.tldot.k7{background:#6B7690}
+.tlleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin:-4px 0 8px}.tlleg span{display:inline-flex;align-items:center;gap:6px}
+.sctw{padding:4px 12px 8px;overflow-x:auto}.sct{width:100%;font-size:14px}.sct th{text-align:left;font-size:12px;color:var(--mut);font-weight:600}
+.sct tbody tr:not(.sctg){cursor:pointer}.sct tbody tr:not(.sctg):hover{background:rgba(61,132,240,.06)}.sct tbody tr:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}
+.sct td small{font-size:11.5px}.sctg td{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);padding-top:14px}
+@media(max-width:600px){
+ .sct thead{display:none}.sct,.sct tbody{display:block}.sct tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;padding:10px 0;border-bottom:1px solid #EEF3FC}
+ .sct td{display:block;border:0;padding:0;font-size:13px}.sct td:first-child{grid-column:1/-1}.sct td[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+ .sctg{display:block!important;border:0!important;padding:8px 0 0!important}
+ .tlw{flex-direction:column;align-items:stretch;gap:6px}.tlover{align-self:flex-start}.tlc{font-size:12px}
+}
+.L-notte .tlc{color:#1E2A4A}.L-notte .tldot{border-color:#121B2E}
 </style>
 </head>
 <body>
@@ -2561,16 +2596,100 @@ function homeView(){const M=meseData(mese),pct=M.atteso?Math.round(M.inc/M.attes
  return`<section class="hero"><div class="lb"><span>INCASSATO NEL MESE</span><input class="mpick" type="month" value="${mese}" onchange="A.setMese(this.value)" aria-label="Mese"></div><div class="am">${eur(M.inc)}</div><div class="tg"><span class="pill">${pct}% dell'atteso</span><span>${mlabel(mese)} · atteso ${eur(M.atteso)}</span></div></section>
  <div class="tiles tiles4 hk">
   <button type="button" class="tile t1 tbtn" onclick="A.lista('incassi')">${tk('cal','Da riscuotere')}<div class="v">${eur(daR)}</div><div class="s">${nR?nR+(nR===1?' affittuario':' affittuari'):'tutti in regola'} ›</div></button>
-  <button type="button" class="tile t4 tbtn" onclick="A.lista('scadenze')">${tk('bolt','Bollette da pagare')}<div class="v">${eur(bFtot)}</div><div class="s">${bAuto?'di cui '+eur(bAuto)+' in addebito':bF.length+' ai fornitori'} ›</div></button>
+  <button type="button" class="tile t4 tbtn" onclick="A.bolDaPagare()">${tk('bolt','Bollette da pagare')}<div class="v">${eur(bFtot)}</div><div class="s">${bAuto?'di cui '+eur(bAuto)+' in addebito':bF.length+' ai fornitori'} ›</div></button>
   <button type="button" class="tile t3 tbtn" onclick="A.lista('scadenze')">${tk('cal','Scadenze')}<div class="v">${sc30}</div><div class="s">entro 30 gg${scS?` · ${scS} scadute`:''} ›</div></button>
-  <div class="tile t2">${tk('home','Affittuari')}<div class="v">${att.length}</div><div class="s">cauzioni in deposito ${cz.inMano}</div></div>
+  <button type="button" class="tile t2 tbtn" onclick="A.lista('documenti')">${tk('home','Affittuari')}<div class="v">${att.length}</div><div class="s">documenti e contratti ›</div></button>
  </div>
- <div class="sec"><h2>Azioni rapide</h2></div><div class="qa qa3">${qa('incassi','i1','euro','Incassi')}${qa('scadenze','i4','cal','Scadenze')}${qa('documenti','i3','file','Documenti')}</div>
+ <div class="sec"><h2>Azioni rapide</h2></div><div class="qa qa3"><button onclick="A.qaPag()"><span class="ic i1">${svg('euro',26)}</span>Inserisci pagamento</button><button onclick="A.qaBol()"><span class="ic i2">${svg('bolt',26)}</span>Inserisci bolletta</button><button onclick="A.qaCon()"><span class="ic i3">${svg('doc',26)}</span>Scarica contratto</button></div>
  <div class="sec"><h2>Le tue categorie</h2><button class="lnk" onclick="A.go('immobili')">Tutti gli immobili</button></div>${catTiles()}
  <div class="sec"><h2>Riepilogo immobili</h2></div><div class="card rcard"><div class="rleg"><span></span><span class="rnum"><span>Incassato mese</span><span>Da riscuotere</span></span><span class="chv"></span></div>${righe}</div>`}
 /* la Home di riepilogo vale per tutti i temi grafici */
 Object.values(LV).forEach(v=>{if(v&&v.dashboard)delete v.dashboard});
 R.dashboard=homeView;
+
+
+/* ===== v27: azioni rapide operative, box Home, Scadenze come linea temporale 30 gg ===== */
+const closeDlg=()=>{const d=$('#dlg');if(d.open)d.close()};
+const grpRows=(list,row)=>perGruppo([...new Set(list.map(x=>x.immobile))].map(imm).filter(Boolean)).map(([g,l])=>`<div class="grh" style="margin-top:10px"><span class="gdot ${GRUPPI[g][1]}"></span><b>${GRUPPI[g][0]}</b></div>`+l.map(i=>`<div class="rtipo">${esc(i.nome)}</div>`+list.filter(x=>x.immobile===i.id).map(row).join('')).join('')).join('');
+
+/* --- Box "Bollette da pagare": popup con tutte le bollette non pagate --- */
+A.bolDaPagare=function(){const t=today(),l=db.bollette.filter(b=>!b.pagata).sort((a,b)=>(a.scadenza||'9').localeCompare(b.scadenza||'9'));
+ const tot=r2(l.reduce((s,b)=>s+num(b.importo),0)),aut=r2(l.filter(isAddebito).reduce((s,b)=>s+num(b.importo),0));
+ const row=b=>{const sc=b.scadenza&&b.scadenza<t;return`<button class="rrow" onclick="closeDlg();A.vaiImm('${b.immobile}','',()=>A.bolMese('${b.immobile}','${bolMese(b)}'))"><span class="rd ${sc?'tbad':''}">${b.scadenza?fd(b.scadenza):'—'}</span><span class="rn"><b>${tipoB(b.tipo)}${b.fornitore?' · '+esc(b.fornitore):''}</b><small>${isAddebito(b)?'addebito in conto':'da pagare a mano'}${addebitoDi(b)==='inquilino'?' · a carico inquilini':' · a mio carico'}</small></span><b class="ramt">${eur(b.importo)}</b>${chev}</button>`};
+ showDialog(`<h3>Bollette da pagare ai fornitori</h3><p class="mut">${l.length} bollette · <b>${eur(tot)}</b>${aut?` · di cui ${eur(aut)} in addebito automatico`:''}. Tocca una bolletta per aprire il dettaglio del mese.</p>${l.length?grpRows(l,row):'<p class="mut">Nessuna bolletta da pagare. 👍</p>'}`)};
+
+/* --- Azioni rapide --- */
+const affLista=()=>db.contratti.filter(c=>!isVac(imm(c.immobile)||{})&&(attivoC(c)||apertoC(c)>0.004)).sort((a,b)=>(a.stanza||'').localeCompare(b.stanza||''));
+A.qaPag=function(){const row=c=>{const a=apertoC(c);return`<button class="rrow" onclick="A.pagRic('${c.id}')"><span class="rn"><b>${esc(c.inquilino)}</b><small>${c.stanza?esc(c.stanza)+' · ':''}${attivoC(c)?'':'ex inquilino · '}${a>0.004?'da saldare '+eur(a):'in regola'}</small></span>${a>0.004?'<span class="badge bad">'+eur(a)+'</span>':'<span class="badge ok">ok</span>'}${chev}</button>`};
+ const l=affLista();showDialog(`<h3>Inserisci pagamento</h3><p class="mut">Scegli chi ha pagato.</p>${l.length?grpRows(l,row):'<p class="mut">Nessun affittuario.</p>'}`)};
+A.qaBol=function(){const l=db.immobili.filter(i=>i.tipo!=='incasso').map(i=>({...i,immobile:i.id}));
+ const row=i=>`<div class="rrow"><span class="rn"><b>${esc(i.nome)}</b><small>${db.bollette.filter(b=>b.immobile===i.id&&!b.pagata).length} bollette da pagare</small></span><span class="acts"><button onclick="closeDlg();A.bolPick('${i.id}')">${svg('file',16)} Carica PDF</button><button onclick="closeDlg();A.edit('bollette',null,{immobile:'${i.id}',ripartire:${modalita(i)!=='nessuno'}})">A mano</button></span></div>`;
+ showDialog(`<h3>Inserisci bolletta</h3><p class="mut">Scegli l'immobile. Con “Carica PDF” l'app legge i dati della bolletta e ti chiede conferma.</p>${perGruppo(l).map(([g,x])=>`<div class="grh" style="margin-top:10px"><span class="gdot ${GRUPPI[g][1]}"></span><b>${GRUPPI[g][0]}</b></div>`+x.map(row).join('')).join('')}`)};
+A.qaCon=function(){const l=db.contratti.filter(c=>!isVac(imm(c.immobile)||{})).sort((a,b)=>(attivoC(b)-attivoC(a))||(a.stanza||'').localeCompare(b.stanza||''));
+ const row=c=>{const n=docsC(c).length;return`<button class="rrow" onclick="A.qaConDl('${c.id}')"${n?'':' aria-disabled="true"'}><span class="rn"><b>${esc(c.inquilino)}</b><small>${c.stanza?esc(c.stanza)+' · ':''}${attivoC(c)?'':'ex inquilino · '}${n?n+(n===1?' contratto':' contratti'):'nessun contratto caricato'}</small></span>${n?svg('file',18):''}${chev}</button>`};
+ showDialog(`<h3>Scarica contratto</h3><p class="mut">Scegli l'affittuario.</p>${l.length?grpRows(l,row):'<p class="mut">Nessun contratto.</p>'}`)};
+A.qaConDl=function(cid){const c=con(cid),l=docsC(c);
+ if(!l.length){closeDlg();return A.docInq(cid)}
+ if(l.length===1){A.dlDoc(l[0].id);toast('Download del contratto di '+c.inquilino);return}
+ showDialog(`<h3>Contratti · ${esc(c.inquilino)}</h3>${l.map(d=>`<div class="li drow"><div style="min-width:0"><div class="t">${esc(d.nome)}</div><div class="mut">${esc(d.filename||'')}</div></div><div class="acts">${docBtns(d,d.nome+' – '+c.inquilino)}</div></div>`).join('')}`)};
+
+/* --- Scadenze: linea temporale 30 giorni per immobile + tabella contratti --- */
+const TL_H=30;
+const TL_CL={bollette:'k1',contratti:'k2',anniv:'k3',uscite:'k4',ospiti:'k5',tasse:'k6',altro:'k7'};
+const tlCls=s=>TL_CL[scTipo(s)[0]]||'k7';
+function scShort(s){const c=conDaScad(s),n=c?c.inquilino.split(' ')[0]:'';if(s.src==='manual')return s.titolo;
+ const k=s.id[0];
+ if(k==='b'){const b=db.bollette.find(x=>'b'+x.id===s.id);return b?`${tipoB(b.tipo)} ${eur(b.importo)}`:'Bolletta'}
+ if(k==='f')return'Fine contratto '+n;if(k==='d')return'Ultimo giorno disdetta '+n;if(k==='a')return'Anniversario '+n;
+ if(k==='r')return(/^Riconsegna/.test(s.titolo)?'Riconsegna ':'Restituire cauzione ')+n;if(k==='p')return'Arrivo ospite';return s.titolo}
+let SCP={};
+A.scPop=function(kind,iid){const t=today(),all=allScad().filter(s=>!s.fatta&&(!LI||s.immobile===LI)&&(iid===undefined||iid===null||s.immobile===iid));
+ const f={scadute:s=>s.data<t,'7':s=>s.data>=t&&diffDays(t,s.data)<=7,'30':s=>s.data>=t&&diffDays(t,s.data)<=30}[kind];
+ const l=all.filter(f),tit={scadute:'Scadenze scadute','7':'Scadenze entro 7 giorni','30':'Scadenze entro 30 giorni'}[kind];
+ const row=s=>`<button class="rrow" onclick="closeDlg();A.vaiScad('${s.id}')"><span class="tldot ${tlCls(s)}" aria-hidden="true"></span><span class="rd ${s.data<t?'tbad':''}">${fd(s.data)}</span><span class="rn"><b>${esc(scShort(s))}</b><small>${s.immobile?esc(imm(s.immobile)?.nome||''):'generale'}${s.src==='manual'?' · inserita da te':''}</small></span>${badgeData(s)}${chev}</button>`;
+ const gen=l.filter(s=>!s.immobile);
+ showDialog(`<h3>${tit}${iid?' · '+esc(imm(iid)?.nome||''):''}</h3><p class="mut">${l.length} scadenze. Tocca una voce per aprire il dettaglio.</p>${l.length?grpRows(l.filter(s=>s.immobile),row)+(gen.length?`<div class="rtipo">Generali</div>${gen.map(row).join('')}`:''):'<p class="mut">Nessuna scadenza. 👍</p>'}`)};
+function tlHtml(items,over,iid){const t=today();
+ const W=Math.max(240,Math.min((window.innerWidth||800)-(window.innerWidth<640?60:120),1040));
+ const lanes=[],chips=items.sort((a,b)=>a.data.localeCompare(b.data)).map(s=>{const d=Math.max(0,diffDays(t,s.data)),x=d/TL_H*100,lab=scShort(s),wpx=Math.min(190,(lab.length+6)*6.4+22),wp=wpx/W*100;
+  const left=Math.max(0,Math.min(x,100-wp));let ln=lanes.findIndex(e=>e<=left-0.6);if(ln<0){ln=lanes.length;lanes.push(0)}lanes[ln]=left+wp;return{s,x,left,ln,lab,wpx}});
+ const ticks=[0,7,14,21,30].map(d=>`<span class="tltk" style="left:${d/TL_H*100}%"><i></i><small>${d===0?'oggi':fd(addDays(t,d)).slice(0,5)}</small></span>`).join('');
+ return`<div class="tlw">${over.length?`<button type="button" class="tlover" onclick="A.scPop('scadute',${iid?`'${iid}'`:"''"})">⚠ ${over.length} ${over.length===1?'scaduta':'scadute'}</button>`:''}
+ <div class="tlx"><div class="tlbar">${ticks}${chips.map(c=>`<span class="tldot ${tlCls(c.s)}" style="left:${c.x}%" title="${esc(fd(c.s.data)+' · '+c.lab)}"></span>`).join('')}</div>
+ <div class="tlch" style="height:${Math.max(1,lanes.length)*34}px">${chips.map(c=>`<button type="button" class="tlc ${tlCls(c.s)}" data-x="${c.x}" style="left:${c.left}%;top:${c.ln*34}px" onclick="A.vaiScad('${c.s.id}')" aria-label="${esc(fd(c.s.data)+': '+c.lab)}"><b>${fd(c.s.data).slice(0,5)}</b> ${esc(c.lab)}</button>`).join('')}${!chips.length?'<span class="mut tlnone">Nessuna scadenza nei prossimi 30 giorni</span>':''}</div></div></div>`}
+function contrTable(){const t=today();
+ const cs=db.contratti.filter(c=>c.tipo!=='turistico'&&!isVac(imm(c.immobile)||{})&&(!LI||c.immobile===LI)).filter(c=>{const z=cauz(c);return attivoC(c)||(z.ric>0.004&&!(c.chiusura||{}).restituitaIl)});
+ const cl=d=>!d?'':d<t?'tbad':diffDays(t,d)<=30?'twarn':'';
+ const dc=(d,extra='')=>d?`<span class="${cl(d)}">${fd(d)}</span>${d<t?'<small class="tbad"> passato</small>':diffDays(t,d)<=30?`<small> tra ${diffDays(t,d)} gg</small>`:''}${extra}`:'<span class="mut">—</span>';
+ const row=c=>{const f=fineC(c),dis=c.fine&&attivoC(c)?addMonths(c.fine,-(+c.preavvisoMesi||6)):'',z=cauz(c),ch=c.chiusura||{};
+  const rc=ch.restituitaIl?'<span class="tok">restituita</span>':z.ric>0.004&&f?dc(addDays(ch.data||f,30),`<small class="mut"> · ${eur(z.ric)}</small>`):'<span class="mut">nessuna</span>';
+  return`<tr onclick="A.vaiImm('${c.immobile}','${c.id}')" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><td data-l=""><b>${esc(c.inquilino)}</b>${c.stanza?`<br><small class="mut">${esc(c.stanza)}</small>`:''}${attivoC(c)?'':'<br><small class="mut">ex inquilino</small>'}</td><td data-l="Ultimo giorno disdetta">${dis?dc(dis):'<span class="mut">—</span>'}</td><td data-l="Fine contratto">${dc(f)}</td><td data-l="Restituzione cauzione">${rc}</td></tr>`};
+ const body=perGruppo([...new Set(cs.map(c=>c.immobile))].map(imm).filter(Boolean)).flatMap(([g,l])=>l).map(i=>`<tr class="sctg"><td colspan="4">${esc(i.nome)}</td></tr>`+cs.filter(c=>c.immobile===i.id).map(row).join('')).join('');
+ return cs.length?`<div class="sec"><h2>Contratti: disdetta, fine e cauzione</h2></div><div class="card sctw"><table class="sct"><thead><tr><th>Affittuario</th><th>Ultimo giorno disdetta</th><th>Fine contratto</th><th>Restituzione cauzione</th></tr></thead><tbody>${body}</tbody></table></div>`:''}
+function scadTimeline(){const t=today(),all=allScad().filter(s=>!s.fatta&&(!LI||s.immobile===LI));
+ const in30=s=>s.data>=t&&diffDays(t,s.data)<=TL_H,ov=s=>s.data<t;
+ const sc=all.filter(ov).length,s7=all.filter(s=>s.data>=t&&diffDays(t,s.data)<=7).length,s30=all.filter(in30).length;
+ const vuoti=[];
+ const blocchi=perGruppo(immVis()).map(([g,l])=>{const bl=l.map(i=>{const x=all.filter(s=>s.immobile===i.id&&in30(s)),o=all.filter(s=>s.immobile===i.id&&ov(s));if(!x.length&&!o.length){vuoti.push(i.nome);return''}
+   return`<div class="card tlcard"><button class="rhead" onclick="A.vaiImm('${i.id}')"><b>${esc(i.nome)}</b><span class="mut">${x.length} in 30 gg</span>${chev}</button>${tlHtml(x,o,i.id)}</div>`}).join('');
+  return bl?`<div class="rgrp"><div class="grh"><span class="gdot ${GRUPPI[g][1]}"></span><b>${GRUPPI[g][0]}</b></div>${bl}</div>`:''}).join('');
+ const gx=all.filter(s=>!s.immobile&&in30(s)),go=all.filter(s=>!s.immobile&&ov(s));
+ const leg=SC_TIPI.filter(T=>all.some(s=>scTipo(s)===T&&(in30(s)||ov(s)))).map(T=>`<span><i class="tldot ${TL_CL[T[0]]}"></i>${T[1].split(' (')[0]}</span>`).join('');
+ const box=(k,cl,lab,v,s)=>`<button type="button" class="tile ${cl} tbtn" onclick="A.scPop('${k}')">${tk('cal',lab)}<div class="v">${v}</div><div class="s">${s} ›</div></button>`;
+ return`${backBtn()}<div class="bar"><h2>Scadenze${LI?' · '+esc(imm(LI)?.nome||''):''}</h2></div><div class="row lflt">${selImm()}</div>
+ <div class="tiles tiles4">${box('scadute','t1','Scadute',sc,'da sistemare')}${box('7','t2','Entro 7 giorni',s7,'in arrivo')}${box('30','t3','Entro 30 giorni',s30,'su '+all.length+' aperte')}</div>
+ <div class="sec"><h2>Prossimi 30 giorni</h2></div>${leg?`<div class="tlleg">${leg}</div>`:''}
+ ${blocchi}${(gx.length||go.length)&&!LI?`<div class="rgrp"><div class="grh"><span class="gdot g5"></span><b>Generali</b><span class="mut">non legate a un immobile</span></div><div class="card tlcard">${tlHtml(gx,go,'')}</div></div>`:''}
+ ${vuoti.length?`<p class="mut">Nessuna scadenza nei prossimi 30 giorni: ${vuoti.map(esc).join(', ')}.</p>`:''}
+ ${contrTable()}
+ <p class="mut" style="margin-top:12px">Tocca una scadenza o un affittuario per aprire il dettaglio. Per segnarle come fatte usa la scheda Scadenze del menu in basso.</p>`}
+{const _l=R.lista;R.lista=function(){if(LK==='scadenze')return scadTimeline();return _l()}}
+{let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(view==='lista'&&LK==='scadenze'&&!$('#dlg').open)render()},250)})}
+
+function tlLayout(){document.querySelectorAll('#main .tlch').forEach(ch=>{const W=ch.clientWidth;if(!W)return;const lanes=[];
+ [...ch.querySelectorAll('.tlc')].forEach(c=>{const w=Math.min(c.offsetWidth,W),x=(+c.dataset.x||0)/100*W,left=Math.max(0,Math.min(x,W-w));let ln=lanes.findIndex(e=>e<=left-6);if(ln<0){ln=lanes.length;lanes.push(0)}lanes[ln]=left+w;c.style.left=left+'px';c.style.top=(ln*34)+'px'});
+ if(lanes.length)ch.style.height=lanes.length*34+'px'})}
+{const _r=render;render=function(){const x=_r();if(view==='lista'&&LK==='scadenze')requestAnimationFrame(tlLayout);return x}}
 
 /* ===== Render e avvio ===== */
 function render(){
