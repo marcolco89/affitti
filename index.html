@@ -1769,6 +1769,7 @@ function estraiBolletta(T){
  /* importo */
  let m=o.tipo==='tari'?f([N+'\\s*Euro\\b','importo\\s+da\\s+pagare[^\\d]{0,40}'+N]):null;
  if(!m)m=f(['(?:totale|importo)\\s+da\\s+pagare[^\\d]{0,60}'+N,'(?:totale|importo)\\s+da\\s+pagare[^€\\n]{0,60}?'+N+'\\s*(?:€|EUR|euro)','totale\\s+(?:bolletta|fattura|documento)[^\\d]{0,30}'+N,'scadenza\\s*€\\s*'+N]);
+   if(!m)m=f(['totale\\s+da\\s+pagare\\s+entro\\s+il\\s+'+DT+'[^\\d]{0,25}'+N]);
  if(m)o.importo=eurN(m[1]);
  m=t.match(new RegExp('di\\s+cui\\s+'+N+'\\s*€?\\s*per\\s+il\\s+canone','i'));if(m)o.rai=eurN(m[1]);
  /* scadenza */
@@ -1785,6 +1786,11 @@ function estraiBolletta(T){
  const U='(kwh|smc|mc|m3|m³)';
  m=f(['consumo\\s+(?:totale\\s+)?fatturato(?:\\s+del\\s+periodo|\\s+nel\\s+periodo)?[^\\d\\n]{0,10}\\n?\\s*'+Q+'\\s*'+U,'consumo\\s+rilevato[\\s\\S]{0,80}?è\\s+di\\s*\\n?\\s*mc\\.?\\s*'+Q]);
  if(m){o.consumo=Math.round(eurN(m[1])*100)/100;const u=(m[2]||'mc').toLowerCase();o.unita=u==='kwh'?'kWh':u==='smc'?'Smc':'mc'}
+   if(!o.consumo){
+    m=f(['consumo\\s+del\\s+periodo(?:\\s+di\\s+fatturazione)?[^\\d]{0,65}'+Q+'\\s*'+U,
+         'consumo\\s+fatturato[^\\d]{0,25}'+Q+'\\s*'+U]);
+    if(m){o.consumo=Math.round(eurN(m[1])*100)/100;const u=(m[2]||'mc').toLowerCase();o.unita=u==='kwh'?'kWh':u==='smc'?'Smc':'mc'}
+   }
  /* pagamento */
  const ad=t.match(/(?:sar[àa]|verr[àa])\s+addebitat[oa]|addebito\s+diretto|metodo\s+di\s+pagamento:?\s*\n?\s*SDD|Cod\.?\s*Domiciliazione\s+Bancaria|codice\s+mandato/i);
  if(ad){o.pagamento='addebito';const w=t.slice(ad.index,ad.index+300);
@@ -1805,13 +1811,59 @@ function immDaIndirizzo(ind){if(!ind)return null;const a=' '+ind.toLowerCase().r
   const extra=i.nome.toLowerCase().split(/\s+/).filter(x=>['grande','piccola'].includes(x)).length;
   let s=(n.length?2:0)+hit*2+(a.includes(' corso ')&&/corso/i.test(i.nome)?1:0)-extra*0.5;if(!n.length&&!hit)s=0;return[i,s]}).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
  if(!sc.length||(sc[1]&&sc[1][1]===sc[0][1]))return null;return sc[0][0]}
-async function leggiBolletta(file){const ext=(file.name.split('.').pop()||'').toLowerCase();
- if(ext!=='pdf')return{testo:'',dati:{},motivo:'È una foto: i dati vanno inseriti a mano.'};
- let testo='';try{testo=await pdfTesto(await file.arrayBuffer())}catch(e){return{testo:'',dati:{},motivo:'Non sono riuscito a leggere il PDF ('+e.message+').'}}
- if(testo.replace(/\s/g,'').length<30)return{testo,dati:{},motivo:'Il PDF non contiene testo leggibile (probabilmente è una scansione): inserisci i dati a mano.'};
- return{testo,dati:estraiBolletta(testo)}}
+  /* v30: lettura PDF.js con limite di tempo, senza bloccare la schermata.
+     Il vecchio lettore PDF artigianale rimane nel sorgente per compatibilita,
+     ma non viene invocato nel caricamento delle bollette. */
+  let pdfJsLoading=null;
+  function limiteTempo(p,ms,messaggio){
+   let t;return Promise.race([Promise.resolve(p),new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error(messaggio)),ms)})]).finally(()=>clearTimeout(t));
+  }
+  function caricaPdfJs(){
+   if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+   if(pdfJsLoading)return pdfJsLoading;
+   pdfJsLoading=limiteTempo(new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    script.onload=()=>window.pdfjsLib?resolve(window.pdfjsLib):reject(new Error('Libreria PDF non disponibile'));
+    script.onerror=()=>reject(new Error('Impossibile scaricare il lettore PDF. Verifica la connessione Internet.'));
+    document.head.appendChild(script);
+   }),12000,'Il lettore PDF non risponde').catch(e=>{pdfJsLoading=null;throw e});
+   return pdfJsLoading;
+  }
+  async function leggiBolletta(file){
+   const ext=(file.name.split('.').pop()||'').toLowerCase();
+   if(ext!=='pdf')return{testo:'',dati:{},motivo:'È una foto: inserisci i dati a mano.'};
+   let doc=null;
+   try{
+    if(file.size>20*1024*1024)throw new Error('PDF troppo grande (massimo 20 MB)');
+    const lib=await caricaPdfJs();
+    lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const task=lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),disableFontFace:true});
+    doc=await limiteTempo(task.promise,18000,'Apertura PDF troppo lenta');
+    const pages=Math.min(doc.numPages,12),lines=[];
+    for(let k=1;k<=pages;k++){
+     const page=await limiteTempo(doc.getPage(k),10000,'Pagina PDF non disponibile');
+     const tc=await limiteTempo(page.getTextContent(),12000,'Lettura testo PDF troppo lenta');
+     let row='',prevY=null;
+     for(const it of tc.items){
+      const y=it.transform?.[5];
+      if(prevY!==null&&typeof y==='number'&&Math.abs(y-prevY)>3){lines.push(row);row=''}
+      row+=((row&&!/\s$/.test(row))?' ':'')+(it.str||'');
+      if(typeof y==='number')prevY=y;
+      if(it.hasEOL){lines.push(row);row='';prevY=null}
+     }
+     if(row)lines.push(row);
+     lines.push('');
+     page.cleanup();
+    }
+    const testo=lines.join('\n');
+    if(testo.replace(/\s/g,'').length<30)return{testo,dati:{},motivo:'PDF senza testo selezionabile: inserisci i dati a mano.'};
+    return{testo,dati:estraiBolletta(testo)};
+   }catch(e){console.warn('Lettura bolletta PDF:',e);return{testo:'',dati:{},motivo:'Lettura automatica non riuscita: '+e.message+'. Puoi compilare i campi manualmente e allegare comunque il PDF.'}}
+   finally{if(doc)try{await doc.destroy()}catch(e){}}
+  }
 A.bolUp=async(inp,iid)=>{const f=inp.files[0];inp.value='';if(!f)return;toast('Lettura della bolletta…');
- const r=await leggiBolletta(f),d={...r.dati},trov=['importo','scadenza','da','consumo','fornitore','tipo'].filter(k=>d[k]);
+   const r=await limiteTempo(leggiBolletta(f),55000,'Tempo massimo di lettura superato').catch(e=>({testo:'',dati:{},motivo:e.message+'; inserisci i dati a mano'})),d={...r.dati},trov=['importo','scadenza','da','consumo','fornitore','tipo'].filter(k=>d[k]);
  const det=immDaIndirizzo(d.indirizzo);let avv='';
  if(!iid&&det)iid=det.id;else if(iid&&det&&det.id!==iid)avv=`<br>⚠️ L'indirizzo in bolletta (${esc(d.indirizzo)}) sembra di <b>${esc(det.nome)}</b>: controlla l'immobile.`;
  const i=imm(iid)||null,tipo=d.tipo||'luce',note=[];
